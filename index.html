@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V2.1 物理背包可玩原型)</title>
+<title>末路回声 · Highway Echoes (V2.2 点击开箱与怪谈遭遇战版)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -89,7 +89,6 @@
     border: 1px solid rgba(111,217,197,0.18);
   }
   .track-btn.active { background: rgba(111,217,197,0.22); border-color: var(--cyan-hint); color: #fff; }
-  .hub-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .hub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .hub-btn {
     background: var(--bg-panel); color: var(--txt-bright); padding: 8.5px 8px;
@@ -160,7 +159,6 @@
       <div class="inv-bar" id="garInvBar">库存：废料 0  |  齿轮 0  |  药品 0</div>
     </div>
 
-    <!-- Chapter selector (5 chapters, 400 / 850 / 1350m) -->
     <div class="card">
       <div class="row-between" style="margin-bottom:5px;">
         <div class="sec-head" style="margin:0;">公路章节（400m / 850m / 1350m 三处绿灯出口）</div>
@@ -170,13 +168,12 @@
       <div class="veh-stats" id="garChapDesc" style="color:var(--txt-bright);"></div>
     </div>
 
-    <!-- Vehicle selector (5 vehicles) -->
     <div class="card">
       <div class="sec-head">出行载具（旧车永久保留，大车运量大、小车可走窄道）</div>
       <div class="tabs-5" id="vehTabs"></div>
       <div class="row-between">
         <div class="veh-name" id="garVehName">徒步 [已就绪]</div>
-        <button class="small-icon-btn" id="btnToggleSeat" hidden style="color:var(--cyan-hint);">放倒右侧座椅(接人)</button>
+        <button class="small-icon-btn" id="btnToggleSeat" hidden style="color:var(--cyan-hint);">腾出右侧25cm接乘客</button>
       </div>
       <div class="veh-stats" id="garVehStats"></div>
       <div class="recipe-box">
@@ -185,7 +182,6 @@
       </div>
     </div>
 
-    <!-- Route tracker -->
     <div class="card">
       <div class="sec-head">路书缺件追踪（标出目标箱颜色、所在层与撤离口）</div>
       <div class="veh-stats" id="garTrackDesc" style="color:var(--txt-bright)"></div>
@@ -205,9 +201,9 @@
 
     <div class="card">
       <ul class="guide-list">
-        <li><b>路边散件起手</b> → 拖进敞口背包（包口悬停 0.25s 或按 R 长件转 90°；绝不误换道）</li>
-        <li><b>空白路面起手</b> → 左右滑换道（A/D）、上滑跳/抬轮/货台吊装/破障（W）、下滑滑铲/制动（S）</li>
-        <li><b>搜箱与撤离</b> → 按住【搜箱】（E）逐层入包；400m/850m 默认撤离，右划右道鸣笛远行</li>
+        <li><b>高密路边散件</b> → 左右护栏与废车窗持续刷出物资，按住拖进敞口背包（悬停 0.25s 转 90°）</li>
+        <li><b>点击即开箱 & 怪谈遭遇战</b> → 轻点路上宝箱或底部【开箱】自动切道停靠开箱；可能惊动 <b>Lv.1~Lv.4 怪物</b>，点弱点暴击或点射击（无弹药可挥扳手近战）击败额外爆战利品！</li>
+        <li><b>搜打撤抉择</b> → 开箱/战斗中随时可点【撤离箱点】脱战起步；400m/850m 右划右道继续远行</li>
       </ul>
     </div>
 
@@ -238,7 +234,7 @@
     </div>
   </section>
 
-  <!-- RESUME 3-SEC COUNTDOWN OVERLAY (GDD Section 18) -->
+  <!-- RESUME 3-SEC COUNTDOWN OVERLAY -->
   <div id="resumeOverlay" hidden>
     <div style="font-size:15px; color:var(--txt-bright); font-weight:700;">已恢复中断时的背包堆形与朝向</div>
     <div id="resumeNum" style="font-size:44px; color:var(--rim-amber); font-weight:900;">3</div>
@@ -264,7 +260,7 @@
   "use strict";
 
   // =========================================================================
-  // 1. GDD V2.1 FULL 5-CHAPTER & 5-VEHICLE CATALOG
+  // 1. CATALOG: ITEMS, VEHICLES, CHAPTERS, CHESTS & TIERED MONSTERS (Lv.1~Lv.4)
   // =========================================================================
   const REF_W = 490, REF_H = 836, FIXED_DT = 1 / 60;
 
@@ -290,17 +286,17 @@
   const VEHICLES = {
     Foot:       { id:'Foot', name:'徒步', tab:'徒步', speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:10, bagTitle:'敞口布包', energyLbl:'体力', craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 上滑跳矮栏 / 下滑滑铲', heavy:false },
     Bicycle:    { id:'Bicycle', name:'自行车', tab:'自行车', speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:7, bagTitle:'前车篮', energyLbl:'踏频体力', craftScrap:14, craftGear:0, core:'Chain', hint:'第一章 200m 黄箱第 2 层拿链条', heavy:false },
-    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:8, bagTitle:'深车筐', energyLbl:'电量', craftScrap:72, craftGear:4, core:'Motor', hint:'第二章机件箱第 3 层拿电机 · 可耗 10 电量放电开封条箱', heavy:false },
+    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:8, bagTitle:'深车筐', energyLbl:'电量', craftScrap:72, craftGear:4, core:'Motor', hint:'第二章机件箱拿电机 · 开箱战可耗 10 电量电击重创怪物', heavy:false },
     CargoTrike: { id:'CargoTrike', name:'货运三轮车', tab:'货运三轮', speed:9, switchSec:0.38, innerW:70, wallH:42, armor:1, drain:7, bagTitle:'后货斗', energyLbl:'电量', craftScrap:144, craftGear:8, core:'RearAxle', hint:'第三章机件箱拿后桥 · 货台可吊装 38×19 大货捆，下滑制动', heavy:true },
     Van:        { id:'Van', name:'面包车', tab:'面包车', speed:12, switchSec:0.42, innerW:88, wallH:48, armor:2, drain:6, bagTitle:'后备厢', energyLbl:'油量', craftScrap:216, craftGear:12, core:'Engine', hint:'第四章机件箱拿发动机 · 上滑破轻障(-1甲)，可腾右侧25cm接乘客', heavy:true }
   };
 
   const CHAPTERS = {
-    1: { id:1, tab:'一 外环', name:'第一章 · 断线外环', core:'Chain', desc:'所有车都停着，收音机传来妹妹呼吸。200m 找链条修自行车，320m 决定是否为红尾灯留下。' },
+    1: { id:1, tab:'一 外环', name:'第一章 · 断线外环', core:'Chain', desc:'两侧护栏与废车散落丰富物资。点击宝箱直接开箱（当心惊动 Lv.1~3 潜伏怪），200m 拿链条造自行车。' },
     2: { id:2, tab:'二 隧道', name:'第二章 · 停电隧道', core:'Motor', desc:'隧道两排反光牌只有一排连着绿地灯（寄尾灯后林禾红光引路）。660m/1165m 机件箱产轮毂电机。' },
-    3: { id:3, tab:'三 货场', name:'第三章 · 倒雨货场', core:'RearAxle', desc:'雨滴从地面升起，飘出绑带卷。机件箱产三轮后桥；骑三轮车可在 995m 货台吊装大货捆(30料+2齿)。' },
-    4: { id:4, tab:'四 长坡', name:'第四章 · 追车长坡', core:'Engine', desc:'无敌逆行拖车用前灯扫道，打碎警灯(2发)可获额外物资。660m/1165m 机件箱产面包车发动机。' },
-    5: { id:5, tab:'五 归途', name:'第五章 · 归途收费站', core:'Engine', desc:'导航语音静默，凭连续地灯与伙伴灯号辨路。开面包车腾出右侧 25cm 可在 1165m 接上失联乘客迎向重逢。' }
+    3: { id:3, tab:'三 货场', name:'第三章 · 倒雨货场', core:'RearAxle', desc:'雨滴从地面升起，飘出大量绑带卷。机件箱产三轮后桥；骑三轮车可在 995m 货台点击吊装大货捆。' },
+    4: { id:4, tab:'四 长坡', name:'第四章 · 追车长坡', core:'Engine', desc:'无敌逆行拖车用前灯扫道，打碎警灯获额外物资。深段黑箱盘踞 Lv.4 拟态领主，产出面包车发动机。' },
+    5: { id:5, tab:'五 归途', name:'第五章 · 归途收费站', core:'Engine', desc:'导航语音静默，凭连续地灯与伙伴灯号辨路。开面包车腾出右侧 25cm 可在 1165m 点击接上失联乘客。' }
   };
 
   const CHESTS = {
@@ -309,10 +305,18 @@
     YellowToolbox:    { title:'黄色工具箱', color:'#e0a82e', layers:[['Scrap6'], ['Gear'], ['Scrap12']] },
     RedRescue:        { title:'红色救援箱', color:'#c93b2b', layers:[['Bandage'], ['AmmoBox'], ['RedTaillight']] },
     WhiteMedical:     { title:'白色医疗箱', color:'#dfe8ec', layers:[['MedPack'], ['Bandage'], ['MedPack','MedPack']] },
-    BlackMachine:     { title:'黑色机件箱', color:'#2b3d46', layers:[['Scrap6'], ['Gear'], ['Motor']] },
+    BlackMachine:     { title:'黑色机件箱', color:'#38505c', layers:[['Scrap6'], ['Gear'], ['Motor']] },
     OrangeSealed:     { title:'橙色封条箱', color:'#e06d22', layers:[['Scrap6'], ['Gear'], ['RadioCoil']] },
     TrikeDock:        { title:'三轮货台吊机', color:'#9a6635', layers:[['TrikeBundle']] },
     PassengerBay:     { title:'应急救援接人点', color:'#2ea87e', layers:[[]] }
+  };
+
+  // Tiered Chest Ambush Monsters (Lv.1 ~ Lv.4)
+  const MONSTER_TIERS = {
+    1: { level:1, name:'游荡借道者', tag:'Lv.1 普通', maxHp:2, atkInterval:2.3, color:'#4c6672', badge:'#58d6a3', drops:['AmmoBox'], fogBonus:0.3, desc:'低阶公路徘徊怪，点弱点或开火即可速杀爆弹药' },
+    2: { level:2, name:'雾影扑袭犬', tag:'Lv.2 敏捷', maxHp:3, atkInterval:1.85, color:'#8c4332', badge:'#f5a623', drops:['Scrap6'], fogBonus:0.5, desc:'扑击会震起货物！点浮动弱点暴击×2，击杀爆废料' },
+    3: { level:3, name:'重甲守箱卫', tag:'Lv.3 精英', maxHp:5, atkInterval:2.35, color:'#6e2b3e', badge:'#ff6b57', drops:['Gear', 'Scrap6'], fogBonus:0.8, desc:'持重盾守高价值箱，点弱点暴击×2，必爆齿轮+废料' },
+    4: { level:4, name:'诡声拟态领主', tag:'Lv.4 首领', maxHp:8, atkInterval:2.15, color:'#471b4f', badge:'#ff2e63', drops:['Scrap12', 'Gear'], fogBonus:1.4, desc:'模仿熟人呼救的高危首领！击败爆重货并退雾+1.4s' }
   };
 
   function formatFog(h) {
@@ -328,24 +332,17 @@
     constructor() { this.ctx = null; this.enabled = true; this.lastThud = 0; this.lastBeep = 0; }
     ensure() {
       if (!this.enabled) return null;
-      if (!this.ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
-      }
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       return this.ctx;
     }
     tone(freq, dur, type='sine', gain=0.13, slideTo=null) {
       const ctx = this.ensure(); if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator(), g = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
+      const now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, now);
       if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
-      g.gain.setValueAtTime(gain, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(now); osc.stop(now + dur);
+      g.gain.setValueAtTime(gain, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + dur);
     }
     play(cue) {
       if (!this.enabled) return;
@@ -354,22 +351,17 @@
         case 'click': this.tone(660, 0.05, 'triangle', 0.09); break;
         case 'scuff': this.tone(185, 0.10, 'triangle', 0.11, 95); break;
         case 'grab':  this.tone(440, 0.09, 'sine', 0.12, 780); break;
-        case 'thud':
-          if (now - this.lastThud < 110) return;
-          this.lastThud = now;
-          this.tone(115, 0.11, 'sine', 0.15, 58);
-          break;
+        case 'thud':  if (now - this.lastThud < 105) return; this.lastThud = now; this.tone(115, 0.11, 'sine', 0.15, 58); break;
         case 'clink': this.tone(1320, 0.12, 'triangle', 0.10, 960); break;
-        case 'layer': this.tone(740, 0.11, 'sine', 0.12); setTimeout(() => this.tone(1110, 0.15, 'sine', 0.12), 65); break;
-        case 'shot':  this.tone(215, 0.13, 'sawtooth', 0.17, 55); break;
+        case 'layer': this.tone(740, 0.10, 'sine', 0.12); setTimeout(() => this.tone(1120, 0.14, 'sine', 0.12), 60); break;
+        case 'shot':  this.tone(220, 0.12, 'sawtooth', 0.17, 58); break;
+        case 'crit':  this.tone(520, 0.09, 'square', 0.15, 1180); setTimeout(() => this.tone(1380, 0.13, 'triangle', 0.14), 50); break;
+        case 'melee': this.tone(150, 0.11, 'triangle', 0.16, 72); break;
+        case 'ambush':this.tone(145, 0.24, 'sawtooth', 0.18, 290); break;
         case 'hit':   this.tone(95, 0.28, 'sawtooth', 0.21, 40); break;
         case 'horn':  this.tone(415, 0.12, 'sawtooth', 0.13); setTimeout(() => this.tone(494, 0.16, 'sawtooth', 0.14), 175); break;
         case 'extract': [523, 659, 784].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, 'triangle', 0.13), i * 85)); break;
-        case 'beep':
-          if (now - this.lastBeep < 360) return;
-          this.lastBeep = now;
-          this.tone(920, 0.10, 'sine', 0.10);
-          break;
+        case 'beep':  if (now - this.lastBeep < 360) return; this.lastBeep = now; this.tone(920, 0.10, 'sine', 0.10); break;
       }
     }
   }
@@ -381,9 +373,7 @@
   class BagPhysics2D {
     constructor() { this.wallThick = 2.4; this.clear(); this.configure(34, 28, 0, 0); }
     configure(innerW, wallH, bonusH, partitionCm = 0) {
-      this.baseInnerW = innerW;
-      this.baseWallH = wallH;
-      this.bonusWallH = bonusH;
+      this.baseInnerW = innerW; this.baseWallH = wallH; this.bonusWallH = bonusH;
       this.partitionCm = Math.max(0, Math.min(innerW * 0.45, partitionCm));
       this.leftInnerX = -innerW * 0.5;
       this.rightInnerX = innerW * 0.5 - this.partitionCm;
@@ -393,10 +383,7 @@
     trySetPartition(cm) {
       if (cm > 0) {
         const limitX = this.baseInnerW * 0.5 - cm;
-        for (const it of this.items) {
-          if (!this.isSim(it)) continue;
-          if (this.getAabb(it).maxX > limitX + 0.2) return false; // GDD Section 18: 隔板前有货则拒绝放座椅
-        }
+        for (const it of this.items) { if (this.isSim(it) && this.getAabb(it).maxX > limitX + 0.2) return false; }
       }
       this.partitionCm = cm;
       this.rightInnerX = this.baseInnerW * 0.5 - this.partitionCm;
@@ -405,26 +392,16 @@
       return true;
     }
     clear() {
-      this.items = [];
-      this.consumed = new Set();
-      this.nextId = 1;
-      this.settledStraps = 0;
-      this.strapsBuckled = false;
-      this.strappedId = -1;
-      this.partitionCm = 0;
-      this.latAccel = 0; this.latTimer = 0;
+      this.items = []; this.consumed = new Set(); this.nextId = 1;
+      this.settledStraps = 0; this.strapsBuckled = false; this.strappedId = -1;
+      this.partitionCm = 0; this.latAccel = 0; this.latTimer = 0;
       this.liftId = -1; this.liftTarget = { x:0, y:0 };
       this.lastDropX = 0; this.balanceNorm = 0;
-      this.impactCount = 0; this.tippingPulse = false;
-      this.supportedSet = new Set();
+      this.impactCount = 0; this.tippingPulse = false; this.supportedSet = new Set();
     }
     spawn(sourceKey, itemId, x, y, angle=0, state='Contact', vx=0, vy=0) {
-      if (sourceKey) {
-        if (this.consumed.has(sourceKey)) return null;
-        this.consumed.add(sourceKey);
-      }
-      const spec = ITEMS[itemId];
-      const mass = Math.max(0.05, spec.mass);
+      if (sourceKey) { if (this.consumed.has(sourceKey)) return null; this.consumed.add(sourceKey); }
+      const spec = ITEMS[itemId], mass = Math.max(0.05, spec.mass);
       const inertia = spec.circle ? 0.5 * mass * (spec.w * 0.5) ** 2 : (mass * (spec.w ** 2 + spec.h ** 2)) / 12;
       const it = {
         instanceId: this.nextId++, sourceKey: sourceKey || '', id: itemId, spec,
@@ -433,28 +410,22 @@
         isStrapped: false, usedRescue: false, rescueTimer: 0, settleTimer: 0, sleepTimer: 0,
         protruding: false, tipping: false
       };
-      this.items.push(it);
-      this.wakeAll();
+      this.items.push(it); this.wakeAll();
       return it;
     }
     wakeAll() { for (const it of this.items) it.sleepTimer = 0; }
     isSim(it) { return it.state === 'FreeFall' || it.state === 'Contact' || it.state === 'Strapped'; }
     getAabb(it) {
-      if (it.spec.circle) {
-        const r = it.spec.w * 0.5;
-        return { minX: it.x - r, maxX: it.x + r, minY: it.y - r, maxY: it.y + r };
-      }
+      if (it.spec.circle) { const r = it.spec.w * 0.5; return { minX: it.x - r, maxX: it.x + r, minY: it.y - r, maxY: it.y + r }; }
       const c = Math.abs(Math.cos(it.angle)), s = Math.abs(Math.sin(it.angle));
-      const ex = it.spec.w * 0.5 * c + it.spec.h * 0.5 * s;
-      const ey = it.spec.w * 0.5 * s + it.spec.h * 0.5 * c;
+      const ex = it.spec.w * 0.5 * c + it.spec.h * 0.5 * s, ey = it.spec.w * 0.5 * s + it.spec.h * 0.5 * c;
       return { minX: it.x - ex, maxX: it.x + ex, minY: it.y - ey, maxY: it.y + ey };
     }
     clampDropX(spec, angle, rawX) {
       const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
       const hw = spec.circle ? spec.w * 0.5 : (spec.w * 0.5 * c + spec.h * 0.5 * s);
       const span = this.rightInnerX - this.leftInnerX;
-      const minX = this.leftInnerX + Math.min(hw + 0.5, span * 0.45);
-      const maxX = this.rightInnerX - Math.min(hw + 0.5, span * 0.45);
+      const minX = this.leftInnerX + Math.min(hw + 0.5, span * 0.45), maxX = this.rightInnerX - Math.min(hw + 0.5, span * 0.45);
       return minX > maxX ? (this.leftInnerX + this.rightInnerX) * 0.5 : Math.max(minX, Math.min(maxX, rawX));
     }
     computeDropY(spec, angle, dropX) {
@@ -473,15 +444,16 @@
       it.angle = angle;
       const x = this.clampDropX(it.spec, angle, rawX);
       this.lastDropX = x; it.x = x; it.y = this.computeDropY(it.spec, angle, x);
-      it.vx = Math.max(-55, Math.min(55, carryVx || 0));
-      it.vy = -35; it.omega = 0; it.state = 'FreeFall';
+      it.vx = Math.max(-55, Math.min(55, carryVx || 0)); it.vy = -35; it.omega = 0; it.state = 'FreeFall';
       this.wakeAll();
     }
-    countType(id) {
-      let n = 0;
-      for (const it of this.items) if (it.id === id && this.isSim(it)) n++;
-      return n;
+    dropRewardIntoBag(sourceKey, itemId, offsetX = 0) {
+      const spec = ITEMS[itemId]; if (!spec) return;
+      const tx = this.clampDropX(spec, 0, (this.lastDropX || 0) + offsetX);
+      const sy = this.computeDropY(spec, 0, tx);
+      this.spawn(sourceKey, itemId, tx, sy, 0, 'FreeFall', (Math.random() - 0.5) * 14, -32);
     }
+    countType(id) { let n = 0; for (const it of this.items) if (it.id === id && this.isSim(it)) n++; return n; }
     consumeFirst(id) {
       let best = -1, lowY = 1e9;
       for (let i = 0; i < this.items.length; i++) {
@@ -490,8 +462,7 @@
       }
       if (best < 0) return false;
       if (this.strappedId === this.items[best].instanceId) this.strappedId = -1;
-      this.items.splice(best, 1);
-      this.wakeAll();
+      this.items.splice(best, 1); this.wakeAll();
       return true;
     }
     applyLaneInertia(delta, rapid) {
@@ -501,9 +472,7 @@
       this.wakeAll();
     }
     applyBump() {
-      for (const it of this.items) {
-        if (this.isSim(it) && !it.isStrapped) { it.vx *= 1.08; it.vy += 90; it.sleepTimer = 0; }
-      }
+      for (const it of this.items) if (this.isSim(it) && !it.isStrapped) { it.vx += (Math.random()-0.5)*30; it.vy += 90; it.sleepTimer = 0; }
     }
     tryStrap(instanceId) {
       if (!this.strapsBuckled || this.strappedId >= 0) return false;
@@ -516,14 +485,9 @@
       return true;
     }
     pointInside(it, px, py, pad=0) {
-      if (it.spec.circle) {
-        const r = it.spec.w * 0.5 + pad;
-        return (px - it.x) ** 2 + (py - it.y) ** 2 <= r * r;
-      }
-      const c = Math.cos(it.angle), s = Math.sin(it.angle);
-      const dx = px - it.x, dy = py - it.y;
-      const lx = dx * c + dy * s, ly = -dx * s + dy * c;
-      return Math.abs(lx) <= it.spec.w * 0.5 + pad && Math.abs(ly) <= it.spec.h * 0.5 + pad;
+      if (it.spec.circle) { const r = it.spec.w * 0.5 + pad; return (px - it.x) ** 2 + (py - it.y) ** 2 <= r * r; }
+      const c = Math.cos(it.angle), s = Math.sin(it.angle), dx = px - it.x, dy = py - it.y;
+      return Math.abs(dx * c + dy * s) <= it.spec.w * 0.5 + pad && Math.abs(-dx * s + dy * c) <= it.spec.h * 0.5 + pad;
     }
     toSnapshot() {
       return {
@@ -563,20 +527,13 @@
       this.impactCount = 0; this.tippingPulse = false;
       const subDt = dt / 4;
       let lastContacts = [], lastBodies = [];
-      for (let s = 0; s < 4; s++) {
-        const res = this.stepSub(subDt);
-        lastContacts = res.contacts; lastBodies = res.bodies;
-      }
-      if (this.latTimer > 0) {
-        this.latTimer -= dt;
-        if (this.latTimer <= 0) { this.latTimer = 0; this.latAccel = 0; }
-      }
+      for (let s = 0; s < 4; s++) { const res = this.stepSub(subDt); lastContacts = res.contacts; lastBodies = res.bodies; }
+      if (this.latTimer > 0) { this.latTimer -= dt; if (this.latTimer <= 0) { this.latTimer = 0; this.latAccel = 0; } }
       this.updateStates(dt, lastBodies, lastContacts);
     }
     stepSub(subDt) {
       const wallH = this.effWallH, wt = this.wallThick;
-      const midX = (this.leftInnerX + this.rightInnerX) * 0.5;
-      const halfSpan = (this.rightInnerX - this.leftInnerX) * 0.5;
+      const midX = (this.leftInnerX + this.rightInnerX) * 0.5, halfSpan = (this.rightInnerX - this.leftInnerX) * 0.5;
       const bodies = [
         { idx:-1, x:midX, y:-3, angle:0, hw:halfSpan + wt + 1.5, hh:3, r:0, circle:false, invM:0, invI:0, fric:0.52 },
         { idx:-2, x:this.leftInnerX - wt*0.5, y:wallH*0.5, angle:0, hw:wt*0.5, hh:wallH*0.5, r:0, circle:false, invM:0, invI:0, fric:0.40 },
@@ -584,19 +541,14 @@
       ];
       const ax = this.latTimer > 0 ? this.latAccel : 0;
       for (let i = 0; i < this.items.length; i++) {
-        const it = this.items[i];
-        if (!this.isSim(it)) continue;
+        const it = this.items[i]; if (!this.isSim(it)) continue;
         if (!it.isStrapped && it.invMass > 0) {
           if (it.instanceId === this.liftId) {
             const dx = (this.liftTarget.x - it.x) * 16, dy = (this.liftTarget.y - it.y) * 16;
-            const mag = Math.hypot(dx, dy);
-            const scale = mag > 220 ? 220 / mag : 1;
-            it.vx = it.vx * 0.55 + dx * scale * 0.45;
-            it.vy = it.vy * 0.55 + dy * scale * 0.45;
-            it.omega *= 0.8;
+            const mag = Math.hypot(dx, dy), scale = mag > 220 ? 220 / mag : 1;
+            it.vx = it.vx * 0.55 + dx * scale * 0.45; it.vy = it.vy * 0.55 + dy * scale * 0.45; it.omega *= 0.8;
           } else if (it.sleepTimer < 0.35) {
-            it.vx = (it.vx + ax * subDt) * 0.998;
-            it.vy = (it.vy - 980 * subDt) * 0.998;
+            it.vx = (it.vx + ax * subDt) * 0.998; it.vy = (it.vy - 980 * subDt) * 0.998;
             it.omega *= it.spec.circle ? 0.996 : 0.992;
           }
         }
@@ -618,8 +570,7 @@
         const rnA = rAx * cp.ny - rAy * cp.nx, rnB = rBx * cp.ny - rBy * cp.nx;
         const kN = bA.invM + bB.invM + bA.invI * rnA * rnA + bB.invI * rnB * rnB;
         cp.massN = kN > 1e-6 ? 1 / kN : 0;
-        const tx = -cp.ny, ty = cp.nx;
-        const rtA = rAx * ty - rAy * tx, rtB = rBx * ty - rBy * tx;
+        const tx = -cp.ny, ty = cp.nx, rtA = rAx * ty - rAy * tx, rtB = rBx * ty - rBy * tx;
         const kT = bA.invM + bB.invM + bA.invI * rtA * rtA + bB.invI * rtB * rtB;
         cp.massT = kT > 1e-6 ? 1 / kT : 0;
         const itA = bA.idx >= 0 ? this.items[bA.idx] : null, itB = bB.idx >= 0 ? this.items[bB.idx] : null;
@@ -627,8 +578,7 @@
         const vBx = itB ? itB.vx - itB.omega * rBy : 0, vBy = itB ? itB.vy + itB.omega * rBx : 0;
         const vn = (vBx - vAx) * cp.nx + (vBy - vAy) * cp.ny;
         if (vn < -45) { cp.restBias = -0.05 * vn; this.impactCount++; } else cp.restBias = 0;
-        cp.bias = (0.22 / subDt) * Math.max(0, cp.pen - 0.03);
-        cp.accN = 0; cp.accT = 0;
+        cp.bias = (0.22 / subDt) * Math.max(0, cp.pen - 0.03); cp.accN = 0; cp.accT = 0;
       }
       for (let iter = 0; iter < 10; iter++) {
         for (const cp of contacts) {
@@ -680,9 +630,7 @@
     }
     updateStates(dt, bodies, contacts) {
       const roots = new Set(), adj = new Map();
-      for (const it of this.items) {
-        if (this.isSim(it)) { adj.set(it.instanceId, []); if (it.isStrapped) roots.add(it.instanceId); }
-      }
+      for (const it of this.items) { if (this.isSim(it)) { adj.set(it.instanceId, []); if (it.isStrapped) roots.add(it.instanceId); } }
       for (const cp of contacts) {
         if (cp.pen <= 0 && cp.accN <= 0) continue;
         const bA = bodies[cp.a], bB = bodies[cp.b];
@@ -694,20 +642,14 @@
         }
       }
       const sup = new Set(roots), q = [...roots];
-      while (q.length) {
-        const cur = q.shift();
-        for (const nb of (adj.get(cur) || [])) if (!sup.has(nb)) { sup.add(nb); q.push(nb); }
-      }
+      while (q.length) { const cur = q.shift(); for (const nb of (adj.get(cur) || [])) if (!sup.has(nb)) { sup.add(nb); q.push(nb); } }
       this.supportedSet = sup;
 
       const leftOut = this.leftInnerX - this.wallThick, rightOut = this.rightInnerX + this.wallThick;
-      let wx = 0, tm = 0;
-      const readyStraps = [];
+      let wx = 0, tm = 0; const readyStraps = [];
       for (const it of this.items) {
         if (it.state === 'SlidingOut') {
-          it.rescueTimer -= dt;
-          it.x += Math.sign(it.x || -1) * 7 * dt;
-          it.y -= 24 * dt;
+          it.rescueTimer -= dt; it.x += Math.sign(it.x || -1) * 7 * dt; it.y -= 24 * dt;
           if (it.rescueTimer <= 0) { it.rescueTimer = 0; it.state = 'Lost'; }
           continue;
         }
@@ -728,13 +670,11 @@
         if (it.tipping && !prevTip) this.tippingPulse = true;
 
         if (!it.isStrapped && it.state === 'Contact' && (it.vx*it.vx + it.vy*it.vy) < 4 && Math.abs(it.omega) < 0.15 && this.latTimer <= 0 && this.liftId !== it.instanceId) {
-          it.sleepTimer += dt;
-          if (it.sleepTimer >= 0.35) { it.vx = 0; it.vy = 0; it.omega = 0; }
+          it.sleepTimer += dt; if (it.sleepTimer >= 0.35) { it.vx = 0; it.vy = 0; it.omega = 0; }
         } else it.sleepTimer = 0;
 
         if (it.id === 'StrapRoll' && !this.strapsBuckled && it.state === 'Contact' && it.x >= this.leftInnerX && it.x <= this.rightInnerX && (it.vx*it.vx + it.vy*it.vy) < 196) {
-          it.settleTimer += dt;
-          if (it.settleTimer >= 0.16) readyStraps.push(it.instanceId);
+          it.settleTimer += dt; if (it.settleTimer >= 0.16) readyStraps.push(it.instanceId);
         } else it.settleTimer = 0;
 
         if (it.x >= this.leftInnerX && it.x <= this.rightInnerX) {
@@ -752,7 +692,7 @@
           const idx = this.items.findIndex(x => x.instanceId === sid);
           if (idx >= 0) { this.items.splice(idx, 1); this.settledStraps++; need--; }
         }
-        if (this.strapsBuckled === false && this.settledStraps >= 2) { this.strapsBuckled = true; this.wakeAll(); }
+        if (this.settledStraps >= 2) { this.strapsBuckled = true; this.wakeAll(); }
       }
     }
     evaluateRetained() {
@@ -770,16 +710,13 @@
         const d = Math.sqrt(d2), nx = d > 1e-5 ? dx/d : 0, ny = d > 1e-5 ? dy/d : 1;
         out.push({ a:iA, b:iB, px:a.x + nx*a.r, py:a.y + ny*a.r, nx, ny, pen:rs - d, fric });
       } else if (!a.circle && b.circle) {
-        const c = this.boxCircle(a, b);
-        if (c) out.push({ a:iA, b:iB, px:c.px, py:c.py, nx:c.nx, ny:c.ny, pen:c.pen, fric });
+        const c = this.boxCircle(a, b); if (c) out.push({ a:iA, b:iB, px:c.px, py:c.py, nx:c.nx, ny:c.ny, pen:c.pen, fric });
       } else if (a.circle && !b.circle) {
-        const c = this.boxCircle(b, a);
-        if (c) out.push({ a:iA, b:iB, px:c.px, py:c.py, nx:-c.nx, ny:-c.ny, pen:c.pen, fric });
+        const c = this.boxCircle(b, a); if (c) out.push({ a:iA, b:iB, px:c.px, py:c.py, nx:-c.nx, ny:-c.ny, pen:c.pen, fric });
       } else this.boxBox(iA, a, iB, b, fric, out);
     }
     boxCircle(box, cir) {
-      const c = Math.cos(box.angle), s = Math.sin(box.angle);
-      const rx = cir.x - box.x, ry = cir.y - box.y;
+      const c = Math.cos(box.angle), s = Math.sin(box.angle), rx = cir.x - box.x, ry = cir.y - box.y;
       const lx = rx * c + ry * s, ly = -rx * s + ry * c;
       let cx = Math.max(-box.hw, Math.min(box.hw, lx)), cy = Math.max(-box.hh, Math.min(box.hh, ly));
       const dx = lx - cx, dy = ly - cy, d2 = dx*dx + dy*dy;
@@ -802,8 +739,7 @@
       const axes = [[uAx,uAy],[vAx,vAy],[uBx,uBy],[vBx,vBy]];
       let best = -1, minPen = 1e9, bnx = 0, bny = 0;
       for (let i = 0; i < 4; i++) {
-        let ax = axes[i][0], ay = axes[i][1];
-        if (ax*dx + ay*dy < 0) { ax = -ax; ay = -ay; }
+        let ax = axes[i][0], ay = axes[i][1]; if (ax*dx + ay*dy < 0) { ax = -ax; ay = -ay; }
         const pA = a.hw * Math.abs(uAx*ax + uAy*ay) + a.hh * Math.abs(vAx*ax + vAy*ay);
         const pB = b.hw * Math.abs(uBx*ax + uBy*ay) + b.hh * Math.abs(vBx*ax + vBy*ay);
         const pen = (pA + pB) - Math.abs(dx*ax + dy*ay);
@@ -815,11 +751,9 @@
       const uIx = refA ? uBx : uAx, uIy = refA ? uBy : uAy, vIx = refA ? vBx : vAx, vIy = refA ? vBy : vAy;
       let rnx = refA ? bnx : -bnx, rny = refA ? bny : -bny, sx, sy, extF, extS;
       if (Math.abs(rnx*uRx + rny*uRy) >= Math.abs(rnx*vRx + rny*vRy)) {
-        const sg = (rnx*uRx + rny*uRy) >= 0 ? 1 : -1;
-        rnx = uRx*sg; rny = uRy*sg; sx = vRx; sy = vRy; extF = rB.hw; extS = rB.hh;
+        const sg = (rnx*uRx + rny*uRy) >= 0 ? 1 : -1; rnx = uRx*sg; rny = uRy*sg; sx = vRx; sy = vRy; extF = rB.hw; extS = rB.hh;
       } else {
-        const sg = (rnx*vRx + rny*vRy) >= 0 ? 1 : -1;
-        rnx = vRx*sg; rny = vRy*sg; sx = uRx; sy = uRy; extF = rB.hh; extS = rB.hw;
+        const sg = (rnx*vRx + rny*vRy) >= 0 ? 1 : -1; rnx = vRx*sg; rny = vRy*sg; sx = uRx; sy = uRy; extF = rB.hh; extS = rB.hw;
       }
       const dU = rnx*uIx + rny*uIy, dV = rnx*vIx + rny*vIy;
       let p1, p2;
@@ -848,10 +782,10 @@
   }
 
   // =========================================================================
-  // 4. PERSISTENT PROFILE, SNAPSHOT & 5-CHAPTER SIMULATION
+  // 4. PROFILE, ONE-TAP CHEST OPENING, TIERED MONSTER COMBAT & DENSE SCATTERS
   // =========================================================================
-  const SAVE_KEY = 'HighwayEchoes_Profile_V22';
-  const SNAP_KEY = 'HighwayEchoes_RunSnap_V22';
+  const SAVE_KEY = 'HighwayEchoes_Profile_V23';
+  const SNAP_KEY = 'HighwayEchoes_RunSnap_V23';
 
   function defaultProfile() {
     return {
@@ -864,7 +798,7 @@
       upgGuardrail: false, upgMirror: false, upgFirstAid: false,
       echoUnlocked: false, mailedSister: false, mailedZhou: false, mailedNurse: false, rescuedPassenger: false,
       endingReached: false, totalRuns: 0, totalExtractions: 0,
-      leftHand: false, tapSearch: false, autoAbort: false, expandHotzone: false, soundOn: true
+      leftHand: false, autoAbort: false, expandHotzone: false, soundOn: true
     };
   }
   let profile = (() => {
@@ -910,26 +844,39 @@
     else if (vid === 'EBike') { profile.hasMotor = false; profile.ebikeCrafted = true; profile.trackedItem = 'RearAxle'; }
     else if (vid === 'CargoTrike') { profile.hasRearAxle = false; profile.trikeCrafted = true; profile.trackedItem = 'Engine'; }
     else if (vid === 'Van') { profile.hasEngine = false; profile.vanCrafted = true; }
-    profile.selectedVehicle = vid;
-    saveProfile();
+    profile.selectedVehicle = vid; saveProfile();
     return true;
+  }
+
+  // Floating combat damage / loot popups
+  const floatTexts = [];
+  function pushFloatText(txt, x, y, color = '#ffe082') {
+    floatTexts.push({ txt, x, y, vy: -38, life: 0.95, maxLife: 0.95, color });
   }
 
   const sim = {
     bag: new BagPhysics2D(),
     running: false, settlingExit: false, settleTicks: 0, pendingExitM: 400,
     outcome: 'Running', report: null,
-    chapter: 1, veh: VEHICLES.Foot, tick: 0, dist: 0, fog: 4.0, energy: 100, slowTimer: 0,
-    hp: 3, armor: 0, ammo: 6,
+    chapter: 1, veh: VEHICLES.Foot, tick: 0, dist: 0, fog: 4.5, energy: 100, slowTimer: 0,
+    hp: 3, armor: 0, ammo: 8,
     lane: 0, fromLane: 0, targetLane: 0, visLane: 0, laneElapsed: 0, laneDur: 0, queuedLane: 0, lastSwitchSec: -10,
     maneuver: 'None', manElapsed: 0, manDur: 0, brakeCd: 0,
     sprintTimer: 0, sprintCd: 0, stunTimer: 0, invulnTimer: 0, shootCd: 0, bandageTimer: 0,
-    searchHeld: false, activeChest: null, approachChest: null, layerProg: 0, searchDropX: 0, preFlip90: false,
+
+    // One-tap chest opening & active chest monster encounter state!
+    queuedChestId: -1,
+    activeChest: null,
+    approachChest: null,
+    activeMonster: null, // { level, spec, hp, maxHp, atkTimer, atkInterval, weakPhase, hitFlash }
+    monstersSlain: 0,
+    layerProg: 0, searchDropX: 0, preFlip90: false,
     stopAccum: 0, lastStopSec: 0, totalHitSec: 0,
+
     heldItem: null, heldAngle: 0, heldTimer: 0,
     seg2: false, seg3: false, far400: false, far850: false, passengerAboard: false,
     radioText: '', radioTimer: 0, shotBeamTimer: 0, shotTargetLane: 0, shotTargetDist: 10,
-    trailer: null, // Chapter 4 Oncoming Reverse Trailer
+    trailer: null,
     scatters: [], chests: [], enemies: [], obstacles: [],
 
     nextExitM() { return this.seg3 ? 1350 : (this.seg2 ? 850 : 400); },
@@ -939,17 +886,19 @@
       this.veh = VEHICLES[profile.selectedVehicle];
       this.chapter = customChap || Math.min(profile.unlockedChapter, Math.max(1, profile.selectedChapter));
       this.running = true; this.settlingExit = false; this.outcome = 'Running'; this.report = null;
-      this.tick = 0; this.dist = 0; this.fog = 4.0; this.energy = 100; this.slowTimer = 0;
-      this.hp = 3; this.armor = this.veh.armor; this.ammo = 6;
+      this.tick = 0; this.dist = 0; this.fog = 4.5; this.energy = 100; this.slowTimer = 0;
+      this.hp = 3; this.armor = this.veh.armor; this.ammo = 8;
       this.lane = 0; this.fromLane = 0; this.targetLane = 0; this.visLane = 0;
       this.laneElapsed = 0; this.laneDur = 0; this.queuedLane = 0; this.lastSwitchSec = -10;
       this.maneuver = 'None'; this.manElapsed = 0; this.manDur = 0; this.brakeCd = 0;
       this.sprintTimer = 0; this.sprintCd = 0; this.stunTimer = 0; this.invulnTimer = 0; this.shootCd = 0; this.bandageTimer = 0;
-      this.searchHeld = false; this.activeChest = null; this.approachChest = null; this.layerProg = 0; this.searchDropX = 0; this.preFlip90 = false;
+      this.queuedChestId = -1; this.activeChest = null; this.approachChest = null; this.activeMonster = null;
+      this.monstersSlain = 0;
+      this.layerProg = 0; this.searchDropX = 0; this.preFlip90 = false;
       this.stopAccum = 0; this.lastStopSec = 0; this.totalHitSec = 0;
       this.heldItem = null; this.heldAngle = 0; this.heldTimer = 0;
       this.seg2 = false; this.seg3 = false; this.far400 = false; this.far850 = false; this.passengerAboard = false;
-      this.shotBeamTimer = 0;
+      this.shotBeamTimer = 0; floatTexts.length = 0;
 
       const partCm = (this.veh.id === 'Van' && profile.vanSeatFolded) ? 25 : 0;
       this.bag.clear();
@@ -959,10 +908,10 @@
       for (let i = 0; i < 15; i++) this.bag.step(FIXED_DT);
 
       const chapNames = {
-        1: '广播：地球人口迁移已完成。前方 400 米，绿灯收费口允许离开。',
-        2: profile.mailedZhou ? '老周电台预告：560m 左道黄箱、右道守卫橙箱！隧道认准连续绿地灯！' : '停电隧道：假绿牌会引向废车，认准地面连续绿灯带！',
-        3: '倒雨货场：雨滴正逆着重力升起，失重飘浮的绑带卷可随手拖入！',
-        4: '追车长坡：逆行拖车正在扫射车道，避开前灯光带，打碎警灯可开支路！',
+        1: '广播：左右路肩散落着大量物资！轻点宝箱直接开箱，小心惊动箱内潜伏怪！',
+        2: profile.mailedZhou ? '老周电台预告：560m 左道黄箱、右道高危橙箱！隧道认准连续绿地灯！' : '停电隧道：假绿牌会引向废车，认准地面连续绿灯带！',
+        3: '倒雨货场：雨滴正逆着重力升起，两侧大量飘浮物资与绑带可随手拖入！',
+        4: '追车长坡：逆行拖车正在扫射车道，深段黑箱盘踞 Lv.4 诡声拟态领主！',
         5: '归途收费站：导航语音已静默。循连续绿地灯与伙伴灯号冲向 1350m 尽头！'
       };
       this.radioText = chapNames[this.chapter]; this.radioTimer = 5.2;
@@ -973,46 +922,65 @@
       const needBike = !profile.bicycleCrafted && !profile.hasChain;
       const safe1 = ((profile.totalRuns + chap) % 2 === 0) ? -1 : 1;
       const safe2 = -safe1;
-      const strapBoost = chap === 3;
 
-      this.scatters = [
-        { id:1,  dist:20,   side:-1, item:'Scrap3', done:false, tutorial: profile.totalExtractions === 0 && chap === 1 },
-        { id:2,  dist:122,  side:1,  item: strapBoost ? 'StrapRoll' : 'AmmoBox', done:false, tutorial:false },
-        { id:3,  dist:258,  side:-1, item:'Scrap3', done:false, tutorial:false },
-        { id:4,  dist:278,  side:1,  item:'StrapRoll', done:false, tutorial:false },
-        { id:5,  dist:428,  side:-1, item:'StrapRoll', done:false, tutorial:false },
-        { id:6,  dist:436,  side:1,  item:'AmmoBox', done:false, tutorial:false },
-        { id:7,  dist:708,  side:-1, item:'Scrap6', done:false, tutorial:false },
-        { id:8,  dist:718,  side:1,  item:'SupplyBottle', done:false, tutorial:false },
-        { id:9,  dist:908,  side:-1, item: strapBoost ? 'StrapRoll' : 'AmmoBox', done:false, tutorial:false },
-        { id:10, dist:924,  side:1,  item:'Scrap6', done:false, tutorial:false },
-        { id:11, dist:1228, side:-1, item:'Scrap12', done:false, tutorial:false }
-      ];
+      // Dense dual-shoulder roadside scatter waves every ~18-22m across all 1350m!
+      const poolSeg1 = ['Scrap3', 'AmmoBox', 'SupplyBottle', 'StrapRoll', 'Scrap6', 'AmmoBox', 'Bandage', 'Scrap3', 'Gear'];
+      const poolSeg2 = ['Scrap6', 'AmmoBox', 'StrapRoll', 'SupplyBottle', 'Gear', 'AmmoBox', 'MedPack', 'Scrap6', 'Bandage'];
+      const poolSeg3 = ['Scrap6', 'Scrap12', 'AmmoBox', 'StrapRoll', 'Gear', 'SupplyBottle', 'MedPack', 'AmmoBox'];
+      if (chap === 3) { poolSeg1.push('StrapRoll', 'StrapRoll'); poolSeg2.push('StrapRoll', 'StrapRoll'); }
 
+      this.scatters = [];
+      let scId = 1;
+      const chestStops = [80, 200, 320, 400, 470, 560, 660, 770, 850, 910, 995, 1165, 1270, 1350];
+      const nearStop = (d) => chestStops.some(c => Math.abs(c - d) < 6);
+
+      // Tutorial first dual wave right at 14m & 18m
+      this.scatters.push({ id:scId++, dist:14, side:-1, item:'Scrap3', done:false, tutorial: profile.totalExtractions === 0 && chap === 1 });
+      this.scatters.push({ id:scId++, dist:18, side:1,  item:'AmmoBox', done:false, tutorial:false });
+
+      let seed = chap * 917 + (profile.totalRuns + 1) * 137;
+      const nextRand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed & 0xfffffff) / 0x10000000; };
+
+      for (let d = 30; d <= 1322; d += 13) {
+        if (nearStop(d)) continue;
+        const pool = d < 400 ? poolSeg1 : (d < 850 ? poolSeg2 : poolSeg3);
+        const firstSide = nextRand() < 0.5 ? -1 : 1;
+        const itemA = pool[Math.floor(nextRand() * pool.length)];
+        this.scatters.push({ id:scId++, dist:d, side:firstSide, item:itemA, done:false, tutorial:false });
+
+        // 78% chance of simultaneous opposite-shoulder item so both sides stay rich & lively!
+        if (nextRand() < 0.78) {
+          let itemB = pool[Math.floor(nextRand() * pool.length)];
+          if (itemB === itemA) itemB = pool[(pool.indexOf(itemA) + 2) % pool.length];
+          this.scatters.push({ id:scId++, dist:d + 3, side:-firstSide, item:itemB, done:false, tutorial:false });
+        }
+      }
+
+      // Chests with Monster Ambush Tiers (0 = safe, 1..4 = Lv.1..Lv.4 monster ambush on open!)
+      const baseLv = Math.min(2, chap - 1);
       this.chests = [
         // Segment 1 (0..400m)
-        { id:1, dist:80,  lane:1,  type:'BlueSupply', layers:0, passed:false, guardId:-1, pairId:-1 },
-        { id:2, dist:200, lane:0,  type: (chap === 1 && needBike) ? 'FirstBikeToolbox' : 'YellowToolbox', layers:0, passed:false, guardId:-1, pairId:-1 },
-        { id:3, dist:320, lane:-1, type: chap === 1 ? 'RedRescue' : 'WhiteMedical', layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:1, dist:80,  lane:1,  type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv: (nextRand() < 0.65 ? 1 : 0), ambushCleared:false },
+        { id:2, dist:200, lane:0,  type: (chap === 1 && needBike) ? 'FirstBikeToolbox' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv: Math.min(3, 1 + baseLv + (nextRand() < 0.6 ? 1 : 0)), ambushCleared:false },
+        { id:3, dist:320, lane:-1, type: chap === 1 ? 'RedRescue' : 'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv: Math.min(3, 2 + (chap >= 3 ? 1 : 0)), ambushCleared:false },
         // Segment 2 (400..850m)
-        { id:4, dist:470, lane:0,  type:'BlueSupply', layers:0, passed:false, guardId:-1, pairId:-1 },
-        { id:5, dist:560, lane:-1, type:'YellowToolbox', layers:0, passed:false, guardId:-1, pairId:6 },
-        { id:6, dist:560, lane:1,  type:'OrangeSealed', layers:0, passed:false, guardId:3, pairId:5 },
-        { id:7, dist:660, lane:safe1, type: chap === 1 ? 'YellowToolbox' : 'BlackMachine', layers:0, passed:false, guardId:-1, pairId:-1 },
-        { id:8, dist:770, lane:1,  type:'WhiteMedical', layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:4, dist:470, lane:0,  type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv: (nextRand() < 0.5 ? 1 + baseLv : 0), ambushCleared:false },
+        { id:5, dist:560, lane:-1, type:'YellowToolbox', layers:0, passed:false, pairId:6, ambushLv: 2, ambushCleared:false },
+        { id:6, dist:560, lane:1,  type:'OrangeSealed', layers:0, passed:false, pairId:5, ambushLv: 3, ambushCleared:false },
+        { id:7, dist:660, lane:safe1, type: chap === 1 ? 'YellowToolbox' : 'BlackMachine', layers:0, passed:false, pairId:-1, ambushLv: chap >= 3 ? 4 : 3, ambushCleared:false },
+        { id:8, dist:770, lane:1,  type:'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv: (nextRand() < 0.6 ? 2 : 0), ambushCleared:false },
         // Segment 3 (850..1350m)
-        { id:9,  dist:910,  lane:-1, type:'BlueSupply', layers:0, passed:false, guardId:-1, pairId:-1 },
-        { id:10, dist:995,  lane:0,  type: (chap === 3 && this.veh.id === 'CargoTrike') ? 'TrikeDock' : 'YellowToolbox', layers:0, passed:false, guardId:-1, pairId:-1 },
-        { id:11, dist:1165, lane:safe2, type: (chap === 5 && this.veh.id === 'Van') ? 'PassengerBay' : (chap >= 2 && chap <= 4 ? 'BlackMachine' : 'RedRescue'), layers:0, passed:false, guardId:-1, pairId:-1 },
-        { id:12, dist:1270, lane:1,  type:'YellowToolbox', layers:0, passed:false, guardId:-1, pairId:-1 }
+        { id:9,  dist:910,  lane:-1, type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv: 1, ambushCleared:false },
+        { id:10, dist:995,  lane:0,  type: (chap === 3 && this.veh.id === 'CargoTrike') ? 'TrikeDock' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv: (chap === 3 && this.veh.id === 'CargoTrike') ? 2 : 3, ambushCleared:false },
+        { id:11, dist:1165, lane:safe2, type: (chap === 5 && this.veh.id === 'Van') ? 'PassengerBay' : (chap >= 2 && chap <= 4 ? 'BlackMachine' : 'RedRescue'), layers:0, passed:false, pairId:-1, ambushLv: (chap === 5 && this.veh.id === 'Van') ? 3 : 4, ambushCleared:false },
+        { id:12, dist:1270, lane:1,  type:'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv: 2, ambushCleared:false }
       ];
 
       this.enemies = [
-        { id:1, dist:242,  lane:0,  type:'Borrower', hp:1, maxHp:1, done:false },
-        { id:2, dist:512,  lane:0,  type:'Borrower', hp:1, maxHp:1, done:false },
-        { id:3, dist:556,  lane:1,  type:'ChestWarden', hp:3, maxHp:3, done:false },
-        { id:4, dist:742,  lane:0,  type:'CrossingDog', hp:2, maxHp:2, done:false },
-        { id:5, dist:1052, lane:-1, type:'CrossingDog', hp:2, maxHp:2, done:false }
+        { id:1, dist:242,  lane:0,  type:'Borrower', level:1, hp:1, maxHp:1, done:false },
+        { id:2, dist:512,  lane:0,  type:'Borrower', level:1, hp:2, maxHp:2, done:false },
+        { id:3, dist:742,  lane:0,  type:'CrossingDog', level:2, hp:2, maxHp:2, done:false },
+        { id:4, dist:1052, lane:-1, type:'CrossingDog', level:2, hp:2, maxHp:2, done:false }
       ];
 
       this.obstacles = [
@@ -1023,7 +991,6 @@
         { id:5, dist:1095, lane: -safe2, kind: (chap === 2 || chap === 5) ? 'TunnelFake' : 'WreckedCar', safeLane: safe2, done:false }
       ];
 
-      // Chapter 4 Oncoming Reverse Trailer boss encounter (930m .. 1130m)
       this.trailer = chap === 4 ? {
         sweeps: [
           { dist:965,  lane:0,  sirenHp:2, done:false },
@@ -1043,10 +1010,11 @@
       }
       return CHESTS[ch.type].layers[lIdx];
     },
+    // Snappier auto-open layer timings once clicked (since combat already adds tactical time pressure!)
     getChestLayerCost(ch, lIdx) {
-      if (ch.type === 'TrikeDock') return 4.0;     // GDD Section 11: 停 4 秒吊入三轮专用大货捆
-      if (ch.type === 'PassengerBay') return 3.0;  // GDD Section 15: 进救援道停 3 秒接人
-      return [1.0, 2.0, 3.0][lIdx];
+      if (ch.type === 'TrikeDock') return 2.2;
+      if (ch.type === 'PassengerBay') return 1.8;
+      return [0.65, 1.05, 1.35][lIdx];
     },
     getChestMaxLayers(ch) {
       return (ch.type === 'TrikeDock' || ch.type === 'PassengerBay') ? 1 : 3;
@@ -1062,6 +1030,122 @@
     },
     totalAmmo() { return this.ammo + this.bag.countType('AmmoBox') * 2; },
 
+    // One-tap chest request! Auto-switches lane into target chest if needed!
+    requestOpenChest(chestObj) {
+      if (!this.running || this.settlingExit || !chestObj) return;
+      if (this.activeChest) return;
+      this.queuedChestId = chestObj.id;
+      this.searchDropX = this.bag.lastDropX;
+      sfx.play('click');
+      // Auto-steer toward the chest's lane if player clicked the chest from another lane!
+      if (this.targetLane !== chestObj.lane) {
+        const stepDir = chestObj.lane > this.targetLane ? 1 : -1;
+        this.swipeLane(stepDir, true);
+        if (Math.abs(chestObj.lane - this.targetLane) >= 1 && this.targetLane !== chestObj.lane) {
+          this.queuedLane = stepDir;
+        }
+      }
+    },
+
+    beginOpenChestNow(ch) {
+      if (ch.type === 'PassengerBay' && this.bag.partitionCm < 24) {
+        if (!this.bag.trySetPartition(25)) {
+          ch.passed = true; this.queuedChestId = -1;
+          showToast('后备厢右侧 25cm 有货阻挡，未能放倒座椅接人！');
+          return;
+        }
+      }
+      this.dist = ch.dist;
+      this.sprintTimer = 0;
+      this.activeChest = ch;
+      this.queuedChestId = -1;
+      this.layerProg = 0;
+      this.stopAccum = 0;
+      this.bag.liftId = -1;
+
+      // Check if opening this chest triggers a Monster Ambush!
+      if (ch.ambushLv > 0 && !ch.ambushCleared) {
+        const mSpec = MONSTER_TIERS[ch.ambushLv] || MONSTER_TIERS[1];
+        this.activeMonster = {
+          level: ch.ambushLv,
+          spec: mSpec,
+          hp: mSpec.maxHp,
+          maxHp: mSpec.maxHp,
+          atkTimer: mSpec.atkInterval,
+          atkInterval: mSpec.atkInterval,
+          weakPhase: Math.random() * Math.PI * 2,
+          hitFlash: 0
+        };
+        sfx.play('ambush');
+        pushFloatText(`⚠ 惊动 ${mSpec.tag} ${mSpec.name}!`, REF_W * 0.5, 295, '#ff867c');
+      } else {
+        sfx.play('layer');
+      }
+    },
+
+    attackActiveMonster(isWeakPointHit = false, isElectricShock = false) {
+      const m = this.activeMonster;
+      if (!m || !this.running) return;
+      if (this.shootCd > 0 && !isElectricShock) return;
+
+      let dmg = 1;
+      let usedGun = false;
+
+      if (isElectricShock) {
+        if (this.veh.id !== 'EBike' || this.energy < 10) return;
+        this.energy -= 10;
+        dmg = 3;
+        m.atkTimer = Math.min(m.atkInterval, m.atkTimer + 1.0);
+        sfx.play('crit');
+        pushFloatText('⚡电击破甲 -3!', REF_W * 0.5, 290, '#6fd9c5');
+      } else {
+        // Consume 1 round if available; else fallback to Lin Yao's Rescue Wrench melee!
+        if (this.ammo <= 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) {
+          this.ammo += 2;
+        }
+        if (this.ammo > 0) {
+          this.ammo--;
+          if (this.ammo === 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) this.ammo += 2;
+          usedGun = true;
+          dmg = isWeakPointHit ? 2 : 1;
+          this.shootCd = 0.20;
+          sfx.play(isWeakPointHit ? 'crit' : 'shot');
+          pushFloatText(isWeakPointHit ? '🎯弱点暴击 -2!' : '射击 -1', REF_W * 0.5 + (Math.random()-0.5)*40, 300, isWeakPointHit ? '#ffd166' : '#f1f6f8');
+        } else {
+          // Wrench melee fallback so 0-ammo never softlocks!
+          dmg = 1;
+          this.shootCd = 0.38;
+          sfx.play('melee');
+          pushFloatText('🔧扳手猛击 -1', REF_W * 0.5 + (Math.random()-0.5)*30, 305, '#e2a44c');
+        }
+      }
+
+      m.hp = Math.max(0, m.hp - dmg);
+      m.hitFlash = 0.14;
+      if (isWeakPointHit) {
+        m.atkTimer = Math.min(m.atkInterval, m.atkTimer + 0.38);
+        m.weakPhase += 1.9; // jump weakpoint to a new angle
+      }
+      this.shotBeamTimer = usedGun ? 0.12 : 0;
+      this.shotTargetLane = this.lane;
+      this.shotTargetDist = 3.5;
+
+      if (m.hp <= 0) {
+        const defeated = m.spec;
+        this.activeMonster = null;
+        if (this.activeChest) this.activeChest.ambushCleared = true;
+        this.monstersSlain++;
+        this.fog = Math.min(8.0, this.fog + defeated.fogBonus);
+        sfx.play('layer');
+        pushFloatText(`击杀 ${defeated.name}! 雾退 +${defeated.fogBonus.toFixed(1)}s`, REF_W * 0.5, 272, '#58d6a3');
+
+        // Drop bonus monster loot directly into the open-top physics backpack!
+        defeated.drops.forEach((itemId, idx) => {
+          this.bag.dropRewardIntoBag(`Mob:${this.tick}:${idx}`, itemId, (idx - (defeated.drops.length - 1)*0.5) * 8);
+        });
+      }
+    },
+
     saveMidRunSnap() {
       if (!this.running || this.settlingExit) return;
       try {
@@ -1070,7 +1154,7 @@
           energy: this.energy, slowTimer: this.slowTimer, hp: this.hp, armor: this.armor, ammo: this.ammo,
           lane: this.lane, seg2: this.seg2, seg3: this.seg3, passengerAboard: this.passengerAboard,
           doneScatters: this.scatters.filter(s => s.done).map(s => s.id),
-          chestStates: this.chests.map(c => [c.id, c.layers, c.passed]),
+          chestStates: this.chests.map(c => [c.id, c.layers, c.passed, c.ambushCleared]),
           deadEnemies: this.enemies.filter(e => e.done || e.hp <= 0).map(e => e.id),
           doneObs: this.obstacles.filter(o => o.done).map(o => o.id),
           bag: this.bag.toSnapshot()
@@ -1082,15 +1166,15 @@
     restoreMidRunSnap(snap) {
       profile.selectedVehicle = snap.vehId || 'Foot';
       this.startRun(snap.chapter || 1);
-      this.tick = snap.tick || 0; this.dist = snap.dist || 0; this.fog = snap.fog ?? 4.0;
+      this.tick = snap.tick || 0; this.dist = snap.dist || 0; this.fog = snap.fog ?? 4.5;
       this.energy = snap.energy ?? 100; this.slowTimer = snap.slowTimer || 0;
-      this.hp = snap.hp ?? 3; this.armor = snap.armor ?? 0; this.ammo = snap.ammo ?? 6;
+      this.hp = snap.hp ?? 3; this.armor = snap.armor ?? 0; this.ammo = snap.ammo ?? 8;
       this.lane = this.fromLane = this.targetLane = this.visLane = snap.lane || 0;
       this.seg2 = !!snap.seg2; this.seg3 = !!snap.seg3; this.passengerAboard = !!snap.passengerAboard;
       const ds = new Set(snap.doneScatters || []);
       this.scatters.forEach(s => { if (ds.has(s.id)) s.done = true; });
-      (snap.chestStates || []).forEach(([id, ly, pa]) => {
-        const c = this.chests.find(x => x.id === id); if (c) { c.layers = ly; c.passed = pa; }
+      (snap.chestStates || []).forEach(([id, ly, pa, cl]) => {
+        const c = this.chests.find(x => x.id === id); if (c) { c.layers = ly; c.passed = pa; c.ambushCleared = !!cl; }
       });
       const de = new Set(snap.deadEnemies || []);
       this.enemies.forEach(e => { if (de.has(e.id)) { e.hp = 0; e.done = true; } });
@@ -1102,6 +1186,12 @@
     stepTick() {
       if (!this.running) return;
       const dt = FIXED_DT;
+
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        floatTexts[i].y += floatTexts[i].vy * dt;
+        floatTexts[i].life -= dt;
+        if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
+      }
 
       if (this.settlingExit) {
         this.bag.latTimer = 0; this.bag.latAccel = 0; this.bag.liftId = -1;
@@ -1140,7 +1230,7 @@
         this.stunTimer = Math.max(0, this.stunTimer - dt);
         this.fog -= dt;
       } else if (this.activeChest) {
-        this.stepChestSearch(dt);
+        this.stepChestAndCombat(dt);
       } else {
         this.stepCruise(dt);
       }
@@ -1157,7 +1247,7 @@
       if (!this.seg2 && this.dist >= 400) {
         if (this.far400 && this.targetLane === 1 && this.lane === 1) {
           this.seg2 = true; sfx.play('horn');
-          if (this.chapter !== 5) { this.radioText = '越过 400m 收费口进入第二段（400 - 850m）！全部货物继续承担风险！'; this.radioTimer = 3.8; }
+          if (this.chapter !== 5) { this.radioText = '越过 400m 收费口进入第二段（400 - 850m）！高阶宝箱与精英怪出没！'; this.radioTimer = 3.8; }
         } else { this.dist = 400; this.beginSettle(400); }
       } else if (this.seg2 && !this.seg3 && this.dist >= 850) {
         if (this.far850 && this.targetLane === 1 && this.lane === 1) {
@@ -1201,14 +1291,14 @@
         this.slowTimer -= dt;
         if (this.slowTimer <= 0) { this.slowTimer = 0; this.energy = Math.min(100, this.energy + 20); }
       } else {
-        this.fog = Math.min(8.0, this.fog + dm / 40.0 + (sprinting ? 0.75 * dt : 0));
+        this.fog = Math.min(8.0, this.fog + dm / 36.0 + (sprinting ? 0.75 * dt : 0));
         this.energy = Math.max(0, this.energy - (this.veh.drain / 100) * dm);
         if (this.energy <= 0) { this.sprintTimer = 0; this.slowTimer = 5.0; }
       }
 
       if (this.chapter !== 5) {
-        if (prev < 305 && this.dist >= 305 && this.chapter === 1) {
-          this.radioText = '收音机（林禾）：“姐……你先别关尾灯，前方红色救援箱要 6 秒……”'; this.radioTimer = 4.5;
+        if (prev < 300 && this.dist >= 300 && this.chapter === 1) {
+          this.radioText = '收音机（林禾）：“姐……前方红色救援箱里有红尾灯，小心箱边的怪物！”'; this.radioTimer = 4.5;
         } else if (prev < 580 && this.dist >= 580) {
           const tf = this.obstacles.find(o => o.kind === 'TunnelFake' && o.dist < 700);
           if (tf) {
@@ -1221,7 +1311,7 @@
         }
       }
 
-      for (const sc of this.scatters) if (!sc.done && this.dist > sc.dist + this.veh.speed * 0.25 + 1.8) sc.done = true;
+      for (const sc of this.scatters) if (!sc.done && this.dist > sc.dist + this.veh.speed * 0.28 + 2.0) sc.done = true;
 
       for (const en of this.enemies) {
         if (!en.done && en.hp > 0 && prev < en.dist && this.dist >= en.dist) {
@@ -1231,7 +1321,7 @@
               const jumped = !this.veh.heavy && this.maneuver === 'Jump' && this.manElapsed >= 0.1 && this.manElapsed <= 0.6;
               if (jumped || this.maneuver === 'Brake') continue;
             }
-            this.onHit('撞上拦路目标'); return;
+            this.onHit(`撞上 Lv.${en.level} 拦路怪`); return;
           }
         }
       }
@@ -1260,59 +1350,70 @@
         }
       }
 
-      const prevSec = 3.0 + (profile.upgMirror ? 1.0 : 0);
-      const prevDist = Math.max(22, this.veh.speed * prevSec);
+      const prevSec = 3.4 + (profile.upgMirror ? 1.0 : 0);
+      const prevDist = Math.max(25, this.veh.speed * prevSec);
       this.approachChest = null;
       let bestScore = 1e9;
       for (const ch of this.chests) {
         const maxL = this.getChestMaxLayers(ch);
         if (ch.passed || ch.layers >= maxL) continue;
         if (prev <= ch.dist && this.dist >= ch.dist) {
-          let guardAlive = ch.guardId > 0 && this.isEnemyAlive(ch.guardId);
-          // GDD Section 11: 电瓶车可花 10 点电量放电打开侧门绕过守卫
-          if (guardAlive && this.searchHeld && this.veh.id === 'EBike' && this.energy >= 10 && this.lane === ch.lane) {
-            this.energy -= 10;
-            const gEn = this.enemies.find(e => e.id === ch.guardId); if (gEn) { gEn.hp = 0; gEn.done = true; }
-            guardAlive = false;
-            showToast('电瓶车放电 (-10电量) 打开侧门绕过封条守卫！');
-          }
-          if (ch.type === 'PassengerBay' && this.bag.partitionCm < 24) {
-            if (!this.bag.trySetPartition(25)) {
-              ch.passed = true;
-              showToast('后备厢右侧 25cm 有货物阻挡，未能放倒座椅接人！');
-              continue;
-            }
-          }
-          if (this.searchHeld && this.lane === ch.lane && this.laneDur <= 0 && this.maneuver === 'None' && !guardAlive) {
-            this.dist = ch.dist; this.sprintTimer = 0; this.activeChest = ch;
-            this.layerProg = 0; this.stopAccum = 0; this.bag.liftId = -1;
+          if (this.queuedChestId === ch.id) {
+            this.lane = this.fromLane = this.targetLane = this.visLane = ch.lane;
+            this.laneDur = 0;
+            this.beginOpenChestNow(ch);
             return;
-          } else ch.passed = true;
+          } else {
+            ch.passed = true;
+          }
         } else if (ch.dist > this.dist && (ch.dist - this.dist) <= prevDist) {
-          const sc = (ch.dist - this.dist) + (ch.lane === this.lane ? 0 : 0.6);
+          const sc = (ch.dist - this.dist) + (ch.lane === this.lane ? 0 : 0.4);
           if (sc < bestScore) { bestScore = sc; this.approachChest = ch; }
         }
       }
     },
 
-    stepChestSearch(dt) {
+    // One-tap chest auto-opening & active monster combat step!
+    stepChestAndCombat(dt) {
       this.fog -= dt; this.stopAccum += dt; this.lastStopSec = this.stopAccum;
-      const maxL = this.getChestMaxLayers(this.activeChest);
-      if (!this.searchHeld || this.activeChest.layers >= maxL) { this.leaveChest(); return; }
-      const need = this.getChestLayerCost(this.activeChest, this.activeChest.layers);
-      if (profile.autoAbort && this.layerProg <= 0.001 && this.fog <= need) {
-        this.searchHeld = false; this.leaveChest(); return;
+
+      // Phase A: Fighting Chest Ambush Monster!
+      if (this.activeMonster) {
+        const m = this.activeMonster;
+        m.weakPhase += dt * (1.5 + m.level * 0.45);
+        if (m.hitFlash > 0) m.hitFlash = Math.max(0, m.hitFlash - dt);
+        m.atkTimer -= dt;
+        if (m.atkTimer <= 0) {
+          m.atkTimer = m.atkInterval;
+          this.bag.applyBump();
+          sfx.play('hit');
+          if (this.armor > 0) this.armor--;
+          else this.hp--;
+          pushFloatText(`${m.spec.name}扑击! 防护-1`, REF_W * 0.5, 340, '#ff5c5c');
+        }
+        return;
       }
+
+      // Phase B: Monster defeated (or safe chest) -> automatically dispenses layers without holding!
+      const ch = this.activeChest;
+      const maxL = this.getChestMaxLayers(ch);
+      if (ch.layers >= maxL) { this.leaveChest(); return; }
+      const need = this.getChestLayerCost(ch, ch.layers);
+
+      if (profile.autoAbort && this.layerProg <= 0.001 && this.fog <= need) {
+        this.leaveChest(); return;
+      }
+
       this.layerProg += dt;
       if (this.layerProg >= need - 1e-5) {
-        const lIdx = this.activeChest.layers++;
+        const lIdx = ch.layers++;
         this.layerProg = 0;
         sfx.play('layer');
-        if (this.activeChest.type === 'PassengerBay') {
+        if (ch.type === 'PassengerBay') {
           this.passengerAboard = true;
           showToast('失联乘客已上车！隔板升起（剩余宽度 63cm），护送至终点！');
         } else {
-          const drops = this.getChestLayerSpec(this.activeChest, lIdx);
+          const drops = this.getChestLayerSpec(ch, lIdx);
           drops.forEach((id, i) => {
             const sp = ITEMS[id];
             const elongated = !sp.circle && Math.abs(sp.w - sp.h) >= 1.5;
@@ -1321,15 +1422,17 @@
             const tx = this.bag.clampDropX(sp, ang, this.searchDropX + off);
             this.bag.lastDropX = tx;
             const sy = this.bag.computeDropY(sp, ang, tx);
-            this.bag.spawn(`Ch${this.activeChest.id}:L${lIdx}:${i}`, id, tx, sy, ang, 'FreeFall', 0, -30);
+            this.bag.spawn(`Ch${ch.id}:L${lIdx}:${i}`, id, tx, sy, ang, 'FreeFall', 0, -30);
           });
         }
         this.preFlip90 = false;
-        if (this.activeChest.layers >= maxL) { this.searchHeld = false; this.leaveChest(); }
+        if (ch.layers >= maxL) this.leaveChest();
       }
     },
 
     leaveChest() {
+      this.activeMonster = null;
+      this.queuedChestId = -1;
       if (this.activeChest) {
         this.activeChest.passed = true;
         if (this.activeChest.pairId > 0) {
@@ -1342,6 +1445,7 @@
 
     onHit(reason) {
       this.sprintTimer = 0; this.stunTimer = 1.0; this.totalHitSec += 1.0; this.bandageTimer = 0;
+      this.queuedChestId = -1;
       this.bag.liftId = -1; this.bag.applyBump(); sfx.play('hit');
       if (this.invulnTimer <= 0) {
         if (this.armor > 0) this.armor--; else this.hp--;
@@ -1353,7 +1457,7 @@
     beginSettle(exitM) {
       clearRunSnap();
       this.settlingExit = true; this.pendingExitM = exitM; this.settleTicks = 30;
-      this.searchHeld = false; this.activeChest = null; this.sprintTimer = 0;
+      this.queuedChestId = -1; this.activeChest = null; this.activeMonster = null; this.sprintTimer = 0;
       if (this.heldItem) { this.heldItem.state = 'Lost'; this.heldItem = null; }
     },
 
@@ -1364,6 +1468,7 @@
       const retained = this.bag.evaluateRetained();
       let totS = bScrap, totG = bGear, totM = 0;
       const keptIds = [], notes = [];
+      if (this.monstersSlain > 0) notes.push(`本趟击败开箱潜伏怪物 ${this.monstersSlain} 只！`);
       for (const it of retained) {
         if (it.spec.temp) continue;
         keptIds.push(it.id);
@@ -1395,8 +1500,7 @@
       }
       profile.scrap += totS; profile.gears += totG; profile.medPacks += totM;
       profile.totalRuns++; profile.totalExtractions++; profile.echoUnlocked = true;
-      saveProfile();
-      sfx.play('extract');
+      saveProfile(); sfx.play('extract');
       this.report = { ok:true, exitM, fog:this.fog, bScrap, bGear, totS, totG, totM, keptIds, notes, endingStory };
       showSettlement();
     },
@@ -1416,15 +1520,13 @@
       saveProfile(); sfx.play('hit');
       const notes = [insG > 0 ? '失败保险：保住包内 1 枚齿轮。' : (insS > 0 ? `失败保险：保住包内 ${insS} 份废料。` : '包内无可保基础材料，已造车辆与库存永久保留。')];
       const summary = why === 'FailedFog'
-        ? `黑雾追上（里程 ${Math.round(this.dist)}m）。最近一次停车耗时 ${this.lastStopSec.toFixed(1)}s，碰撞硬直损失 ${this.totalHitSec.toFixed(1)}s。`
-        : `护甲与生命耗尽（里程 ${Math.round(this.dist)}m）。累计碰撞硬直损失 ${this.totalHitSec.toFixed(1)}s。`;
+        ? `黑雾追上（里程 ${Math.round(this.dist)}m）。最近一次开箱与战斗停留 ${this.lastStopSec.toFixed(1)}s，碰撞损失 ${this.totalHitSec.toFixed(1)}s。`
+        : `护甲与生命耗尽（里程 ${Math.round(this.dist)}m）。可在路上多捡弹盒与急救绷带，或遇高阶怪及时点【撤离箱点】脱战。`;
       this.report = { ok:false, why, summary, totS:insS, totG:insG, totM:0, keptIds:[], notes, endingStory:'' };
       showSettlement();
     },
 
-    isEnemyAlive(id) { const e = this.enemies.find(x => x.id === id); return !!(e && !e.done && e.hp > 0); },
-
-    swipeLane(delta) {
+    swipeLane(delta, keepChestQueue = false) {
       if (!this.running || this.settlingExit || this.activeChest || this.stunTimer > 0) return;
       delta = delta < 0 ? -1 : 1;
       if (!this.seg2 && this.dist >= 340 && this.dist < 400) {
@@ -1434,7 +1536,7 @@
         if (delta > 0 && this.targetLane >= 0) { this.far850 = true; sfx.play('horn'); }
         else if (delta < 0) this.far850 = false;
       }
-      if (this.searchHeld && !this.activeChest) this.searchHeld = false;
+      if (!keepChestQueue && this.queuedChestId > 0) this.queuedChestId = -1;
       if (this.laneDur > 0) { this.queuedLane = delta; return; }
       this.startSwitch(delta);
     },
@@ -1449,24 +1551,30 @@
       sfx.play('scuff');
     },
     swipeVert(dir) {
-      if (!this.running || this.settlingExit || this.activeChest || this.stunTimer > 0 || this.maneuver !== 'None') return;
-      if (dir > 0) {
-        // CargoTrike up-swipe near TrikeDock auto-reserves ramp loading!
-        if (this.veh.id === 'CargoTrike' && this.approachChest && this.approachChest.type === 'TrikeDock') {
-          this.searchHeld = true; showToast('已放下三轮装卸板，到货台自动吊装大货捆！'); sfx.play('click'); return;
-        }
-        this.maneuver = 'Jump'; this.manElapsed = 0; this.manDur = 0.70; sfx.play('scuff');
-      } else if (this.veh.heavy) {
+      if (!this.running || this.settlingExit || this.stunTimer > 0) return;
+      if (this.activeChest) {
+        if (dir > 0) { this.leaveChest(); sfx.play('scuff'); showToast('已脱离箱点继续前进！'); }
+        return;
+      }
+      if (this.maneuver !== 'None') return;
+      if (dir > 0) { this.maneuver = 'Jump'; this.manElapsed = 0; this.manDur = 0.70; sfx.play('scuff'); }
+      else if (this.veh.heavy) {
         if (this.brakeCd <= 0) { this.maneuver = 'Brake'; this.manElapsed = 0; this.manDur = 0.80; sfx.play('scuff'); }
       } else { this.maneuver = 'Slide'; this.manElapsed = 0; this.manDur = 0.65; sfx.play('scuff'); }
     },
     tryShoot() {
-      if (!this.running || this.activeChest || this.stunTimer > 0 || this.shootCd > 0) return;
+      if (!this.running || this.stunTimer > 0) return;
+      // During active chest monster encounter, shoot button attacks the chest monster!
+      if (this.activeMonster) {
+        this.attackActiveMonster(false, false);
+        return;
+      }
+      if (this.activeChest || this.shootCd > 0) return;
       let best = null, bd = 1e9, isSiren = false;
       for (const en of this.enemies) {
         if (en.done || en.hp <= 0 || en.lane !== this.lane) continue;
         const ah = en.dist - this.dist;
-        if (ah >= -0.5 && ah <= 24 && ah < bd) { bd = ah; best = en; }
+        if (ah >= -0.5 && ah <= 26 && ah < bd) { bd = ah; best = en; }
       }
       if (!best && this.trailer) {
         for (const sw of this.trailer.sweeps) {
@@ -1479,18 +1587,18 @@
       if (this.ammo <= 0) { if (!this.bag.consumeFirst('AmmoBox')) return; this.ammo += 2; }
       this.ammo--;
       if (this.ammo === 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) this.ammo += 2;
-      this.shootCd = 0.30;
+      this.shootCd = 0.25;
       if (isSiren) {
         best.sirenHp--;
         if (best.sirenHp <= 0) {
           best.done = true;
-          this.scatters.push({ id: 90 + Math.round(best.dist), dist: this.dist + 14, side: 1, item: 'Scrap6', done: false, tutorial: false });
-          showToast('击碎逆行拖车警灯！支路散件已敞开！');
+          this.scatters.push({ id: 900 + Math.round(best.dist), dist: this.dist + 14, side: 1, item: 'Scrap6', done: false, tutorial: false });
+          showToast('击碎逆行拖车警灯！支路物资已敞开！');
         }
       } else {
         best.hp--; if (best.hp <= 0) best.done = true;
       }
-      this.shotBeamTimer = 0.16; this.shotTargetLane = best.lane; this.shotTargetDist = Math.max(2, bd);
+      this.shotBeamTimer = 0.15; this.shotTargetLane = best.lane; this.shotTargetDist = Math.max(2, bd);
       sfx.play('shot');
     },
     trySprint() {
@@ -1509,12 +1617,12 @@
     },
     isScatterVisible(sc) {
       if (!sc || sc.done || this.activeChest) return false;
-      const ah = sc.dist - this.dist, maxAh = Math.max(15, this.veh.speed * 1.25 * 1.8);
-      return ah <= maxAh && ah >= -Math.max(2.2, this.veh.speed * 0.25);
+      const ah = sc.dist - this.dist, maxAh = Math.max(36, this.veh.speed * 1.25 * 2.9);
+      return ah <= maxAh && ah >= -Math.max(2.5, this.veh.speed * 0.28);
     },
     isSafeRearrange() {
-      if (this.activeChest || this.searchHeld || this.stunTimer > 0) return false;
-      const look = Math.max(8, this.curSpeed() * 1.0);
+      if (this.activeChest || this.stunTimer > 0) return false;
+      const look = Math.max(7, this.curSpeed() * 0.85);
       for (const o of this.obstacles) if (!o.done && o.dist >= this.dist && o.dist - this.dist <= look) return false;
       for (const e of this.enemies) if (!e.done && e.hp > 0 && e.dist >= this.dist && e.dist - this.dist <= look) return false;
       return (this.nextExitM() - this.dist) > look;
@@ -1522,7 +1630,7 @@
   };
 
   // =========================================================================
-  // 5. CANVAS RENDERER (3-Lane Highway + Vehicles + Inverted Rain + 2D Bag)
+  // 5. CANVAS RENDERER (Dense Dual-Shoulder Scatters + 1-Tap Chests + Monster Arena)
   // =========================================================================
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
@@ -1539,11 +1647,13 @@
     return { x, y, scale: persp };
   }
 
-  let scatterHandles = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null, strapArmed = false;
+  let scatterHandles = [], chestClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
+  let monsterBodyRect = null, monsterWeakCircle = null, electricBtnRect = null;
+  let strapArmed = false;
   const gearPauseRect = { x: 446, y: 7, w: 34, h: 32 };
   const ptr = {
     active:false, intent:'none', startX:0, startY:0, prevX:0, prevY:0, curX:0, curY:0,
-    swipeDone:false, searchDownX:0, crossedMouth:false, lastMouthX:0, hoverTimer:0, flipUsed:false, carryVx:0,
+    swipeDone:false, crossedMouth:false, lastMouthX:0, hoverTimer:0, flipUsed:false, carryVx:0,
     rearrId:-1, rearrTimer:0, discardTimer:0, confirmDiscardId:-1
   };
 
@@ -1569,7 +1679,7 @@
     if (canvas.width !== targetW || canvas.height !== targetH) { canvas.width = targetW; canvas.height = targetH; }
     ctx.save(); ctx.scale(dpr, dpr);
 
-    // Chapter atmospheric sky tint
+    // Sky
     const skyGrad = ctx.createLinearGradient(0, 0, 0, HORIZON_Y + 12);
     if (sim.chapter === 2) { skyGrad.addColorStop(0, '#071015'); skyGrad.addColorStop(1, '#1f323b'); }
     else if (sim.chapter === 3) { skyGrad.addColorStop(0, '#10222e'); skyGrad.addColorStop(0.7, '#2d4b5a'); skyGrad.addColorStop(1, '#587682'); }
@@ -1581,7 +1691,6 @@
     ctx.lineTo(0, 156); ctx.lineTo(118, 134); ctx.lineTo(232, 172); ctx.lineTo(368, 138); ctx.lineTo(490, 160); ctx.lineTo(490, HORIZON_Y + 4);
     ctx.closePath(); ctx.fill();
 
-    // Parallel oncoming lights unlocked per completed chapter (GDD Section 01 & 13: 每打通一章对向车道多一组车灯)
     const litHeadlights = Math.max(0, profile.unlockedChapter - 1) + (sim.chapter === 5 && sim.dist > 1100 ? 4 : 0);
     for (let h = 0; h < litHeadlights; h++) {
       const hx = 28 + h * 18, hy = HORIZON_Y - 2 + (h % 2) * 3;
@@ -1590,6 +1699,7 @@
       ctx.beginPath(); ctx.arc(hx + 5, hy, 2.2, 0, Math.PI*2); ctx.fill();
     }
 
+    // Highway asphalt
     ctx.fillStyle = '#243137'; ctx.fillRect(0, HORIZON_Y, REF_W, ROAD_BOT_Y - HORIZON_Y);
     const pTopL = projectRoad(-1.62, 85), pTopR = projectRoad(1.62, 85);
     const pBotL = projectRoad(-1.62, -5.2), pBotR = projectRoad(1.62, -5.2);
@@ -1621,18 +1731,15 @@
       });
     }
 
-    // Chapter 3 Inverted Rain rising from ground (GDD Section 13: 雨滴从地上升起)
     if (sim.chapter === 3) {
       ctx.strokeStyle = 'rgba(170, 225, 245, 0.48)'; ctx.lineWidth = 1.4;
       const tOff = (performance.now() * 0.09) % 140;
       for (let i = 0; i < 24; i++) {
-        const rx = ((i * 53) % 440) + 25;
-        const ry = 480 - ((i * 37 + tOff) % 340);
+        const rx = ((i * 53) % 440) + 25, ry = 480 - ((i * 37 + tOff) % 340);
         ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry - 14); ctx.stroke();
       }
     }
 
-    // Chapter 4 Oncoming Reverse Trailer headlight sweep & hull
     if (sim.trailer) {
       for (const sw of sim.trailer.sweeps) {
         const rz = sw.dist - sim.dist;
@@ -1645,20 +1752,11 @@
           ctx.closePath(); ctx.fill();
           const w = 64 * pFar.scale, h = 62 * pFar.scale;
           roundRect(ctx, pFar.x - w*0.5, pFar.y - h, w, h, 4); ctx.fillStyle = '#252f36'; ctx.fill();
-          ctx.fillStyle = '#fff2b2';
-          ctx.fillRect(pFar.x - w*0.38, pFar.y - h*0.28, 10*pFar.scale, 7*pFar.scale);
-          ctx.fillRect(pFar.x + w*0.22, pFar.y - h*0.28, 10*pFar.scale, 7*pFar.scale);
-          if (sw.sirenHp > 0) {
-            ctx.fillStyle = '#ff3b30';
-            ctx.fillRect(pFar.x - w*0.42, pFar.y - h - 7*pFar.scale, 12*pFar.scale, 6*pFar.scale);
-            ctx.fillStyle = '#3b9eff';
-            ctx.fillRect(pFar.x + w*0.18, pFar.y - h - 7*pFar.scale, 12*pFar.scale, 6*pFar.scale);
-          }
         }
       }
     }
 
-    // Tollgate Gantries (400m, 850m, 1350m)
+    // Tollgate Gantries
     [400, 850, 1350].forEach(exitM => {
       const rz = exitM - sim.dist;
       if (rz < -3 || rz > 76) return;
@@ -1695,7 +1793,20 @@
       }
     });
 
-    // World Props
+    // 3D Roadside Scatter Ground Props along shoulders
+    for (const scObj of sim.scatters) {
+      const rz = scObj.dist - sim.dist;
+      if (!scObj.done && rz > 0 && rz <= 62) {
+        const p = projectRoad(scObj.side * 1.65, rz, 0.15);
+        const sz = Math.max(4, 15 * p.scale);
+        ctx.fillStyle = ITEMS[scObj.item].fill;
+        roundRect(ctx, p.x - sz*0.5, p.y - sz*0.5, sz, sz*0.75, 2); ctx.fill();
+        ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = Math.max(0.8, 1.4*p.scale); ctx.stroke();
+      }
+    }
+
+    // World Props + Direct-Clickable Chest Hitboxes!
+    chestClickBoxes = [];
     const drawList = [];
     for (const ch of sim.chests) {
       const rz = ch.dist - sim.dist;
@@ -1709,14 +1820,31 @@
       const rz = item.rz;
       if (item.kind === 'chest') {
         const ch = item.obj, p = projectRoad(ch.lane, Math.max(0.2, rz), 0);
-        const w = 48 * p.scale, h = 35 * p.scale, cDef = CHESTS[ch.type];
+        const w = 50 * p.scale, h = 36 * p.scale, cDef = CHESTS[ch.type];
         ctx.fillStyle = cDef.color; ctx.globalAlpha = 0.55;
         ctx.fillRect(p.x - w*0.9, p.y + 3, w*1.8, Math.max(2, 4*p.scale)); ctx.globalAlpha = 1;
         roundRect(ctx, p.x - w*0.5, p.y - h, w, h, 4*p.scale);
         ctx.fillStyle = cDef.color; ctx.fill();
-        ctx.strokeStyle = '#eef4f7'; ctx.lineWidth = Math.max(1, 2*p.scale); ctx.stroke();
+        ctx.strokeStyle = sim.queuedChestId === ch.id ? '#2ecc71' : '#eef4f7';
+        ctx.lineWidth = Math.max(1.5, (sim.queuedChestId === ch.id ? 3.2 : 2) * p.scale);
+        ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.85)';
         ctx.fillRect(p.x - w*0.48, p.y - h*0.76, w*0.96, Math.max(2, 4*p.scale));
+
+        // Direct 1-Tap floating badge above approaching chests!
+        if (!sim.activeChest && rz > 0 && rz <= 34) {
+          const bw = 88, bh = 28, bx = p.x - bw*0.5, by = p.y - h - 32;
+          chestClickBoxes.push({ chest: ch, x: bx - 10, y: by - 8, w: bw + 20, h: bh + h + 16 });
+          roundRect(ctx, bx, by, bw, bh, 8);
+          ctx.fillStyle = sim.queuedChestId === ch.id ? '#2ecc71' : 'rgba(18, 43, 52, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = sim.queuedChestId === ch.id ? '#b8f7d2' : '#ffd166';
+          ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = sim.queuedChestId === ch.id ? '#062012' : '#ffd166';
+          ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+          const tag = sim.queuedChestId === ch.id ? '✓ 自动开箱' : (ch.ambushLv > 0 ? `点击开箱 ⚠Lv.${ch.ambushLv}` : '📦 点击开箱');
+          ctx.fillText(tag, p.x, by + 14);
+        }
       } else if (item.kind === 'obs') {
         const ob = item.obj, p = projectRoad(ob.lane, Math.max(0.2, rz), 0), w = 70 * p.scale;
         if (ob.kind === 'LowBarrier') {
@@ -1752,18 +1880,18 @@
         if (en.type === 'CrossingDog') {
           ctx.fillStyle = 'rgba(232,76,61,0.35)'; ctx.fillRect(p.x - 42*s, p.y - 4, 84*s, 7*s);
           ctx.fillStyle = '#7d3c2d'; roundRect(ctx, p.x - 22*s, p.y - 24*s, 44*s, 20*s, 5*s); ctx.fill();
-        } else if (en.type === 'ChestWarden') {
-          ctx.fillStyle = '#4f2228'; roundRect(ctx, p.x - 20*s, p.y - 72*s, 40*s, 72*s, 6*s); ctx.fill();
-          ctx.fillStyle = '#e06d22'; roundRect(ctx, p.x - 23*s, p.y - 54*s, 46*s, 40*s, 4*s); ctx.fill();
-          for (let k = 0; k < en.hp; k++) { ctx.fillStyle = '#ffd166'; ctx.fillRect(p.x + (k - 1)*12*s - 4*s, p.y - 84*s, 8*s, 8*s); }
         } else {
           ctx.fillStyle = '#1f2a30'; roundRect(ctx, p.x - 16*s, p.y - 68*s, 32*s, 68*s, 6*s); ctx.fill();
           ctx.strokeStyle = '#e84c3d'; ctx.lineWidth = Math.max(1, 2*s); ctx.strokeRect(p.x - 18*s, p.y - 70*s, 36*s, 72*s);
         }
+        if (rz < 30) {
+          ctx.fillStyle = '#ff9d94'; ctx.font = `bold ${Math.max(9, Math.round(11*s))}px sans-serif`; ctx.textAlign = 'center';
+          ctx.fillText(`Lv.${en.level}`, p.x, p.y - (en.type === 'CrossingDog' ? 32 : 76) * s);
+        }
       }
     }
 
-    // Player Avatar (Foot / Bicycle / EBike / CargoTrike / Van) right at PLAYER_Y = 456 above bag mouth!
+    // Player Avatar
     const pAv = projectRoad(sim.visLane, 0, 0);
     let jumpPx = 0, squat = 1;
     if (sim.maneuver === 'Jump') jumpPx = Math.sin((sim.manElapsed / Math.max(0.1, sim.manDur)) * Math.PI) * 32;
@@ -1771,7 +1899,7 @@
 
     if (sim.shotBeamTimer > 0) {
       const pt = projectRoad(sim.shotTargetLane, sim.shotTargetDist, 0.8);
-      ctx.strokeStyle = '#ffe47a'; ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffe47a'; ctx.lineWidth = 3.2;
       ctx.beginPath(); ctx.moveTo(pAv.x + 8, pAv.y - 44 - jumpPx); ctx.lineTo(pt.x, pt.y); ctx.stroke();
     }
 
@@ -1780,8 +1908,7 @@
     ctx.scale(1, squat);
     if (sim.veh.id === 'Van') {
       ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(0, 2, 38, 9, 0, 0, Math.PI*2); ctx.fill();
-      roundRect(ctx, -34, -68, 68, 64, 8);
-      ctx.fillStyle = profile.rescuedPassenger ? '#cbe4d8' : '#d7e0e4'; ctx.fill();
+      roundRect(ctx, -34, -68, 68, 64, 8); ctx.fillStyle = profile.rescuedPassenger ? '#cbe4d8' : '#d7e0e4'; ctx.fill();
       ctx.fillStyle = '#f27d21'; ctx.fillRect(-34, -34, 68, 10);
       roundRect(ctx, -26, -60, 52, 22, 4); ctx.fillStyle = '#1d313a'; ctx.fill();
       ctx.fillStyle = '#ff3b30'; ctx.fillRect(-30, -20, 11, 7); ctx.fillRect(19, -20, 11, 7);
@@ -1818,6 +1945,64 @@
       ctx.fillRect(-2.5, -70, 5, 10);
     }
     ctx.restore();
+
+    // ACTIVE TIERED CHEST MONSTER COMBAT ARENA (Lv.1 ~ Lv.4)
+    monsterBodyRect = null; monsterWeakCircle = null; electricBtnRect = null;
+    if (sim.activeMonster) {
+      const m = sim.activeMonster, ms = m.spec;
+      const mx = pAv.x, my = 328;
+      const mw = 84 + m.level * 12, mh = 86 + m.level * 11;
+      monsterBodyRect = { x: mx - mw*0.6, y: my - mh*0.55, w: mw*1.2, h: mh*1.1 };
+
+      // Threat aura
+      const aura = ctx.createRadialGradient(mx, my, 12, mx, my, mw * 0.85);
+      aura.addColorStop(0, m.hitFlash > 0 ? 'rgba(255,255,255,0.65)' : 'rgba(232,76,61,0.34)');
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(mx, my, mw*0.85, 0, Math.PI*2); ctx.fill();
+
+      // Monster silhouette by tier
+      ctx.save();
+      const bob = Math.sin(performance.now() * 0.009) * 3;
+      ctx.translate(mx, my + bob);
+      ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : ms.color;
+      ctx.strokeStyle = ms.badge; ctx.lineWidth = 2.6;
+      if (m.level === 2) {
+        // Agile Fog Hound
+        roundRect(ctx, -mw*0.48, -mh*0.28, mw*0.96, mh*0.56, 14); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-mw*0.32, -mh*0.28); ctx.lineTo(-mw*0.18, -mh*0.52); ctx.lineTo(-mw*0.06, -mh*0.28); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(mw*0.08, -mh*0.28); ctx.lineTo(mw*0.22, -mh*0.52); ctx.lineTo(mw*0.34, -mh*0.28); ctx.fill();
+      } else if (m.level === 3) {
+        // Heavy Riot Shield Warden
+        roundRect(ctx, -mw*0.42, -mh*0.46, mw*0.84, mh*0.92, 12); ctx.fill(); ctx.stroke();
+        roundRect(ctx, -mw*0.50, -mh*0.22, mw*0.46, mh*0.64, 6); ctx.fillStyle = '#d96b27'; ctx.fill(); ctx.stroke();
+      } else if (m.level === 4) {
+        // Eerie Mimic Boss
+        roundRect(ctx, -mw*0.46, -mh*0.48, mw*0.92, mh*0.96, 18); ctx.fill(); ctx.stroke();
+        for (let t = -2; t <= 2; t++) {
+          ctx.beginPath(); ctx.moveTo(t * 15, -mh*0.48); ctx.lineTo(t * 20, -mh*0.68); ctx.stroke();
+        }
+      } else {
+        // Lv.1 Borrower
+        roundRect(ctx, -mw*0.36, -mh*0.46, mw*0.72, mh*0.92, 14); ctx.fill(); ctx.stroke();
+      }
+      // Glowing eerie eyes
+      ctx.fillStyle = '#ffe66d';
+      ctx.beginPath(); ctx.arc(-13, -mh*0.16, 4.2, 0, Math.PI*2); ctx.arc(13, -mh*0.16, 4.2, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+
+      // Moving Weak-Point Crosshair (Tap for 2x Critical Damage!)
+      const wx = mx + Math.cos(m.weakPhase) * (mw * 0.30);
+      const wy = my + Math.sin(m.weakPhase * 1.3) * (mh * 0.24);
+      monsterWeakCircle = { x: wx, y: wy, r: 28 };
+      ctx.save();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(wx, wy, 19, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 209, 102, 0.26)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(wx - 24, wy); ctx.lineTo(wx + 24, wy); ctx.moveTo(wx, wy - 24); ctx.lineTo(wx, wy + 24); ctx.stroke();
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('弱点×2', wx, wy - 24);
+      ctx.restore();
+    }
 
     const fogUrgency = Math.max(0, Math.min(1, (3.6 - sim.fog) / 3.2));
     if (fogUrgency > 0.02) {
@@ -1857,14 +2042,14 @@
     ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(`雾到 ${formatFog(sim.fog)} 秒`, REF_W*0.5, 75);
 
-    if (sim.radioTimer > 0 && sim.radioText) {
+    if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest) {
       roundRect(ctx, 16, 102, REF_W - 32, 28, 8);
       ctx.fillStyle = 'rgba(10, 24, 30, 0.89)'; ctx.fill();
       ctx.fillStyle = '#ffe09e'; ctx.font = '11.5px sans-serif';
       ctx.fillText(sim.radioText, REF_W*0.5, 116);
     }
 
-    // Exit Dual Overhead Signboards (60m before 400m or 850m)
+    // Exit Dual Overhead Signboards
     const near400 = !sim.seg2 && sim.dist >= 340 && sim.dist < 400;
     const near850 = sim.seg2 && !sim.seg3 && sim.dist >= 790 && sim.dist < 850;
     const showExitSigns = near400 || near850;
@@ -1881,99 +2066,151 @@
       ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
       ctx.fillText(armed ? '✓ 已确认右道继续远行！' : '→ 右划右道：继续远行', 364, 153);
       ctx.font = '11px sans-serif'; ctx.fillStyle = '#ffe8bd';
-      ctx.fillText(near400 ? '再跑 450m 探机件箱与封条箱' : '再跑 500m 冲 1350m 章节终点', 364, 173);
+      ctx.fillText(near400 ? '再跑 450m 探机件箱与高阶怪' : '再跑 500m 冲 1350m 章节终点', 364, 173);
     }
 
-    // Chest Search Card
+    // Chest / Monster Combat Top Card
     chestFlipRect = null;
     const ch = sim.activeChest || sim.approachChest;
     if (ch && !showExitSigns) {
       const cDef = CHESTS[ch.type], maxL = sim.getChestMaxLayers(ch);
-      const locked = ch.guardId > 0 && sim.isEnemyAlive(ch.guardId);
-      roundRect(ctx, 22, 136, 446, 102, 11);
-      ctx.fillStyle = 'rgba(11, 28, 35, 0.94)'; ctx.fill();
-      ctx.strokeStyle = cDef.color; ctx.lineWidth = 1.6; ctx.stroke();
+      roundRect(ctx, 20, 108, 450, 106, 11);
+      ctx.fillStyle = 'rgba(11, 28, 35, 0.95)'; ctx.fill();
+      ctx.strokeStyle = sim.activeMonster ? sim.activeMonster.spec.badge : cDef.color;
+      ctx.lineWidth = 1.8; ctx.stroke();
 
-      roundRect(ctx, 30, 145, 7, 84, 3); ctx.fillStyle = cDef.color; ctx.fill();
-      ctx.textAlign = 'left'; ctx.fillStyle = '#f1f6f8'; ctx.font = 'bold 14px sans-serif';
-      const laneName = ch.lane < 0 ? '左道' : ch.lane > 0 ? '右道' : '中道';
-      let extraNurse = '';
-      if (ch.type === 'WhiteMedical' && profile.mailedNurse) extraNurse = ' · 距下个补给箱 ~140m';
-      ctx.fillText((sim.activeChest ? `${cDef.title} · 进行中` : `${cDef.title} (${laneName} ${Math.max(0, Math.round(ch.dist - sim.dist))}m)`) + extraNurse, 46, 156);
+      if (sim.activeMonster) {
+        const m = sim.activeMonster, ms = m.spec;
+        roundRect(ctx, 28, 117, 7, 88, 3); ctx.fillStyle = ms.badge; ctx.fill();
+        ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'bold 14.5px sans-serif';
+        ctx.fillText(`⚔ 开箱遭遇：${ms.tag} · ${ms.name}`, 44, 129, 292);
+        ctx.font = '11.5px sans-serif'; ctx.fillStyle = '#ffd9d4';
+        ctx.fillText(ms.desc, 44, 150, 292);
 
-      ctx.font = '11.5px sans-serif';
-      if (locked) {
-        ctx.fillStyle = '#ff9b8f';
-        ctx.fillText(sim.veh.id === 'EBike' ? '封条锁定！可打 3 发击倒守卫，或按住搜箱耗 10 电量放电开侧门' : '封条锁定！进箱线前需射击 3 发击倒守箱员解除封条', 46, 180);
-      } else if (ch.type === 'PassengerBay') {
-        ctx.fillStyle = '#8ff0c8';
-        ctx.fillText('停靠 3 秒接上失联乘客（需后备厢右侧 25cm 无货物阻挡）', 46, 180);
-      } else if (ch.type === 'TrikeDock') {
-        ctx.fillStyle = '#ffd699';
-        ctx.fillText('停靠 4 秒吊入 38×19cm 三轮专用大货捆（撤离拆 30 废料 + 2 齿轮）', 46, 180);
+        // Monster HP bar
+        roundRect(ctx, 44, 166, 260, 14, 7); ctx.fillStyle = '#07151a'; ctx.fill();
+        const hpRatio = Math.max(0, m.hp / m.maxHp);
+        if (hpRatio > 0) {
+          roundRect(ctx, 44, 166, Math.max(12, 260 * hpRatio), 14, 7);
+          ctx.fillStyle = ms.badge; ctx.fill();
+        }
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`HP ${m.hp} / ${m.maxHp}`, 174, 173);
+
+        // Attack countdown bar
+        ctx.textAlign = 'left'; ctx.fillStyle = '#ffB870'; ctx.font = '11px sans-serif';
+        ctx.fillText(`怪物扑击倒计时：${m.atkTimer.toFixed(1)}s（点怪物身上【弱点×2】或狂点攻击键！）`, 44, 196);
+
+        if (sim.veh.id === 'EBike' && sim.energy >= 10) {
+          electricBtnRect = { x: 344, y: 120, w: 114, h: 42 };
+          roundRect(ctx, 344, 120, 114, 42, 8); ctx.fillStyle = '#1f6f8b'; ctx.fill();
+          ctx.strokeStyle = '#6fd9c5'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('⚡电击破甲-3', 401, 136);
+          ctx.font = '10px sans-serif'; ctx.fillStyle = '#bfeef5';
+          ctx.fillText('耗 10 电量', 401, 152);
+        } else {
+          roundRect(ctx, 348, 120, 110, 40, 8); ctx.fillStyle = '#3b1c24'; ctx.fill();
+          ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`击败爆额外货`, 403, 135);
+          ctx.font = '10.5px sans-serif'; ctx.fillStyle = '#58d6a3';
+          ctx.fillText(`雾退 +${ms.fogBonus.toFixed(1)}s`, 403, 151);
+        }
       } else {
-        ctx.fillStyle = '#a8bec7';
-        const lStr = [0,1,2].map(i => {
-          const mark = ch.layers > i ? '✓' : (ch.layers === i ? '▶' : '·');
-          const cost = i === 0 ? '1s' : (i === 1 ? '+2s' : '+3s');
-          const spId = sim.getChestLayerSpec(ch, i)[0];
-          return `${mark}${cost}:${ITEMS[spId].short}`;
-        }).join('   ');
-        ctx.fillText(lStr, 46, 178);
-        ctx.fillStyle = '#7f98a3';
-        ctx.fillText('松手当帧起步；按住搜箱键左右滑可瞄准落点', 46, 196);
-      }
+        roundRect(ctx, 28, 117, 7, 88, 3); ctx.fillStyle = cDef.color; ctx.fill();
+        ctx.textAlign = 'left'; ctx.fillStyle = '#f1f6f8'; ctx.font = 'bold 14px sans-serif';
+        const laneName = ch.lane < 0 ? '左道' : ch.lane > 0 ? '右道' : '中道';
+        const threatTxt = (!sim.activeChest && ch.ambushLv > 0) ? ` · ⚠或遇Lv.${ch.ambushLv}怪` : '';
+        ctx.fillText((sim.activeChest ? `${cDef.title} · 自动翻层出货中` : `${cDef.title} (${laneName} ${Math.max(0, Math.round(ch.dist - sim.dist))}m)${threatTxt}`), 44, 128, 298);
 
-      roundRect(ctx, 46, 212, 290, 12, 6); ctx.fillStyle = '#07151a'; ctx.fill();
-      if (sim.activeChest && ch.layers < maxL) {
-        const ratio = Math.min(1, sim.layerProg / sim.getChestLayerCost(ch, ch.layers));
-        roundRect(ctx, 46, 212, Math.max(8, 290 * ratio), 12, 6); ctx.fillStyle = '#e2a44c'; ctx.fill();
-      }
+        ctx.font = '11.5px sans-serif';
+        if (ch.type === 'PassengerBay') {
+          ctx.fillStyle = '#8ff0c8';
+          ctx.fillText('点击即停靠接上失联乘客（需后备厢右侧 25cm 无货）', 44, 152, 298);
+        } else if (ch.type === 'TrikeDock') {
+          ctx.fillStyle = '#ffd699';
+          ctx.fillText('点击即吊入 38×19cm 三轮专用大货捆（拆 30 废料 + 2 齿轮）', 44, 152, 298);
+        } else {
+          ctx.fillStyle = '#a8bec7';
+          const lStr = [0,1,2].map(i => {
+            const mark = ch.layers > i ? '✓' : (ch.layers === i ? '▶' : '·');
+            const spId = sim.getChestLayerSpec(ch, i)[0];
+            return `${mark}第${i+1}层:${ITEMS[spId].short}`;
+          }).join('   ');
+          ctx.fillText(lStr, 44, 152, 298);
+          ctx.fillStyle = '#7f98a3';
+          ctx.fillText(sim.activeChest ? '无需长按！点包口改落点，随时可点【收手起步】离开' : '无需长按！直接点击路上宝箱或底部【点击开箱】即可开箱', 44, 172, 298);
+        }
 
-      const remCost = ch.layers < maxL ? Math.max(0, sim.getChestLayerCost(ch, ch.layers) - sim.layerProg) : 0;
-      const afterH = sim.fog - remCost;
-      roundRect(ctx, 350, 146, 106, 36, 8);
-      ctx.fillStyle = afterH >= 1.0 ? '#2ecc71' : (afterH > 0 ? '#e2a44c' : '#e84c3d'); ctx.fill();
-      ctx.fillStyle = '#081b14'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(afterH >= 1.0 ? `✓ 余 ${formatFog(afterH)}s` : (afterH > 0 ? `! 险余 ${formatFog(afterH)}s` : '× 雾将追上'), 403, 164);
+        roundRect(ctx, 44, 186, 290, 12, 6); ctx.fillStyle = '#07151a'; ctx.fill();
+        if (sim.activeChest && ch.layers < maxL) {
+          const ratio = Math.min(1, sim.layerProg / sim.getChestLayerCost(ch, ch.layers));
+          roundRect(ctx, 44, 186, Math.max(8, 290 * ratio), 12, 6); ctx.fillStyle = '#2ecc71'; ctx.fill();
+        }
 
-      if (ch.layers < maxL) {
-        const nextIds = sim.getChestLayerSpec(ch, ch.layers);
-        if (nextIds.length) {
-          const nextSpec = ITEMS[nextIds[0]];
-          if (!nextSpec.circle && Math.abs(nextSpec.w - nextSpec.h) >= 1.5) {
-            chestFlipRect = { x: 350, y: 190, w: 106, h: 34 };
-            roundRect(ctx, 350, 190, 106, 34, 8); ctx.fillStyle = '#193844'; ctx.fill();
-            ctx.fillStyle = '#6fd9c5'; ctx.font = 'bold 11.5px sans-serif';
-            ctx.fillText(sim.preFlip90 ? '朝向:竖立90°' : '朝向:平放0°', 403, 207);
+        const remCost = ch.layers < maxL ? Math.max(0, sim.getChestLayerCost(ch, ch.layers) - sim.layerProg) : 0;
+        const afterH = sim.fog - remCost;
+        roundRect(ctx, 350, 118, 108, 36, 8);
+        ctx.fillStyle = afterH >= 1.0 ? '#2ecc71' : (afterH > 0 ? '#e2a44c' : '#e84c3d'); ctx.fill();
+        ctx.fillStyle = '#081b14'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(afterH >= 1.0 ? `✓ 余 ${formatFog(afterH)}s` : (afterH > 0 ? `! 险余 ${formatFog(afterH)}s` : '× 雾将追上'), 404, 136);
+
+        if (ch.layers < maxL) {
+          const nextIds = sim.getChestLayerSpec(ch, ch.layers);
+          if (nextIds.length) {
+            const nextSpec = ITEMS[nextIds[0]];
+            if (!nextSpec.circle && Math.abs(nextSpec.w - nextSpec.h) >= 1.5) {
+              chestFlipRect = { x: 350, y: 162, w: 108, h: 34 };
+              roundRect(ctx, 350, 162, 108, 34, 8); ctx.fillStyle = '#193844'; ctx.fill();
+              ctx.fillStyle = '#6fd9c5'; ctx.font = 'bold 11.5px sans-serif';
+              ctx.fillText(sim.preFlip90 ? '朝向:竖立90°' : '朝向:平放0°', 404, 179);
+            }
           }
         }
       }
     }
 
-    // Roadside Scatter Handles
+    // Abundant Roadside Scatter Handles on Both Left & Right Shoulders (up to 6 visible simultaneously, non-overlapping!)
     scatterHandles = [];
+    let leftCount = 0, rightCount = 0, lastLeftY = 999, lastRightY = 999;
+    const maxAhScatter = Math.max(36, sim.veh.speed * 1.25 * 2.9);
     for (const scObj of sim.scatters) {
       if (!sim.isScatterVisible(scObj)) continue;
-      const maxAh = Math.max(15, sim.veh.speed * 1.25 * 1.8);
-      const u = 1 - Math.max(0, Math.min(1, (scObj.dist - sim.dist) / maxAh));
-      const hx = scObj.side < 0 ? (78 - 22 * u) : (REF_W - 78 + 22 * u);
-      const hy = 258 + 125 * u;
+      if (scObj.side < 0 && leftCount >= 3) continue;
+      if (scObj.side > 0 && rightCount >= 3) continue;
+
+      const u = 1 - Math.max(0, Math.min(1, (scObj.dist - sim.dist) / maxAhScatter));
+      let hy = 250 + 174 * u;
+      if (scObj.side < 0) {
+        hy = Math.min(hy, lastLeftY - 72);
+        if (hy < 244) continue;
+        lastLeftY = hy;
+        leftCount++;
+      } else {
+        hy = Math.min(hy, lastRightY - 72);
+        if (hy < 244) continue;
+        lastRightY = hy;
+        rightCount++;
+      }
+
+      const hx = scObj.side < 0 ? (78 - 30 * u) : (REF_W - 78 + 30 * u);
+      const rad = 26 + 8 * u;
       const sp = ITEMS[scObj.item];
-      scatterHandles.push({ id: scObj.id, x: hx, y: hy, r: 39 });
+      scatterHandles.push({ id: scObj.id, x: hx, y: hy, r: rad + 6 });
 
       if (scObj.tutorial) {
-        ctx.save(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
-        ctx.beginPath(); ctx.moveTo(hx + 22, hy + 24);
+        ctx.save(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 2.8; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(hx + 20, hy + 20);
         ctx.quadraticCurveTo(hx + 45, BAG_FLOOR_Y - 195, REF_W*0.5 - 38, BAG_FLOOR_Y - 182); ctx.stroke(); ctx.restore();
       }
-      ctx.beginPath(); ctx.arc(hx, hy, 37, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(12, 29, 36, 0.92)'; ctx.fill();
-      ctx.strokeStyle = '#f0c46c'; ctx.lineWidth = 2.6; ctx.stroke();
-      roundRect(ctx, hx - 18, hy - 19, 36, 22, 5); ctx.fillStyle = sp.fill; ctx.fill();
-      ctx.fillStyle = sp.acc; ctx.fillRect(hx - 14, hy - 16, 28, 4);
-      ctx.fillStyle = '#f1f6f8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(sp.short, hx, hy + 18);
+      ctx.beginPath(); ctx.arc(hx, hy, rad, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(12, 29, 36, 0.93)'; ctx.fill();
+      ctx.strokeStyle = '#f0c46c'; ctx.lineWidth = 2.4; ctx.stroke();
+      const sw = rad * 0.95, sh = rad * 0.56;
+      roundRect(ctx, hx - sw*0.5, hy - sh*0.85, sw, sh, 4); ctx.fillStyle = sp.fill; ctx.fill();
+      ctx.fillStyle = sp.acc; ctx.fillRect(hx - sw*0.38, hy - sh*0.72, sw*0.76, Math.max(2, sh*0.18));
+      ctx.fillStyle = '#f1f6f8'; ctx.font = `bold ${Math.round(9.5 + 2.5*u)}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(sp.short, hx, hy + rad * 0.48);
     }
 
     // 2D Open-Top Physics Backpack Cross-Section
@@ -1982,16 +2219,14 @@
     const effHPx = baseHPx + bonusHPx, wtPx = Math.max(6, sim.bag.wallThick * sc);
     const bagLeftPx = REF_W * 0.5 - innerWPx * 0.5, bagTopPx = BAG_FLOOR_Y - effHPx;
 
-    ctx.fillStyle = 'rgba(8, 21, 27, 0.83)';
+    ctx.fillStyle = 'rgba(8, 21, 27, 0.84)';
     ctx.fillRect(bagLeftPx, bagTopPx, innerWPx, effHPx);
 
-    // Van passenger seat partition (25cm on right side -> 63cm remaining!)
     if (sim.bag.partitionCm > 0.5) {
       const partPx = sim.bag.partitionCm * sc;
       ctx.fillStyle = sim.passengerAboard ? 'rgba(46, 168, 126, 0.35)' : 'rgba(62, 86, 97, 0.55)';
       ctx.fillRect(bagLeftPx + innerWPx - partPx, bagTopPx, partPx, effHPx);
-      ctx.fillStyle = '#df9e4b';
-      ctx.fillRect(bagLeftPx + innerWPx - partPx - 3, bagTopPx, 3, effHPx);
+      ctx.fillStyle = '#df9e4b'; ctx.fillRect(bagLeftPx + innerWPx - partPx - 3, bagTopPx, 3, effHPx);
       ctx.fillStyle = '#bfe8d8'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(sim.passengerAboard ? '乘客已入座' : '预留座位25cm', bagLeftPx + innerWPx - partPx*0.5, bagTopPx + effHPx*0.5);
     }
@@ -2015,7 +2250,7 @@
     ctx.beginPath(); ctx.moveTo(balX, BAG_FLOOR_Y + wtPx + 1); ctx.lineTo(balX - 6, BAG_FLOOR_Y + wtPx + 8); ctx.lineTo(balX + 6, BAG_FLOOR_Y + wtPx + 8); ctx.closePath(); ctx.fill();
 
     const draggingHeld = ptr.intent === 'dragHeld' && sim.heldItem;
-    if (draggingHeld || sim.activeChest || sim.searchHeld) {
+    if (draggingHeld || (sim.activeChest && !sim.activeMonster)) {
       const gxCm = draggingHeld
         ? Math.max(sim.bag.leftInnerX + 1.5, Math.min(sim.bag.rightInnerX - 1.5, screenToBagCm(ptr.curX, ptr.curY).x))
         : sim.searchDropX;
@@ -2024,7 +2259,7 @@
       ctx.beginPath(); ctx.moveTo(gp.x, bagTopPx - 28); ctx.lineTo(gp.x, BAG_FLOOR_Y - 4); ctx.stroke(); ctx.restore();
       if (draggingHeld) {
         const sp = sim.heldItem.spec;
-        ctx.save(); ctx.translate(gp.x, bagTopPx - 22); ctx.rotate(-sim.heldAngle); ctx.globalAlpha = 0.74;
+        ctx.save(); ctx.translate(gp.x, bagTopPx - 22); ctx.rotate(-sim.heldAngle); ctx.globalAlpha = 0.75;
         ctx.fillStyle = sp.fill; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
         if (sp.circle) drawGearShape(ctx, sp.w * 0.5 * sc);
         else { roundRect(ctx, -sp.w*0.5*sc, -sp.h*0.5*sc, sp.w*sc, sp.h*sc, 4); ctx.fill(); ctx.stroke(); }
@@ -2079,11 +2314,21 @@
     const effW = Math.round(sim.bag.rightInnerX - sim.bag.leftInnerX), effH = Math.round(sim.bag.effWallH);
     ctx.fillStyle = '#9bb2bc'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(
-      strapArmed ? '请点击包内一件接触货堆的货物将其固定！' : `${sim.veh.bagTitle} (${effW}×${effH}cm) · ${sim.isSafeRearrange() ? '直路按住货物 0.18s 可提起重排' : '临近路况锁定包内整理'}`,
+      strapArmed ? '请点击包内一件接触货堆的货物将其固定！' : `${sim.veh.bagTitle} (${effW}×${effH}cm) · ${sim.isSafeRearrange() ? '直路按住货物 0.18s 可提起重排' : '开箱/临近路况锁定包内整理'}`,
       REF_W * 0.5, BAG_FLOOR_Y + wtPx + 20
     );
 
-    // Bottom Control Strip
+    // Floating combat & loot texts
+    for (const ft of floatTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
+      ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#041014'; ctx.fillText(ft.txt, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color; ctx.fillText(ft.txt, ft.x, ft.y);
+      ctx.restore();
+    }
+
+    // Bottom Fixed Control Strip
     ctx.fillStyle = 'rgba(11, 30, 37, 0.96)'; ctx.fillRect(0, ROAD_BOT_Y, REF_W, REF_H - ROAD_BOT_Y);
     roundRect(ctx, 18, 728, 454, 13, 6.5); ctx.fillStyle = '#193844'; ctx.fill();
     const eRatio = Math.max(0, Math.min(1, sim.energy / 100));
@@ -2095,10 +2340,13 @@
     ctx.fillText(sim.slowTimer > 0 ? `缓行恢复中 (${sim.slowTimer.toFixed(1)}s)` : `${sim.veh.energyLbl} ${Math.ceil(sim.energy)}/100`, 466, 734.5);
 
     const bottles = sim.bag.countType('SupplyBottle'), bandages = sim.bag.countType('Bandage');
-    const showSearch = !!(sim.activeChest || sim.approachChest);
-    const showBandage = !showSearch && bandages > 0 && sim.hp < 3;
-    let hasTarget = false;
-    for (const en of sim.enemies) if (!en.done && en.hp > 0 && en.lane === sim.lane && (en.dist - sim.dist) >= -0.5 && (en.dist - sim.dist) <= 24) { hasTarget = true; break; }
+    const showChestAction = !!(sim.activeChest || sim.approachChest);
+    const showBandage = !showChestAction && bandages > 0 && sim.hp < 3;
+
+    let hasTarget = !!sim.activeMonster;
+    if (!hasTarget) {
+      for (const en of sim.enemies) if (!en.done && en.hp > 0 && en.lane === sim.lane && (en.dist - sim.dist) >= -0.5 && (en.dist - sim.dist) <= 26) { hasTarget = true; break; }
+    }
     if (!hasTarget && sim.trailer) {
       for (const sw of sim.trailer.sweeps) if (!sw.done && sw.sirenHp > 0 && (sw.dist - sim.dist) > 0 && (sw.dist - sim.dist) <= 26) { hasTarget = true; break; }
     }
@@ -2107,20 +2355,37 @@
       { id:'supply', title:`补给(${bottles})`, sub:'+30', bg:'#14303a', fg:'#6fd9c5' },
       { id:'sprint', title: sim.sprintTimer > 0 ? '冲刺中' : (sim.sprintCd > 0 ? `冷却 ${Math.ceil(sim.sprintCd)}s` : '冲刺'), sub:'1.25×', bg: sim.sprintTimer > 0 ? '#f27d21' : '#14303a', fg:'#f1f6f8' }
     ];
-    if (showSearch) {
-      const cObj = sim.activeChest || sim.approachChest;
-      const lck = cObj && cObj.guardId > 0 && sim.isEnemyAlive(cObj.guardId) && !(sim.veh.id === 'EBike' && sim.energy >= 10);
-      defs.push({
-        id:'search',
-        title: lck ? '封条锁定' : (sim.activeChest ? (profile.tapSearch ? '搜箱中' : '松手即走') : (sim.searchHeld ? '已预约' : '按住搜箱')),
-        sub: lck ? '先打守卫' : (cObj.type === 'PassengerBay' ? '停3s接人' : (cObj.type === 'TrikeDock' ? '停4s吊装' : '左右移落点')),
-        bg: lck ? '#193844' : (sim.searchHeld ? '#2ecc71' : '#e2a44c'),
-        fg: lck ? '#9bb2bc' : '#081b16'
-      });
+    if (showChestAction) {
+      if (sim.activeChest) {
+        defs.push({
+          id:'chestToggle',
+          title: sim.activeMonster ? '🏃 弃箱脱战' : '✓ 收手起步',
+          sub: sim.activeMonster ? '保命要紧' : '提前驶离',
+          bg: sim.activeMonster ? '#6e3229' : '#2ecc71',
+          fg: sim.activeMonster ? '#ffd6cf' : '#081b16'
+        });
+      } else {
+        const queued = sim.queuedChestId === sim.approachChest.id;
+        defs.push({
+          id:'chestToggle',
+          title: queued ? '✓ 已预约开箱' : '📦 点击开箱',
+          sub: queued ? '再点取消' : (sim.approachChest.ambushLv > 0 ? `⚠或遇Lv.${sim.approachChest.ambushLv}怪` : '自动切道停靠'),
+          bg: queued ? '#2ecc71' : '#e2a44c',
+          fg: '#081b16'
+        });
+      }
     } else if (showBandage) {
       defs.push({ id:'bandage', title: sim.bandageTimer > 0 ? '包扎中' : `绷带(${bandages})`, sub:'+1♥', bg:'#14303a', fg:'#ff9b93' });
     }
-    defs.push({ id:'shoot', title:'射击', sub:`${sim.totalAmmo()} 发`, bg: (hasTarget && sim.totalAmmo() > 0) ? '#9e2f25' : '#14303a', fg:'#f1f6f8' });
+
+    const totAmmo = sim.totalAmmo();
+    defs.push({
+      id:'shoot',
+      title: sim.activeMonster ? (totAmmo > 0 ? '🔥 开火攻击' : '🔧 扳手近战') : '射击',
+      sub: totAmmo > 0 ? `${totAmmo} 发` : '近战可用',
+      bg: hasTarget ? '#c0392b' : '#14303a',
+      fg: '#ffffff'
+    });
 
     if (profile.leftHand) defs.reverse();
     footerButtons = [];
@@ -2129,10 +2394,10 @@
       const bx = 17 + idx * (bw + gap), by = 752, bh = 66;
       footerButtons.push({ id: b.id, x: bx, y: by, w: bw, h: bh });
       roundRect(ctx, bx, by, bw, bh, 12); ctx.fillStyle = b.bg; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = b.fg; ctx.textAlign = 'center';
-      ctx.font = 'bold 13.5px sans-serif'; ctx.fillText(b.title, bx + bw*0.5, by + 25);
-      ctx.font = '11.5px sans-serif'; ctx.fillText(b.sub, bx + bw*0.5, by + 46);
+      ctx.font = 'bold 13px sans-serif'; ctx.fillText(b.title, bx + bw*0.5, by + 25);
+      ctx.font = '11px sans-serif'; ctx.fillText(b.sub, bx + bw*0.5, by + 46);
     });
     ctx.restore();
   }
@@ -2159,20 +2424,39 @@
 
     if (inRect(p, gearPauseRect)) { ptr.intent = 'ui'; openSettingsModal(); return; }
     if (inRect(p, chestFlipRect)) { ptr.intent = 'ui'; sim.preFlip90 = !sim.preFlip90; sfx.play('click'); return; }
+    if (inRect(p, electricBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, true); return; }
     if (inRect(p, strapBtnRect)) { ptr.intent = 'ui'; if (sim.bag.strappedId < 0) { strapArmed = !strapArmed; sfx.play('click'); } return; }
 
+    // Priority 1: Bottom HUD Buttons (One-Tap Chest Open / Leave!)
     for (const b of footerButtons) {
       if (inRect(p, b)) {
-        if (b.id === 'supply') { ptr.intent = 'ui'; sim.trySupply(); }
-        else if (b.id === 'sprint') { ptr.intent = 'ui'; sim.trySprint(); }
-        else if (b.id === 'bandage') { ptr.intent = 'ui'; sim.tryBandage(); }
-        else if (b.id === 'shoot') { ptr.intent = 'ui'; sim.tryShoot(); }
-        else if (b.id === 'search') {
-          ptr.intent = 'searchHold'; ptr.searchDownX = p.x; sim.searchDropX = sim.bag.lastDropX;
-          const ch = sim.activeChest || sim.approachChest;
-          const guardAlive = ch && ch.guardId > 0 && sim.isEnemyAlive(ch.guardId) && !(sim.veh.id === 'EBike' && sim.energy >= 10);
-          if (!guardAlive) sim.searchHeld = profile.tapSearch ? !sim.searchHeld : true;
+        ptr.intent = 'ui';
+        if (b.id === 'supply') sim.trySupply();
+        else if (b.id === 'sprint') sim.trySprint();
+        else if (b.id === 'bandage') sim.tryBandage();
+        else if (b.id === 'shoot') sim.tryShoot();
+        else if (b.id === 'chestToggle') {
+          if (sim.activeChest) {
+            sim.leaveChest(); sfx.play('scuff');
+          } else if (sim.approachChest) {
+            if (sim.queuedChestId === sim.approachChest.id) { sim.queuedChestId = -1; sfx.play('click'); }
+            else sim.requestOpenChest(sim.approachChest);
+          }
         }
+        return;
+      }
+    }
+
+    // Priority 1B: Direct tap on Active Chest Monster Weak-Point (2x Crit!) or Body!
+    if (sim.activeMonster) {
+      if (monsterWeakCircle && (p.x - monsterWeakCircle.x) ** 2 + (p.y - monsterWeakCircle.y) ** 2 <= (monsterWeakCircle.r + 8) ** 2) {
+        ptr.intent = 'ui';
+        sim.attackActiveMonster(true, false);
+        return;
+      }
+      if (inRect(p, monsterBodyRect)) {
+        ptr.intent = 'ui';
+        sim.attackActiveMonster(false, false);
         return;
       }
     }
@@ -2187,6 +2471,7 @@
       strapArmed = false;
     }
 
+    // Priority 2: Rescue sliding-out item (0.6s window)
     for (const it of sim.bag.items) {
       if (it.state === 'SlidingOut' && sim.bag.pointInside(it, cm.x, cm.y, 4.5)) {
         it.state = 'Held'; it.rescueTimer = 0;
@@ -2195,8 +2480,9 @@
       }
     }
 
+    // Priority 3: Roadside Scatter Handle
     for (const h of scatterHandles) {
-      if ((p.x - h.x) ** 2 + (p.y - h.y) ** 2 <= (h.r + 8) ** 2) {
+      if ((p.x - h.x) ** 2 + (p.y - h.y) ** 2 <= (h.r + 6) ** 2) {
         const scObj = sim.scatters.find(x => x.id === h.id);
         if (scObj && !scObj.done && !sim.heldItem) {
           scObj.done = true;
@@ -2206,6 +2492,25 @@
       }
     }
 
+    // Priority 3B: Direct 1-Tap on Chest Box on the 3D Highway!
+    if (!sim.activeChest) {
+      for (const cb of chestClickBoxes) {
+        if (inRect(p, cb)) {
+          ptr.intent = 'ui';
+          sim.requestOpenChest(cb.chest);
+          return;
+        }
+      }
+    }
+
+    // During auto-opening chest layers, tapping/dragging inside or above the backpack aims the drop X!
+    if (sim.activeChest && !sim.activeMonster && isInMouthZone(cm)) {
+      ptr.intent = 'aimChestDrop';
+      sim.searchDropX = Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, cm.x));
+      return;
+    }
+
+    // Priority 4: Exposed Item inside Backpack on safe straight road
     if (sim.isSafeRearrange()) {
       for (let i = sim.bag.items.length - 1; i >= 0; i--) {
         const it = sim.bag.items[i];
@@ -2222,9 +2527,9 @@
     const p = clientToRef(ev), dx = p.x - ptr.prevX;
     ptr.prevX = ptr.curX = p.x; ptr.prevY = ptr.curY = p.y;
 
-    if (ptr.intent === 'searchHold' && sim.searchHeld) {
-      const sc = getBagScale();
-      sim.searchDropX = Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, ((p.x - ptr.searchDownX) / sc) * 0.85));
+    if (ptr.intent === 'aimChestDrop' && sim.activeChest) {
+      const cm = screenToBagCm(p.x, p.y);
+      sim.searchDropX = Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, cm.x));
     } else if (ptr.intent === 'dragHeld' && sim.heldItem) {
       ptr.carryVx = ptr.carryVx * 0.6 + (dx / getBagScale()) * 14 * 0.4;
       const cm = screenToBagCm(p.x, p.y);
@@ -2252,9 +2557,7 @@
   function endPointer(ev) {
     if (!ptr.active) return;
     const p = clientToRef(ev), cm = screenToBagCm(p.x, p.y);
-    if (ptr.intent === 'searchHold') {
-      if (!profile.tapSearch) { sim.searchHeld = false; if (sim.activeChest) sim.leaveChest(); }
-    } else if (ptr.intent === 'dragHeld' && sim.heldItem) {
+    if (ptr.intent === 'dragHeld' && sim.heldItem) {
       const inZone = isInMouthZone(cm);
       if (inZone || ptr.crossedMouth) {
         const dropX = inZone ? cm.x : ptr.lastMouthX, item = sim.heldItem;
@@ -2286,16 +2589,12 @@
     else if (ev.key === 'Shift') sim.trySprint();
     else if (ev.key === 'q' || ev.key === 'Q') sim.trySupply();
     else if (ev.key === 'e' || ev.key === 'E') {
-      const ch = sim.activeChest || sim.approachChest;
-      const lck = ch && ch.guardId > 0 && sim.isEnemyAlive(ch.guardId) && !(sim.veh.id === 'EBike' && sim.energy >= 10);
-      if (!lck) sim.searchHeld = true;
+      if (sim.activeChest) { sim.leaveChest(); sfx.play('scuff'); }
+      else if (sim.approachChest) sim.requestOpenChest(sim.approachChest);
     } else if ((ev.key === 'r' || ev.key === 'R') && sim.heldItem) {
       const sp = sim.heldItem.spec;
       if (!sp.circle && Math.abs(sp.w - sp.h) >= 1.5) { sim.heldAngle = (sim.heldAngle + Math.PI*0.5) % (Math.PI*2); sfx.play('click'); }
     }
-  });
-  window.addEventListener('keyup', ev => {
-    if ((ev.key === 'e' || ev.key === 'E') && !profile.tapSearch) { sim.searchHeld = false; if (sim.activeChest) sim.leaveChest(); }
   });
 
   // =========================================================================
@@ -2323,7 +2622,6 @@
       `库存：废料 ${profile.scrap} | 齿轮 ${profile.gears} | 药品 ${profile.medPacks}` +
       (parts.length ? ` | 实物: ${parts.join('·')}` : '') + (profile.rescuedPassenger ? ' | 🏅故乡路牌' : '');
 
-    // Chapters tabs
     const chapRoot = document.getElementById('chapTabs'); chapRoot.innerHTML = '';
     for (let c = 1; c <= 5; c++) {
       const ch = CHAPTERS[c], unl = c <= profile.unlockedChapter;
@@ -2342,7 +2640,6 @@
     document.getElementById('garChapDesc').textContent = selChap.desc;
     document.getElementById('btnStartRun').textContent = `发动上路 · 进入${selChap.name.split('·')[1].trim()}`;
 
-    // Vehicle tabs
     const vRoot = document.getElementById('vehTabs'); vRoot.innerHTML = '';
     ['Foot', 'Bicycle', 'EBike', 'CargoTrike', 'Van'].forEach(vid => {
       const v = VEHICLES[vid], unl = isVehUnlocked(vid);
@@ -2370,8 +2667,7 @@
     seatBtn.onclick = () => { profile.vanSeatFolded = !profile.vanSeatFolded; saveProfile(); sfx.play('click'); refreshGarage(); };
 
     const cTarget = getNextCraftTarget(), cv = VEHICLES[cTarget];
-    const allCrafted = profile.vanCrafted;
-    if (allCrafted) {
+    if (profile.vanCrafted) {
       document.getElementById('garRecipeTxt').textContent = '全部五种出行载具均已制造完成！';
       const btnC = document.getElementById('btnCraftVeh'); btnC.disabled = true; btnC.textContent = '全车型达成✓';
     } else {
@@ -2385,11 +2681,11 @@
     }
 
     const trackDescs = {
-      Chain: '【链条】第一章 200m 首辆车工具箱第 2 层（停 3 秒，400m 撤离即可修自行车）。',
+      Chain: '【链条】第一章 200m 首辆车工具箱第 2 层（点击即开箱，400m 撤离即可修自行车）。',
       RedTaillight: '【红尾灯】第一章 320m 红色救援箱第 3 层（寄给林禾解锁隧道红光引路）。',
       Motor: '【电机】第二章 660m / 1165m 黑色机件箱第 3 层（造电瓶车核心件）。',
       RearAxle: '【后桥】第三章 660m / 1165m 黑色机件箱第 3 层（造货运三轮核心件）。',
-      Engine: '【发动机】第四章 660m / 1165m 黑色机件箱第 3 层（造面包车核心件）。'
+      Engine: '【发动机】第四章 660m / 1165m 黑色机件箱第 3 层（击败 Lv.4 领主拿发动机）。'
     };
     document.getElementById('garTrackDesc').textContent = trackDescs[profile.trackedItem] || '';
     const trRoot = document.getElementById('trackBtns'); trRoot.innerHTML = '';
@@ -2409,30 +2705,26 @@
       : (mailReady > 0 ? `有 ${mailReady} 件委托物资可立即寄出！` : '林禾 / 老周 / 陈澄 / 失联乘客');
   }
 
-  // Designer Verification Lab Modal (GDD Section 04A & Section 19/20)
   function openDesignerLabModal() {
-    elModal.hidden = false; elModalTitle.textContent = '🧪 策划原型验证台（04A 物理实验与全内容跳测）';
+    elModal.hidden = false; elModalTitle.textContent = '🧪 策划原型验证台（战斗/物理实测与跳测）';
     elModalBody.innerHTML = '';
     const actions = [
       {
-        title: '实测 04A 装法 A：发动机平放压底（齿轮低于包沿 3cm）',
-        desc: '自动装入【发动机+废料捆+齿轮+红尾灯】标准安全堆法上路。向右急转换道时，齿轮有废料与左壁保护不会滚出。',
-        btn: '启动装法 A',
+        title: '实测开箱遭遇战：直面 Lv.3 重甲守箱卫（点弱点暴击 ×2）',
+        desc: '直接切入 200m 开箱遭遇战！点击怪物身上的【弱点×2】准星或底部攻击键击败怪物，体验额外爆货与自动翻层入包。',
+        btn: '实测开箱战',
         run: () => {
           elModal.hidden = true; elGarage.hidden = true;
-          profile.selectedVehicle = 'Foot'; sim.startRun(1);
-          sim.bag.clear(); sim.bag.configure(34, 28, 0);
-          sim.bag.spawn('LabA:Eng', 'Engine', -5, 8.6, 0, 'Contact');
-          sim.bag.spawn('LabA:Tail', 'RedTaillight', 12, 3.6, 0, 'Contact');
-          sim.bag.spawn('LabA:Scrap', 'Scrap3', -11.4, 19.8, 0, 'Contact');
-          sim.bag.spawn('LabA:Gear', 'Gear', -1.2, 21.3, 0, 'Contact');
-          for (let i = 0; i < 45; i++) sim.bag.step(FIXED_DT);
-          showToast('装法 A 已就绪：试着连续向右划动换道（或按 D 键）观察齿轮稳定性！', 3400);
+          profile.selectedVehicle = 'EBike'; profile.ebikeCrafted = true;
+          sim.startRun(1);
+          const ch = sim.chests[1]; ch.ambushLv = 3;
+          sim.lane = sim.fromLane = sim.targetLane = sim.visLane = ch.lane;
+          sim.beginOpenChestNow(ch);
         }
       },
       {
-        title: '实测 04A 装法 B：废料垫底发动机竖放（齿轮高出包沿 10cm）',
-        desc: '同样 4 件货改为竖放，齿轮顶端在 38cm（琥珀色描边预警）。连续右划急转将触发侧向惯性滚落与 0.6s 点住捞回！',
+        title: '实测 04A 装法 A vs B：竖放超高堆法急转滚落与 0.6s 捞回',
+        desc: '装入【废料垫底 + 竖放发动机 + 超高齿轮(琥珀预警) + 尾灯】，连续右划两次触发齿轮越界与 0.6s 点住捞回！',
         btn: '启动装法 B',
         run: () => {
           elModal.hidden = true; elGarage.hidden = true;
@@ -2443,12 +2735,12 @@
           sim.bag.spawn('LabB:Eng', 'Engine', -8.5, 17.2, Math.PI * 0.5, 'Contact');
           sim.bag.spawn('LabB:Gear', 'Gear', -8.5, 33.4, 0, 'Contact');
           for (let i = 0; i < 45; i++) sim.bag.step(FIXED_DT);
-          showToast('装法 B 已就绪：连续右划两次（或连按两次 D）触发齿轮越界滚落与 0.6s 捞回！', 3600);
+          showToast('装法 B 已就绪：连续右划两次（或连按两次 D）触发齿轮滚落与 0.6s 捞回！', 3600);
         }
       },
       {
         title: '一键解锁全五章公路 + 全部五种载具 + 委托物资',
-        desc: '立即体验自行车、电瓶车放电破封条、三轮车货台吊装大货捆、第四章逆行拖车、第五章面包车腾座位接人与重逢结局。',
+        desc: '立即体验自行车、电瓶车电击破甲、三轮车货台吊装大货捆、第四章 Lv.4 首领与逆行拖车、第五章面包车接人重逢。',
         btn: '全解锁体验',
         run: () => {
           Object.assign(profile, {
@@ -2463,7 +2755,7 @@
       },
       {
         title: '重置为纯净首局新手状态（FTUE 从零推演）',
-        desc: '清空车库与章节记录，回到 0 资源徒步开局，完整体验第一趟 400m 捡废料、取链条、造出第一辆自行车。',
+        desc: '清空车库与章节记录，回到 0 资源徒步开局。',
         btn: '重置存档',
         run: () => {
           clearRunSnap(); profile = defaultProfile(); saveProfile();
@@ -2532,7 +2824,7 @@
     elModal.hidden = false; elModalTitle.textContent = '车库永久改装（全车型共享）'; elModalBody.innerHTML = '';
     const list = [
       { key:'upgGuardrail', name:'加高围挡 (+4 cm 壁高)', costS:24, costG:1, costM:0, desc:'花费 24 废料、1 齿轮 · 两侧围挡永久加高 4 cm，显著降低急转滚落。' },
-      { key:'upgMirror',    name:'观察镜 (+1 秒提前识箱)', costS:18, costG:1, costM:0, desc:'花费 18 废料、1 齿轮 · 多提前 1 秒展示前方宝箱类型与各层物资。' },
+      { key:'upgMirror',    name:'观察镜 (+1 秒提前识箱)', costS:18, costG:1, costM:0, desc:'花费 18 废料、1 齿轮 · 多提前 1 秒展示前方宝箱与潜伏怪等级。' },
       { key:'upgFirstAid',  name:'急救夹 (出发自带 1 绷带)', costS:12, costG:0, costM:3, desc:'花费 12 废料、3 药品 · 每局出发包底额外预置 1 卷急救绷带。' }
     ];
     const nv = VEHICLES[getNextCraftTarget()];
@@ -2571,7 +2863,7 @@
         body:'“我这条路上有伤员急需三份药品。”<br>→ 寄出后：医疗箱标出补给距离，终章站台重逢。',
         apply: () => { profile.medPacks -= 3; profile.mailedNurse = true; } },
       { key:'rescuedPassenger', title:'失联的乘客（第五章面包车接人）', can: false,
-        body:'驾驶面包车并在车库开启【腾出右侧 25cm 接人位】，在第五章 1165m 救援道停 3 秒接上乘客撤离。<br>→ 完成后：车库挂上故乡路牌并解锁薄荷纪念车漆。',
+        body:'驾驶面包车并在车库开启【腾出右侧 25cm 接人位】，在第五章 1165m 救援道点击接上乘客撤离。<br>→ 完成后：车库挂上故乡路牌并解锁薄荷纪念车漆。',
         apply: () => {} }
     ];
     comms.forEach(c => {
@@ -2589,8 +2881,7 @@
     elModal.hidden = false; elModalTitle.textContent = '操作辅助与设置'; elModalBody.innerHTML = '';
     const opts = [
       ['leftHand', '左手镜像底部按键（车道方向不变）'],
-      ['tapSearch', '点按搜箱（点一次开始，再点离开）'],
-      ['autoAbort', '搜箱过险保护（将进必死层时自动离开）'],
+      ['autoAbort', '开箱过险保护（黑雾不足一层时自动起步）'],
       ['expandHotzone', '放大背包投放热区（不改物理碰撞壁）'],
       ['soundOn', '合成音效开关（静音仍可凭地灯通关）']
     ];
@@ -2633,7 +2924,7 @@
   window.addEventListener('pagehide', () => { if (sim.running) sim.saveMidRunSnap(); });
 
   // =========================================================================
-  // 8. MAIN 60HZ LOOP, SNAPSHOT AUTO-RECOVERY & SHOWCASE HOOKS
+  // 8. MAIN 60HZ LOOP & SHOWCASE HOOKS
   // =========================================================================
   let lastTs = performance.now(), acc = 0, frozenForShot = false;
   function frame(now) {
@@ -2677,57 +2968,31 @@
 
   window.echoSetShowcaseState = function(mode) {
     clearRunSnap(); elModal.hidden = true; elToast.hidden = true; elResume.hidden = true; resumeSec = 0; frozenForShot = true;
-    if (mode === 'garage') {
-      profile = Object.assign(defaultProfile(), {
-        scrap: 46, gears: 3, medPacks: 2, bicycleCrafted: true, ebikeCrafted: true,
-        hasRedTaillight: true, unlockedChapter: 3, selectedChapter: 2,
-        echoUnlocked: true, selectedVehicle: 'Bicycle', trackedItem: 'RearAxle', totalRuns: 3, totalExtractions: 3
-      });
-      sim.running = false; elSettle.hidden = true; elGarage.hidden = false; refreshGarage();
-    } else if (mode === 'bag') {
+    if (mode === 'dense') {
       profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
       sim.startRun(1);
-      for (let i = 0; i < 95; i++) sim.stepTick();
-      sim.bag.spawn('Demo:S6', 'Scrap6', -6.5, 3.2, 0, 'Contact');
-      sim.bag.spawn('Demo:Chain', 'Chain', -6.2, 9.4, 0, 'Contact');
-      sim.bag.spawn('Demo:Motor', 'Motor', -5.5, 19.0, 0, 'Contact');
-      sim.bag.spawn('Demo:Gear', 'Gear', -3.0, 29.8, 0.35, 'Contact');
-      sim.bag.strapsBuckled = true;
-      for (let i = 0; i < 32; i++) sim.bag.step(FIXED_DT);
-      sim.heldItem = { spec: ITEMS.Scrap3 }; sim.heldAngle = 0;
-      ptr.intent = 'dragHeld'; ptr.curX = REF_W * 0.5 + 22; ptr.curY = BAG_FLOOR_Y - 195;
-    } else if (mode === 'chest') {
-      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
-      sim.startRun(1);
-      while (sim.dist < 194) sim.stepTick();
-      sim.searchHeld = true; sim.searchDropX = -4.0;
-      for (let i = 0; i < 165; i++) sim.stepTick();
-      ptr.intent = 'none';
-    } else if (mode === 'exit') {
-      profile = Object.assign(defaultProfile(), { bicycleCrafted: true, selectedVehicle: 'Bicycle', hasRedTaillight: true });
-      elGarage.hidden = true; elSettle.hidden = true;
-      sim.startRun(1);
-      sim.bag.spawn('Demo:S6', 'Scrap6', -7, 3.2, 0, 'Contact');
-      sim.bag.spawn('Demo:Tail', 'RedTaillight', 3.5, 3.8, 0, 'Contact');
-      sim.bag.spawn('Demo:Gear', 'Gear', -5, 10.5, 0, 'Contact');
+      sim.dist = 56; sim.fog = 5.4; sim.radioTimer = 0;
+      sim.approachChest = sim.chests[0]; sim.chests[0].ambushLv = 1;
+      sim.scatters.forEach(s => { if (s.dist < 54) s.done = true; });
+      sim.bag.spawn('Demo:S3', 'Scrap3', -8, 2.8, 0, 'Contact');
+      sim.bag.spawn('Demo:Ammo', 'AmmoBox', -1, 2.4, 0, 'Contact');
+      sim.bag.spawn('Demo:Gear', 'Gear', -5, 9.2, 0.3, 'Contact');
       for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
-      sim.dist = 368; sim.fog = 5.4; sim.energy = 74; sim.radioTimer = 0;
       ptr.intent = 'none';
-    } else if (mode === 'van5') {
-      profile = Object.assign(defaultProfile(), {
-        vanCrafted: true, selectedVehicle: 'Van', vanSeatFolded: true,
-        unlockedChapter: 5, selectedChapter: 5, mailedSister: true
-      });
+    } else if (mode === 'combat') {
+      profile = Object.assign(defaultProfile(), { bicycleCrafted: true, ebikeCrafted: true, selectedVehicle: 'EBike' });
       elGarage.hidden = true; elSettle.hidden = true;
-      sim.startRun(5);
-      sim.seg2 = true; sim.seg3 = true; sim.passengerAboard = true;
-      sim.bag.spawn('Demo:Eng', 'Engine', -22, 8.6, 0, 'Contact');
-      sim.bag.spawn('Demo:S12', 'Scrap12', -22, 21.5, 0, 'Contact');
-      sim.bag.spawn('Demo:Gear', 'Gear', 0, 4.2, 0, 'Contact');
-      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
-      sim.dist = 1072; sim.fog = 6.4; sim.energy = 82;
-      sim.radioText = '林禾红光已照亮前方安全真道 · 失联乘客已入座（剩余 63cm 宽）'; sim.radioTimer = 5;
-      ptr.intent = 'none';
+      sim.startRun(2);
+      const ch = sim.chests[5]; ch.ambushLv = 3; // 560m OrangeSealed Lv.3 Warden!
+      sim.seg2 = true; sim.dist = 560; sim.fog = 6.2; sim.lane = sim.visLane = sim.targetLane = 1;
+      sim.bag.spawn('Demo:S6', 'Scrap6', -10, 3.2, 0, 'Contact');
+      sim.bag.spawn('Demo:Chain', 'Chain', 1, 3.2, 0, 'Contact');
+      sim.bag.spawn('Demo:Gear', 'Gear', -9, 10.2, 0.2, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.beginOpenChestNow(ch);
+      sim.activeMonster.hp = 3; sim.activeMonster.weakPhase = 0.45;
+      floatTexts.length = 0;
+      pushFloatText('🎯弱点暴击 -2!', REF_W * 0.5 + 18, 282, '#ffd166');
     }
     renderFrame();
   };
@@ -2737,7 +3002,6 @@
   if (qShot) {
     window.echoSetShowcaseState(qShot);
   } else {
-    // Auto-restore mid-run snapshot with 3-sec countdown if interrupted!
     try {
       const rawSnap = localStorage.getItem(SNAP_KEY);
       if (rawSnap) {
