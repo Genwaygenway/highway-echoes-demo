@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V2.3 边境制作与流浪集市拍卖版)</title>
+<title>末路回声 · Highway Echoes (V2.4 节奏重调与近身直接战斗版)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -238,9 +238,8 @@
 
     <div class="card">
       <ul class="guide-list">
-        <li><b>路边即食 vs 素材/图纸</b> → 绿圈食物（浆果/肉干/水）<b>轻点直接吃掉回体力</b>，拖动则装进背包；木料/皮布/草药/废料为制作素材，金圈<b>📜图纸</b>拾取即解锁新配方！</li>
-        <li><b>🔨 制作站点 & ⚖️ 拍卖驿站</b> → 沿途停靠营地<b>黑雾暂停</b>！在制作站按图纸把散料合成高价精品/战靴/护栏落入下方背包；在拍卖点<b>竞拍他人稀有货</b>或<b>挂拍出售自己包内物资</b>赚营地币🪙！</li>
-        <li><b>点击开箱 & 分级怪物战</b> → 点击宝箱即自动切道开箱，击败 Lv.1~Lv.4 潜伏怪额外爆战利品与图纸！</li>
+        <li><b>节制波次取舍</b> → 每段精简为有留白的拾取波次（单侧或<b>食物 vs 素材左右二选一</b>）：绿圈食物<b>轻点直接吃</b>、拖动入包，凑齐关键素材到<b>🔨制作站</b>打造精品去<b>⚖️拍卖点</b>交易！</li>
+        <li><b>⚔ 直接战斗攻击</b> → 无论路上拦路怪还是开箱潜伏怪，<b>直接点击或划屏挥砍怪物本体</b>即可打出三连近战斩击（无需耗弹）！抓住怪物红光蓄力瞬间挥击触发<b>⚡破招打断×2</b>，弹药用于<b>💥破甲重击</b>！</li>
       </ul>
     </div>
 
@@ -1030,10 +1029,23 @@
     return true;
   }
 
-  // Floating combat damage / loot popups
+  // Floating combat damage / loot popups & Direct Melee Slash Arcs
   const floatTexts = [];
+  const slashArcs = [];
   function pushFloatText(txt, x, y, color = '#ffe082') {
     floatTexts.push({ txt, x, y, vy: -38, life: 0.95, maxLife: 0.95, color });
+  }
+  function pushSlashArc(x, y, comboIdx = 0, isCrit = false) {
+    const angles = [[-0.75, 0.65], [2.35, 3.85], [-1.35, 0.95]];
+    const pair = angles[comboIdx % 3];
+    slashArcs.push({
+      x, y,
+      r: isCrit ? 62 : 48,
+      a0: pair[0], a1: pair[1],
+      life: 0.22, maxLife: 0.22,
+      color: isCrit ? '#ffd166' : '#ff8c42',
+      core: isCrit ? '#ffffff' : '#fff0c2'
+    });
   }
 
   const sim = {
@@ -1046,11 +1058,14 @@
     maneuver: 'None', manElapsed: 0, manDur: 0, brakeCd: 0,
     sprintTimer: 0, sprintCd: 0, stunTimer: 0, invulnTimer: 0, shootCd: 0, bandageTimer: 0,
 
-    // One-tap chest opening, active chest monster encounter & Highway Camp Stations (Crafting / Auction)!
+    // One-tap chest opening, active direct combat encounter & Highway Camp Stations (Crafting / Auction)!
     queuedChestId: -1,
     activeChest: null,
     approachChest: null,
-    activeMonster: null, // { level, spec, hp, maxHp, atkTimer, atkInterval, weakPhase, hitFlash }
+    activeMonster: null, // { level, spec, hp, maxHp, atkTimer, atkInterval, weakPhase, hitFlash, roadEnemyRef }
+    roadClashActive: false,
+    comboStep: 0,
+    comboResetTimer: 0,
     monstersSlain: 0,
     layerProg: 0, searchDropX: 0, preFlip90: false,
     stopAccum: 0, lastStopSec: 0, totalHitSec: 0,
@@ -1086,10 +1101,12 @@
       this.maneuver = 'None'; this.manElapsed = 0; this.manDur = 0; this.brakeCd = 0;
       this.sprintTimer = 0; this.sprintCd = 0; this.stunTimer = 0; this.invulnTimer = 0; this.shootCd = 0; this.bandageTimer = 0;
       this.queuedChestId = -1; this.activeChest = null; this.approachChest = null; this.activeMonster = null;
+      this.roadClashActive = false; this.comboStep = 0; this.comboResetTimer = 0;
       this.queuedStationId = -1; this.activeStation = null; this.approachStation = null;
       this.auctionLots = []; this.walkerBootsOn = false; this.tempGuardCm = 0;
       this.craftedCountRun = 0; this.auctionEarnedRun = 0;
       hideStationOverlay();
+      slashArcs.length = 0;
       this.monstersSlain = 0;
       this.layerProg = 0; this.searchDropX = 0; this.preFlip90 = false;
       this.stopAccum = 0; this.lastStopSec = 0; this.totalHitSec = 0;
@@ -1120,48 +1137,56 @@
       const safe1 = ((profile.totalRuns + chap) % 2 === 0) ? -1 : 1;
       const safe2 = -safe1;
 
-      // Rich roadside scatter pools: Direct-Eat Foods (🍎/🍖) + Crafting Materials (🪵/🧵/🌿/🔩) + Blueprints (📜) + Tactical Gear!
-      const poolSeg1 = [
-        'WildBerry', 'WoodBranch', 'FiberCloth', 'RoadJerky', 'Scrap3', 'WoodBranch',
-        'WildBerry', 'AmmoBox', 'FiberCloth', 'HerbLeaf', 'SupplyBottle', 'StrapRoll', 'Scrap6', 'BlueprintScroll'
-      ];
-      const poolSeg2 = [
-        'RoadJerky', 'WoodBranch', 'FiberCloth', 'HerbLeaf', 'Scrap6', 'Gear',
-        'WildBerry', 'AmmoBox', 'StrapRoll', 'BlueprintScroll', 'MedPack', 'SupplyBottle'
-      ];
-      const poolSeg3 = [
-        'RoadJerky', 'HerbLeaf', 'Gear', 'Scrap6', 'WoodBranch', 'FiberCloth',
-        'Scrap12', 'StrapRoll', 'AmmoBox', 'BlueprintScroll', 'MedPack'
-      ];
-      if (chap === 3) { poolSeg1.push('StrapRoll', 'HerbLeaf'); poolSeg2.push('StrapRoll', 'HerbLeaf'); }
+      // V2.4 Game-Design Pacing Rebalance (Leaky Teacup & Meaningful Binary Choice):
+      // Spaced every ~36m with 12m clear breathing zones around all landmarks, max 1 Left + 1 Right choice per wave!
+      const foodPool1 = ['WildBerry', 'RoadJerky', 'SupplyBottle', 'WildBerry'];
+      const matPool1  = ['WoodBranch', 'FiberCloth', 'Scrap3', 'HerbLeaf', 'WoodBranch', 'FiberCloth', 'StrapRoll'];
+      const foodPool2 = ['RoadJerky', 'WildBerry', 'SupplyBottle'];
+      const matPool2  = ['WoodBranch', 'FiberCloth', 'HerbLeaf', 'Scrap6', 'Gear', 'StrapRoll', 'AmmoBox'];
+      if (chap === 3) { matPool1.push('StrapRoll'); matPool2.push('StrapRoll'); }
 
       this.scatters = [];
       let scId = 1;
-      const chestStops = [80, 142, 200, 272, 325, 400, 470, 518, 560, 660, 704, 770, 850, 910, 952, 995, 1108, 1165, 1270, 1350];
-      const nearStop = (d) => chestStops.some(c => Math.abs(c - d) < 6);
+      const landmarkStops = [58, 80, 142, 158, 200, 242, 272, 325, 400, 470, 512, 518, 560, 615, 660, 704, 742, 770, 850, 910, 952, 995, 1052, 1095, 1108, 1165, 1270, 1350];
+      const nearLandmark = (d) => landmarkStops.some(c => Math.abs(c - d) < 11);
 
-      // Tutorial opening wave: 14m Instant-Eat Berry + 17m Wood Material + 26m Cloth + 29m Blueprint!
-      this.scatters.push({ id:scId++, dist:14, side:-1, item:'WildBerry', done:false, tutorial:false });
-      this.scatters.push({ id:scId++, dist:17, side:1,  item:'WoodBranch', done:false, tutorial: profile.totalExtractions === 0 && chap === 1 });
-      this.scatters.push({ id:scId++, dist:27, side:-1, item:'FiberCloth', done:false, tutorial:false });
-      this.scatters.push({ id:scId++, dist:30, side:1,  item: getLockedRecipes().length > 0 ? 'BlueprintScroll' : 'RoadJerky', done:false, tutorial:false });
+      // Opening onboarding wave at 20m (Left Food vs Right Wood) & 42m (Cloth) -> clean, readable, zero flood!
+      this.scatters.push({ id:scId++, dist:20, side:-1, item:'WildBerry', done:false, tutorial:false });
+      this.scatters.push({ id:scId++, dist:22, side:1,  item:'WoodBranch', done:false, tutorial: profile.totalExtractions === 0 && chap === 1 });
+      this.scatters.push({ id:scId++, dist:43, side:-1, item:'FiberCloth', done:false, tutorial:false });
 
       let seed = chap * 917 + (profile.totalRuns + 1) * 137;
       const nextRand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed & 0xfffffff) / 0x10000000; };
+      let bpPlacedInSeg1 = false, bpPlacedInSeg2 = false;
 
-      for (let d = 42; d <= 1322; d += 13) {
-        if (nearStop(d)) continue;
-        const pool = d < 400 ? poolSeg1 : (d < 850 ? poolSeg2 : poolSeg3);
-        const firstSide = nextRand() < 0.5 ? -1 : 1;
-        let itemA = pool[Math.floor(nextRand() * pool.length)];
-        if (itemA === 'BlueprintScroll' && nextRand() < 0.55) itemA = 'WoodBranch';
-        this.scatters.push({ id:scId++, dist:d, side:firstSide, item:itemA, done:false, tutorial:false });
+      for (let d = 96; d <= 1316; d += 36) {
+        let waveDist = d;
+        if (nearLandmark(waveDist)) {
+          if (!nearLandmark(waveDist + 10)) waveDist += 10;
+          else if (!nearLandmark(waveDist - 10)) waveDist -= 10;
+          else continue;
+        }
+        const fPool = waveDist < 400 ? foodPool1 : foodPool2;
+        const mPool = waveDist < 400 ? matPool1 : matPool2;
+        const sideA = nextRand() < 0.5 ? -1 : 1;
 
-        if (nextRand() < 0.80) {
-          let itemB = pool[Math.floor(nextRand() * pool.length)];
-          if (itemB === itemA) itemB = pool[(pool.indexOf(itemA) + 3) % pool.length];
-          if (itemB === 'BlueprintScroll' && nextRand() < 0.60) itemB = 'WildBerry';
-          this.scatters.push({ id:scId++, dist:d + 3, side:-firstSide, item:itemB, done:false, tutorial:false });
+        // 46% of waves present an asymmetric Left-vs-Right tradeoff (e.g. Stamina Food vs Crafting Material!)
+        const isPairChoice = nextRand() < 0.46;
+        const poolA = nextRand() < 0.34 ? fPool : mPool;
+        let itemA = poolA[Math.floor(nextRand() * poolA.length)];
+        if (!bpPlacedInSeg1 && waveDist >= 100 && waveDist < 135 && getLockedRecipes().length > 0) {
+          itemA = 'BlueprintScroll'; bpPlacedInSeg1 = true;
+        } else if (!bpPlacedInSeg2 && waveDist >= 430 && waveDist < 505 && getLockedRecipes().length > 0) {
+          itemA = 'BlueprintScroll'; bpPlacedInSeg2 = true;
+        }
+        this.scatters.push({ id:scId++, dist:waveDist, side:sideA, item:itemA, done:false, tutorial:false });
+
+        if (isPairChoice) {
+          // Pair opposite category so player makes a real tactical decision!
+          const aIsFood = ITEMS[itemA].cat === 'food';
+          const secondPool = aIsFood ? mPool : fPool;
+          const itemB = secondPool[Math.floor(nextRand() * secondPool.length)];
+          this.scatters.push({ id:scId++, dist:waveDist + 2, side:-sideA, item:itemB, done:false, tutorial:false });
         }
       }
 
@@ -1196,10 +1221,10 @@
       ];
 
       this.enemies = [
-        { id:1, dist:242,  lane:0,  type:'Borrower', level:1, hp:1, maxHp:1, done:false },
-        { id:2, dist:512,  lane:0,  type:'Borrower', level:1, hp:2, maxHp:2, done:false },
-        { id:3, dist:742,  lane:0,  type:'CrossingDog', level:2, hp:2, maxHp:2, done:false },
-        { id:4, dist:1052, lane:-1, type:'CrossingDog', level:2, hp:2, maxHp:2, done:false }
+        { id:1, dist:242,  lane:0,  type:'Borrower',    level:1, hp:2, maxHp:2, hitFlash:0, done:false },
+        { id:2, dist:512,  lane:0,  type:'Borrower',    level:2, hp:3, maxHp:3, hitFlash:0, done:false },
+        { id:3, dist:742,  lane:0,  type:'CrossingDog', level:2, hp:3, maxHp:3, hitFlash:0, done:false },
+        { id:4, dist:1052, lane:-1, type:'CrossingDog', level:3, hp:4, maxHp:4, hitFlash:0, done:false }
       ];
 
       this.obstacles = [
@@ -1240,7 +1265,7 @@
     },
 
     curSpeed() {
-      if (!this.running || this.settlingExit || this.stunTimer > 0 || this.activeChest || this.activeStation) return 0;
+      if (!this.running || this.settlingExit || this.stunTimer > 0 || this.activeChest || this.activeStation || this.activeMonster) return 0;
       let s = this.veh.speed * (this.walkerBootsOn ? 1.12 : 1.0);
       if (this.sprintTimer > 0) s *= 1.25;
       else if (this.slowTimer > 0) s *= 0.75;
@@ -1526,63 +1551,135 @@
       }
     },
 
-    attackActiveMonster(isWeakPointHit = false, isElectricShock = false) {
+    // Engage a highway lane monster in Direct Close-Quarters Combat instead of passive crash damage!
+    engageRoadMonster(en) {
+      const mSpec = MONSTER_TIERS[en.level] || MONSTER_TIERS[1];
+      this.dist = en.dist;
+      this.sprintTimer = 0;
+      this.roadClashActive = true;
+      this.comboStep = 0;
+      this.activeMonster = {
+        level: en.level,
+        spec: mSpec,
+        hp: en.hp,
+        maxHp: Math.max(en.maxHp, en.hp),
+        atkTimer: mSpec.atkInterval * 0.85,
+        atkInterval: mSpec.atkInterval,
+        weakPhase: Math.random() * Math.PI * 2,
+        hitFlash: 0,
+        roadEnemyRef: en
+      };
+      sfx.play('ambush');
+      pushFloatText(`⚔ 正面交锋 ${mSpec.name}！直接点击/划砍怪物！`, REF_W * 0.5, 286, '#ffd166');
+    },
+
+    // Direct Run-By Melee Strike on an approaching highway monster!
+    directStrikeRoadEnemy(en, sx = null, sy = null) {
+      if (!en || en.done || en.hp <= 0 || !this.running || this.shootCd > 0) return false;
+      const cIdx = this.comboStep % 3;
+      this.comboStep = (this.comboStep + 1) % 3;
+      this.comboResetTimer = 1.4;
+      const isFinisher = cIdx === 2;
+      const dmg = isFinisher ? 2 : 1;
+      this.shootCd = 0.16;
+      en.hp = Math.max(0, en.hp - dmg);
+      en.hitFlash = 0.15;
+      en.dist += 1.2; // knockback recoil!
+
+      const p = projectRoad(en.lane, Math.max(0.5, en.dist - this.dist), 0.7);
+      pushSlashArc(sx ?? p.x, sy ?? p.y, cIdx, isFinisher);
+      sfx.play(isFinisher ? 'crit' : 'melee');
+      const moveNames = ['横斩', '上挑', '重劈暴击'];
+      pushFloatText(`⚔${moveNames[cIdx]} -${dmg}!`, p.x, p.y - 26, isFinisher ? '#ffd166' : '#f1f6f8');
+
+      if (en.hp <= 0) {
+        en.done = true;
+        this.monstersSlain++;
+        this.fog = Math.min(8.0, this.fog + 0.35);
+        profile.coins += 6 * en.level;
+        saveProfile();
+        sfx.play('coin');
+        pushFloatText(`击倒 Lv.${en.level} 拦路怪! +${6*en.level}🪙 雾退+0.4s`, p.x, p.y - 48, '#58d6a3');
+      }
+      return true;
+    },
+
+    // Direct Close-Quarters Combat Attack (Tap/Slash Monster = 3-Hit Melee Combo + Wind-up Counter; Burst = Heavy Ammo/Electric!)
+    attackActiveMonster(isWeakOrCounter = false, burstType = null, slashX = null, slashY = null) {
       const m = this.activeMonster;
       if (!m || !this.running) return;
-      if (this.shootCd > 0 && !isElectricShock) return;
+      if (this.shootCd > 0 && !burstType) return;
 
       let dmg = 1;
-      let usedGun = false;
+      const cx = slashX ?? (REF_W * 0.5 + (Math.random() - 0.5) * 26);
+      const cy = slashY ?? (325 + (Math.random() - 0.5) * 24);
 
-      if (isElectricShock) {
+      if (burstType === 'electric') {
         if (this.veh.id !== 'EBike' || this.energy < 10) return;
         this.energy -= 10;
         dmg = 3;
-        m.atkTimer = Math.min(m.atkInterval, m.atkTimer + 1.0);
+        m.atkTimer = Math.min(m.atkInterval, m.atkTimer + 1.05);
+        pushSlashArc(cx, cy, 2, true);
         sfx.play('crit');
-        pushFloatText('⚡电击破甲 -3!', REF_W * 0.5, 290, '#6fd9c5');
+        pushFloatText('⚡电击破甲 -3!', REF_W * 0.5, 286, '#6fd9c5');
+      } else if (burstType === 'ammoBurst') {
+        if (this.ammo <= 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) this.ammo += 2;
+        if (this.ammo <= 0) { showToast('弹药已空，直接点击/划砍怪物进行近战连击！'); return; }
+        this.ammo--;
+        if (this.ammo === 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) this.ammo += 2;
+        dmg = 3;
+        m.atkTimer = Math.min(m.atkInterval, m.atkTimer + 0.90);
+        this.shotBeamTimer = 0.14; this.shotTargetLane = this.lane; this.shotTargetDist = 3.5;
+        pushSlashArc(cx, cy, 2, true);
+        sfx.play('shot'); sfx.play('crit');
+        pushFloatText('💥破甲重击 -3!', REF_W * 0.5, 286, '#ff9f43');
       } else {
-        // Consume 1 round if available; else fallback to Lin Yao's Rescue Wrench melee!
-        if (this.ammo <= 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) {
-          this.ammo += 2;
-        }
-        if (this.ammo > 0) {
-          this.ammo--;
-          if (this.ammo === 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) this.ammo += 2;
-          usedGun = true;
-          dmg = isWeakPointHit ? 2 : 1;
-          this.shootCd = 0.20;
-          sfx.play(isWeakPointHit ? 'crit' : 'shot');
-          pushFloatText(isWeakPointHit ? '🎯弱点暴击 -2!' : '射击 -1', REF_W * 0.5 + (Math.random()-0.5)*40, 300, isWeakPointHit ? '#ffd166' : '#f1f6f8');
+        // Pure Direct Melee Combat: 3-hit combo + Counter-Interrupt when monster is in red wind-up (atkTimer <= 0.65s)!
+        const isCounterWindow = m.atkTimer <= 0.65;
+        const cIdx = this.comboStep % 3;
+        this.comboStep = (this.comboStep + 1) % 3;
+        this.comboResetTimer = 1.45;
+        const isComboFinisher = cIdx === 2;
+        const isCrit = isWeakOrCounter || isCounterWindow || isComboFinisher;
+
+        dmg = (isCounterWindow && isComboFinisher) ? 3 : (isCrit ? 2 : 1);
+        this.shootCd = 0.15;
+        pushSlashArc(cx, cy, cIdx, isCrit);
+
+        if (isCounterWindow) {
+          m.atkTimer = m.atkInterval; // Counter-attack interrupts & resets monster pounce!
+          sfx.play('crit');
+          pushFloatText(`⚡破招打断 -${dmg}!`, cx, cy - 22, '#6fd9c5');
+        } else if (isWeakOrCounter) {
+          m.atkTimer = Math.min(m.atkInterval, m.atkTimer + 0.40);
+          m.weakPhase += 1.9;
+          sfx.play('crit');
+          pushFloatText(`🎯弱点重斩 -${dmg}!`, cx, cy - 22, '#ffd166');
+        } else if (isComboFinisher) {
+          m.atkTimer = Math.min(m.atkInterval, m.atkTimer + 0.25);
+          sfx.play('crit');
+          pushFloatText(`⚔三连重劈 -${dmg}!`, cx, cy - 22, '#ffd166');
         } else {
-          // Wrench melee fallback so 0-ammo never softlocks!
-          dmg = 1;
-          this.shootCd = 0.38;
+          const names = ['⚔横斩', '⚔上挑'];
           sfx.play('melee');
-          pushFloatText('🔧扳手猛击 -1', REF_W * 0.5 + (Math.random()-0.5)*30, 305, '#e2a44c');
+          pushFloatText(`${names[cIdx]} -1`, cx, cy - 18, '#f1f6f8');
         }
       }
 
       m.hp = Math.max(0, m.hp - dmg);
-      m.hitFlash = 0.14;
-      if (isWeakPointHit) {
-        m.atkTimer = Math.min(m.atkInterval, m.atkTimer + 0.38);
-        m.weakPhase += 1.9; // jump weakpoint to a new angle
-      }
-      this.shotBeamTimer = usedGun ? 0.12 : 0;
-      this.shotTargetLane = this.lane;
-      this.shotTargetDist = 3.5;
+      m.hitFlash = 0.15;
 
       if (m.hp <= 0) {
         const defeated = m.spec;
+        if (m.roadEnemyRef) m.roadEnemyRef.done = true;
         this.activeMonster = null;
+        this.roadClashActive = false;
         if (this.activeChest) this.activeChest.ambushCleared = true;
         this.monstersSlain++;
         this.fog = Math.min(8.0, this.fog + defeated.fogBonus);
         sfx.play('layer');
-        pushFloatText(`击杀 ${defeated.name}! 雾退 +${defeated.fogBonus.toFixed(1)}s`, REF_W * 0.5, 272, '#58d6a3');
+        pushFloatText(`斩杀 ${defeated.name}! 雾退 +${defeated.fogBonus.toFixed(1)}s`, REF_W * 0.5, 270, '#58d6a3');
 
-        // Drop bonus monster loot directly into the open-top physics backpack (+ chance to drop new Blueprint)!
         defeated.drops.forEach((itemId, idx) => {
           this.bag.dropRewardIntoBag(`Mob:${this.tick}:${idx}`, itemId, (idx - (defeated.drops.length - 1)*0.5) * 8);
         });
@@ -1638,6 +1735,15 @@
         floatTexts[i].life -= dt;
         if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
       }
+      for (let i = slashArcs.length - 1; i >= 0; i--) {
+        slashArcs[i].life -= dt;
+        if (slashArcs[i].life <= 0) slashArcs.splice(i, 1);
+      }
+      if (this.comboResetTimer > 0) {
+        this.comboResetTimer -= dt;
+        if (this.comboResetTimer <= 0) this.comboStep = 0;
+      }
+      for (const en of this.enemies) if (en.hitFlash > 0) en.hitFlash = Math.max(0, en.hitFlash - dt);
 
       if (this.settlingExit) {
         this.bag.latTimer = 0; this.bag.latAccel = 0; this.bag.liftId = -1;
@@ -1678,7 +1784,7 @@
       } else if (this.activeStation) {
         // Inside Camp Light: Fog countdown is PAUSED while player crafts or auctions!
         this.tickAuction(dt);
-      } else if (this.activeChest) {
+      } else if (this.activeChest || this.activeMonster) {
         this.stepChestAndCombat(dt);
       } else {
         this.stepCruise(dt);
@@ -1765,13 +1871,16 @@
 
       for (const en of this.enemies) {
         if (!en.done && en.hp > 0 && prev < en.dist && this.dist >= en.dist) {
-          en.done = true;
           if (this.lane === en.lane) {
             if (en.type === 'CrossingDog') {
               const jumped = !this.veh.heavy && this.maneuver === 'Jump' && this.manElapsed >= 0.1 && this.manElapsed <= 0.6;
-              if (jumped || this.maneuver === 'Brake') continue;
+              if (jumped || this.maneuver === 'Brake') { en.done = true; continue; }
             }
-            this.onHit(`撞上 Lv.${en.level} 拦路怪`); return;
+            // Same-lane monster contact enters Direct Close-Quarters Combat instead of unfair car-crash stun!
+            this.engageRoadMonster(en);
+            return;
+          } else {
+            en.done = true;
           }
         }
       }
@@ -1865,8 +1974,9 @@
         return;
       }
 
-      // Phase B: Monster defeated (or safe chest) -> automatically dispenses layers without holding!
+      // Phase B: Monster defeated (or safe chest) -> if road clash, resume driving immediately; if chest, auto-dispense layers!
       const ch = this.activeChest;
+      if (!ch) { this.roadClashActive = false; return; }
       const maxL = this.getChestMaxLayers(ch);
       if (ch.layers >= maxL) { this.leaveChest(); return; }
       const need = this.getChestLayerCost(ch, ch.layers);
@@ -1902,7 +2012,11 @@
     },
 
     leaveChest() {
+      if (this.activeMonster && this.activeMonster.roadEnemyRef) {
+        this.activeMonster.roadEnemyRef.done = true;
+      }
       this.activeMonster = null;
+      this.roadClashActive = false;
       this.queuedChestId = -1;
       if (this.activeChest) {
         this.activeChest.passed = true;
@@ -2003,7 +2117,7 @@
     },
 
     swipeLane(delta, keepChestQueue = false) {
-      if (!this.running || this.settlingExit || this.activeChest || this.stunTimer > 0) return;
+      if (!this.running || this.settlingExit || this.activeChest || this.activeMonster || this.stunTimer > 0) return;
       delta = delta < 0 ? -1 : 1;
       if (!this.seg2 && this.dist >= 340 && this.dist < 400) {
         if (delta > 0 && this.targetLane >= 0) { this.far400 = true; sfx.play('horn'); }
@@ -2029,8 +2143,8 @@
     },
     swipeVert(dir) {
       if (!this.running || this.settlingExit || this.stunTimer > 0) return;
-      if (this.activeChest) {
-        if (dir > 0) { this.leaveChest(); sfx.play('scuff'); showToast('已脱离箱点继续前进！'); }
+      if (this.activeChest || this.activeMonster) {
+        if (dir > 0) { this.leaveChest(); sfx.play('scuff'); showToast('已闪身脱战继续前进！'); }
         return;
       }
       if (this.maneuver !== 'None') return;
@@ -2041,19 +2155,25 @@
     },
     tryShoot() {
       if (!this.running || this.stunTimer > 0) return;
-      // During active chest monster encounter, shoot button attacks the chest monster!
+      // Direct melee combat attack on active close-quarters monster (zero ammo needed!)
       if (this.activeMonster) {
-        this.attackActiveMonster(false, false);
+        this.attackActiveMonster(false, null);
         return;
       }
-      if (this.activeChest || this.shootCd > 0) return;
+      if (this.activeChest || this.activeStation || this.shootCd > 0) return;
+      // Direct melee strike on nearest approaching road monster (any lane within 12m or same lane within 26m!)
       let best = null, bd = 1e9, isSiren = false;
       for (const en of this.enemies) {
-        if (en.done || en.hp <= 0 || en.lane !== this.lane) continue;
+        if (en.done || en.hp <= 0) continue;
         const ah = en.dist - this.dist;
-        if (ah >= -0.5 && ah <= 26 && ah < bd) { bd = ah; best = en; }
+        const range = en.lane === this.lane ? 26 : 13;
+        if (ah >= -0.5 && ah <= range && ah < bd) { bd = ah; best = en; }
       }
-      if (!best && this.trailer) {
+      if (best) {
+        this.directStrikeRoadEnemy(best);
+        return;
+      }
+      if (this.trailer) {
         for (const sw of this.trailer.sweeps) {
           if (sw.done || sw.sirenHp <= 0) continue;
           const ah = sw.dist - this.dist;
@@ -2065,15 +2185,11 @@
       this.ammo--;
       if (this.ammo === 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) this.ammo += 2;
       this.shootCd = 0.25;
-      if (isSiren) {
-        best.sirenHp--;
-        if (best.sirenHp <= 0) {
-          best.done = true;
-          this.scatters.push({ id: 900 + Math.round(best.dist), dist: this.dist + 14, side: 1, item: 'Scrap6', done: false, tutorial: false });
-          showToast('击碎逆行拖车警灯！支路物资已敞开！');
-        }
-      } else {
-        best.hp--; if (best.hp <= 0) best.done = true;
+      best.sirenHp--;
+      if (best.sirenHp <= 0) {
+        best.done = true;
+        this.scatters.push({ id: 900 + Math.round(best.dist), dist: this.dist + 16, side: 1, item: 'Scrap6', done: false, tutorial: false });
+        showToast('击碎逆行拖车警灯！支路物资已敞开！');
       }
       this.shotBeamTimer = 0.15; this.shotTargetLane = best.lane; this.shotTargetDist = Math.max(2, bd);
       sfx.play('shot');
@@ -2105,9 +2221,9 @@
       this.bandageTimer = 2.0; sfx.play('click');
     },
     isScatterVisible(sc) {
-      if (!sc || sc.done || this.activeChest || this.activeStation) return false;
-      const ah = sc.dist - this.dist, maxAh = Math.max(36, this.veh.speed * 1.25 * 2.9);
-      return ah <= maxAh && ah >= -Math.max(2.5, this.veh.speed * 0.28);
+      if (!sc || sc.done || this.activeChest || this.activeStation || this.activeMonster) return false;
+      const ah = sc.dist - this.dist, maxAh = Math.max(24, this.veh.speed * 2.35);
+      return ah <= maxAh && ah >= -Math.max(2.2, this.veh.speed * 0.26);
     },
     isSafeRearrange() {
       if (this.activeStation) return true;
@@ -2137,14 +2253,15 @@
     return { x, y, scale: persp };
   }
 
-  let scatterHandles = [], chestClickBoxes = [], stationClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
-  let monsterBodyRect = null, monsterWeakCircle = null, electricBtnRect = null;
+  let scatterHandles = [], chestClickBoxes = [], stationClickBoxes = [], enemyClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
+  let monsterBodyRect = null, monsterWeakCircle = null, electricBtnRect = null, ammoBurstBtnRect = null;
   let strapArmed = false;
   const gearPauseRect = { x: 446, y: 7, w: 34, h: 32 };
   const ptr = {
     active:false, intent:'none', startX:0, startY:0, prevX:0, prevY:0, curX:0, curY:0,
     swipeDone:false, crossedMouth:false, lastMouthX:0, hoverTimer:0, flipUsed:false, carryVx:0,
-    rearrId:-1, rearrTimer:0, discardTimer:0, confirmDiscardId:-1, pendingFoodScatter:null
+    rearrId:-1, rearrTimer:0, discardTimer:0, confirmDiscardId:-1, pendingFoodScatter:null,
+    lastSlashX:0, lastSlashY:0
   };
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -2295,9 +2412,10 @@
       }
     }
 
-    // World Props + Direct-Clickable Chest & Camp Station Hitboxes!
+    // World Props + Direct-Clickable Chest, Camp Station & Road Monster Hitboxes!
     chestClickBoxes = [];
     stationClickBoxes = [];
+    enemyClickBoxes = [];
     const drawList = [];
     for (const st of sim.stations) {
       const rz = st.dist - sim.dist;
@@ -2419,16 +2537,30 @@
         }
       } else if (item.kind === 'enemy') {
         const en = item.obj, p = projectRoad(en.lane, Math.max(0.2, rz), 0), s = p.scale;
+        const flash = en.hitFlash > 0;
+        const bodyH = (en.type === 'CrossingDog' ? 28 : 68) * s;
+        const bodyW = (en.type === 'CrossingDog' ? 46 : 36) * s;
         if (en.type === 'CrossingDog') {
           ctx.fillStyle = 'rgba(232,76,61,0.35)'; ctx.fillRect(p.x - 42*s, p.y - 4, 84*s, 7*s);
-          ctx.fillStyle = '#7d3c2d'; roundRect(ctx, p.x - 22*s, p.y - 24*s, 44*s, 20*s, 5*s); ctx.fill();
+          ctx.fillStyle = flash ? '#ffffff' : '#7d3c2d'; roundRect(ctx, p.x - 22*s, p.y - 24*s, 44*s, 20*s, 5*s); ctx.fill();
         } else {
-          ctx.fillStyle = '#1f2a30'; roundRect(ctx, p.x - 16*s, p.y - 68*s, 32*s, 68*s, 6*s); ctx.fill();
-          ctx.strokeStyle = '#e84c3d'; ctx.lineWidth = Math.max(1, 2*s); ctx.strokeRect(p.x - 18*s, p.y - 70*s, 36*s, 72*s);
+          ctx.fillStyle = flash ? '#ffffff' : '#1f2a30'; roundRect(ctx, p.x - 16*s, p.y - 68*s, 32*s, 68*s, 6*s); ctx.fill();
+          ctx.strokeStyle = flash ? '#ffd166' : '#e84c3d'; ctx.lineWidth = Math.max(1.2, 2.2*s); ctx.strokeRect(p.x - 18*s, p.y - 70*s, 36*s, 72*s);
+          ctx.fillStyle = '#ffe66d';
+          ctx.beginPath(); ctx.arc(p.x - 5*s, p.y - 54*s, Math.max(1.5, 2.4*s), 0, Math.PI*2); ctx.arc(p.x + 5*s, p.y - 54*s, Math.max(1.5, 2.4*s), 0, Math.PI*2); ctx.fill();
         }
-        if (rz < 30) {
-          ctx.fillStyle = '#ff9d94'; ctx.font = `bold ${Math.max(9, Math.round(11*s))}px sans-serif`; ctx.textAlign = 'center';
-          ctx.fillText(`Lv.${en.level}`, p.x, p.y - (en.type === 'CrossingDog' ? 32 : 76) * s);
+        if (!sim.activeChest && !sim.activeMonster && !sim.activeStation && rz > 0 && rz <= 36) {
+          const bw = 96, bh = 32, bx = Math.max(10, Math.min(REF_W - bw - 10, p.x - bw * 0.5)), by = p.y - bodyH - 38;
+          enemyClickBoxes.push({ enemy: en, x: Math.min(bx - 12, p.x - bodyW*0.8 - 10), y: by - 10, w: Math.max(bw + 24, bodyW*1.6 + 20), h: bh + bodyH + 22 });
+          roundRect(ctx, bx, by, bw, bh, 8);
+          ctx.fillStyle = 'rgba(54, 16, 18, 0.94)'; ctx.fill();
+          ctx.strokeStyle = '#ff7668'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`⚔ 点怪挥击 Lv.${en.level}`, bx + bw * 0.5, by + 11);
+          // Mini HP bar inside road monster badge
+          const hpW = bw - 16, ratio = Math.max(0, en.hp / Math.max(1, en.maxHp));
+          roundRect(ctx, bx + 8, by + 20, hpW, 6, 3); ctx.fillStyle = '#190809'; ctx.fill();
+          if (ratio > 0) { roundRect(ctx, bx + 8, by + 20, Math.max(6, hpW * ratio), 6, 3); ctx.fillStyle = '#ff5e57'; ctx.fill(); }
         }
       }
     }
@@ -2463,7 +2595,7 @@
       ctx.fillStyle = '#f1f6f9'; ctx.fillRect(-13, -58, 26, 4);
       ctx.fillStyle = '#182024'; ctx.beginPath(); ctx.arc(0, -80, 8.5, 0, Math.PI*2); ctx.fill();
     } else {
-      const stride = sim.curSpeed() > 0.2 ? Math.sin(sim.dist * 2.4) : 0;
+      const stride = (!sim.activeMonster && sim.curSpeed() > 0.2) ? Math.sin(sim.dist * 2.4) : 0;
       ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(0, 2, 20, 6.5, 0, 0, Math.PI*2); ctx.fill();
       if (sim.veh.id === 'Bicycle' || sim.veh.id === 'EBike') {
         ctx.fillStyle = '#182026'; roundRect(ctx, -4, -32, 8, 32, 3); ctx.fill();
@@ -2488,51 +2620,62 @@
     }
     ctx.restore();
 
-    // ACTIVE TIERED CHEST MONSTER COMBAT ARENA (Lv.1 ~ Lv.4)
-    monsterBodyRect = null; monsterWeakCircle = null; electricBtnRect = null;
+    // ACTIVE DIRECT CLOSE-QUARTERS MONSTER COMBAT ARENA (Chest Ambush & Road Clash Lv.1 ~ Lv.4)
+    monsterBodyRect = null; monsterWeakCircle = null; electricBtnRect = null; ammoBurstBtnRect = null;
     if (sim.activeMonster) {
       const m = sim.activeMonster, ms = m.spec;
-      const mx = pAv.x, my = 328;
-      const mw = 84 + m.level * 12, mh = 86 + m.level * 11;
-      monsterBodyRect = { x: mx - mw*0.6, y: my - mh*0.55, w: mw*1.2, h: mh*1.1 };
+      const mx = pAv.x, my = 326;
+      const mw = 86 + m.level * 12, mh = 88 + m.level * 11;
+      const inCounter = m.atkTimer <= 0.65;
+      monsterBodyRect = { x: mx - mw*0.66, y: my - mh*0.62, w: mw*1.32, h: mh*1.22 };
 
-      // Threat aura
-      const aura = ctx.createRadialGradient(mx, my, 12, mx, my, mw * 0.85);
-      aura.addColorStop(0, m.hitFlash > 0 ? 'rgba(255,255,255,0.65)' : 'rgba(232,76,61,0.34)');
+      // Threat aura / Crimson Counter-Interrupt Ring
+      const aura = ctx.createRadialGradient(mx, my, 12, mx, my, mw * 0.92);
+      aura.addColorStop(0, m.hitFlash > 0 ? 'rgba(255,255,255,0.72)' : (inCounter ? 'rgba(255,65,54,0.56)' : 'rgba(232,76,61,0.34)'));
       aura.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(mx, my, mw*0.85, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(mx, my, mw*0.92, 0, Math.PI*2); ctx.fill();
+
+      if (inCounter) {
+        ctx.save();
+        ctx.strokeStyle = (Math.floor(performance.now() / 90) % 2) ? '#ff4d4d' : '#6fd9c5';
+        ctx.lineWidth = 3.4;
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath(); ctx.arc(mx, my, mw * 0.64, 0, Math.PI * 2); ctx.stroke();
+        roundRect(ctx, mx - 82, my - mh*0.58 - 28, 164, 22, 11);
+        ctx.fillStyle = 'rgba(130, 18, 22, 0.95)'; ctx.fill();
+        ctx.strokeStyle = '#6fd9c5'; ctx.lineWidth = 1.5; ctx.setLineDash([]); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⚡红光破绽! 挥击打断×2!', mx, my - mh*0.58 - 17);
+        ctx.restore();
+      }
 
       // Monster silhouette by tier
       ctx.save();
       const bob = Math.sin(performance.now() * 0.009) * 3;
-      ctx.translate(mx, my + bob);
+      const lunge = inCounter ? 5 : 0;
+      ctx.translate(mx, my + bob + lunge);
       ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : ms.color;
-      ctx.strokeStyle = ms.badge; ctx.lineWidth = 2.6;
+      ctx.strokeStyle = inCounter ? '#ff4d4d' : ms.badge; ctx.lineWidth = inCounter ? 3.2 : 2.6;
       if (m.level === 2) {
-        // Agile Fog Hound
         roundRect(ctx, -mw*0.48, -mh*0.28, mw*0.96, mh*0.56, 14); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-mw*0.32, -mh*0.28); ctx.lineTo(-mw*0.18, -mh*0.52); ctx.lineTo(-mw*0.06, -mh*0.28); ctx.fill();
         ctx.beginPath(); ctx.moveTo(mw*0.08, -mh*0.28); ctx.lineTo(mw*0.22, -mh*0.52); ctx.lineTo(mw*0.34, -mh*0.28); ctx.fill();
       } else if (m.level === 3) {
-        // Heavy Riot Shield Warden
         roundRect(ctx, -mw*0.42, -mh*0.46, mw*0.84, mh*0.92, 12); ctx.fill(); ctx.stroke();
         roundRect(ctx, -mw*0.50, -mh*0.22, mw*0.46, mh*0.64, 6); ctx.fillStyle = '#d96b27'; ctx.fill(); ctx.stroke();
       } else if (m.level === 4) {
-        // Eerie Mimic Boss
         roundRect(ctx, -mw*0.46, -mh*0.48, mw*0.92, mh*0.96, 18); ctx.fill(); ctx.stroke();
         for (let t = -2; t <= 2; t++) {
           ctx.beginPath(); ctx.moveTo(t * 15, -mh*0.48); ctx.lineTo(t * 20, -mh*0.68); ctx.stroke();
         }
       } else {
-        // Lv.1 Borrower
         roundRect(ctx, -mw*0.36, -mh*0.46, mw*0.72, mh*0.92, 14); ctx.fill(); ctx.stroke();
       }
-      // Glowing eerie eyes
-      ctx.fillStyle = '#ffe66d';
-      ctx.beginPath(); ctx.arc(-13, -mh*0.16, 4.2, 0, Math.PI*2); ctx.arc(13, -mh*0.16, 4.2, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = inCounter ? '#ff3b30' : '#ffe66d';
+      ctx.beginPath(); ctx.arc(-13, -mh*0.16, 4.5, 0, Math.PI*2); ctx.arc(13, -mh*0.16, 4.5, 0, Math.PI*2); ctx.fill();
       ctx.restore();
 
-      // Moving Weak-Point Crosshair (Tap for 2x Critical Damage!)
+      // Moving Weak-Point Crosshair (Tap or Slash across for 2x Critical Damage!)
       const wx = mx + Math.cos(m.weakPhase) * (mw * 0.30);
       const wy = my + Math.sin(m.weakPhase * 1.3) * (mh * 0.24);
       monsterWeakCircle = { x: wx, y: wy, r: 28 };
@@ -2543,6 +2686,28 @@
       ctx.beginPath(); ctx.moveTo(wx - 24, wy); ctx.lineTo(wx + 24, wy); ctx.moveTo(wx, wy - 24); ctx.lineTo(wx, wy + 24); ctx.stroke();
       ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('弱点×2', wx, wy - 24);
+      ctx.restore();
+
+      // Direct Melee Prompt & 3-Hit Combo Step Pill
+      roundRect(ctx, mx - 76, my + mh*0.48 + 4, 152, 20, 10);
+      ctx.fillStyle = 'rgba(11, 28, 35, 0.90)'; ctx.fill();
+      ctx.fillStyle = sim.comboStep === 2 ? '#ffd166' : '#9ef5e4';
+      ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(sim.comboStep === 2 ? '⚔ 下一击：三连重劈×2!' : `⚔ 点怪/划砍连击 (${sim.comboStep + 1}/3)`, mx, my + mh*0.48 + 14);
+    }
+
+    // Direct Melee Crescent Blade Slash VFX (both road strikes & close-quarters arena!)
+    for (const sa of slashArcs) {
+      const alpha = Math.max(0, Math.min(1, sa.life / sa.maxLife));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = sa.color;
+      ctx.lineWidth = 10 * alpha + 2;
+      ctx.beginPath(); ctx.arc(sa.x, sa.y, sa.r, sa.a0, sa.a1); ctx.stroke();
+      ctx.strokeStyle = sa.core;
+      ctx.lineWidth = 4 * alpha + 1;
+      ctx.beginPath(); ctx.arc(sa.x, sa.y, sa.r - 1.5, sa.a0 + 0.08, sa.a1 - 0.08); ctx.stroke();
       ctx.restore();
     }
 
@@ -2586,7 +2751,7 @@
       ctx.fillText(`雾到 ${formatFog(sim.fog)} 秒`, REF_W*0.5, 75);
     }
 
-    if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest && !sim.activeStation) {
+    if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest && !sim.activeMonster && !sim.activeStation) {
       roundRect(ctx, 16, 102, REF_W - 32, 28, 8);
       ctx.fillStyle = 'rgba(10, 24, 30, 0.89)'; ctx.fill();
       ctx.fillStyle = '#ffe09e'; ctx.font = '11.5px sans-serif';
@@ -2613,52 +2778,80 @@
       ctx.fillText(near400 ? '再跑 450m 探机件箱与高阶怪' : '再跑 500m 冲 1350m 章节终点', 364, 173);
     }
 
-    // Chest / Monster Combat Top Card
+    // Chest / Direct Monster Combat Top Card
     chestFlipRect = null;
     const ch = sim.activeChest || sim.approachChest;
-    if (ch && !showExitSigns) {
-      const cDef = CHESTS[ch.type], maxL = sim.getChestMaxLayers(ch);
+    if ((ch || sim.activeMonster) && !showExitSigns) {
+      const cDef = ch ? CHESTS[ch.type] : null, maxL = ch ? sim.getChestMaxLayers(ch) : 0;
       roundRect(ctx, 20, 108, 450, 106, 11);
       ctx.fillStyle = 'rgba(11, 28, 35, 0.95)'; ctx.fill();
       ctx.strokeStyle = sim.activeMonster ? sim.activeMonster.spec.badge : cDef.color;
       ctx.lineWidth = 1.8; ctx.stroke();
 
       if (sim.activeMonster) {
-        const m = sim.activeMonster, ms = m.spec;
+        const m = sim.activeMonster, ms = m.spec, totA = sim.totalAmmo();
         roundRect(ctx, 28, 117, 7, 88, 3); ctx.fillStyle = ms.badge; ctx.fill();
-        ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'bold 14.5px sans-serif';
-        ctx.fillText(`⚔ 开箱遭遇：${ms.tag} · ${ms.name}`, 44, 129, 292);
+        ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(`${sim.roadClashActive ? '⚔ 正面交锋' : '⚔ 开箱遭遇'}：${ms.tag} · ${ms.name}`, 44, 128, 292);
         ctx.font = '11.5px sans-serif'; ctx.fillStyle = '#ffd9d4';
-        ctx.fillText(ms.desc, 44, 150, 292);
+        ctx.fillText('直接点击或划砍怪物挥出三连斩（无需弹药，第3刀重劈×2）', 44, 149, 292);
 
         // Monster HP bar
-        roundRect(ctx, 44, 166, 260, 14, 7); ctx.fillStyle = '#07151a'; ctx.fill();
-        const hpRatio = Math.max(0, m.hp / m.maxHp);
+        roundRect(ctx, 44, 165, 268, 14, 7); ctx.fillStyle = '#07151a'; ctx.fill();
+        const hpRatio = Math.max(0, m.hp / Math.max(1, m.maxHp));
         if (hpRatio > 0) {
-          roundRect(ctx, 44, 166, Math.max(12, 260 * hpRatio), 14, 7);
+          roundRect(ctx, 44, 165, Math.max(12, 268 * hpRatio), 14, 7);
           ctx.fillStyle = ms.badge; ctx.fill();
         }
         ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`HP ${m.hp} / ${m.maxHp}`, 174, 173);
+        ctx.fillText(`HP ${m.hp} / ${m.maxHp}`, 178, 172);
 
-        // Attack countdown bar
-        ctx.textAlign = 'left'; ctx.fillStyle = '#ffB870'; ctx.font = '11px sans-serif';
-        ctx.fillText(`怪物扑击倒计时：${m.atkTimer.toFixed(1)}s（点怪物身上【弱点×2】或狂点攻击键！）`, 44, 196);
+        // Attack countdown / Counter-interrupt cue
+        ctx.textAlign = 'left';
+        ctx.fillStyle = m.atkTimer <= 0.65 ? '#6fd9c5' : '#ffb870';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(
+          m.atkTimer <= 0.65
+            ? `⚡ 怪物扑击红光蓄力(${m.atkTimer.toFixed(1)}s)！立即挥砍触发【破招打断×2】！`
+            : `扑击倒计时：${m.atkTimer.toFixed(1)}s（最后0.6s亮红圈挥砍可破招打断）`,
+          44, 195
+        );
 
         if (sim.veh.id === 'EBike' && sim.energy >= 10) {
-          electricBtnRect = { x: 344, y: 120, w: 114, h: 42 };
-          roundRect(ctx, 344, 120, 114, 42, 8); ctx.fillStyle = '#1f6f8b'; ctx.fill();
+          electricBtnRect = { x: 344, y: 116, w: 114, h: 42 };
+          roundRect(ctx, 344, 116, 114, 42, 8); ctx.fillStyle = '#1f6f8b'; ctx.fill();
           ctx.strokeStyle = '#6fd9c5'; ctx.lineWidth = 1.4; ctx.stroke();
           ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('⚡电击破甲-3', 401, 136);
+          ctx.fillText('⚡电击破甲-3', 401, 132);
           ctx.font = '10px sans-serif'; ctx.fillStyle = '#bfeef5';
-          ctx.fillText('耗 10 电量', 401, 152);
+          ctx.fillText('耗 10 电量', 401, 148);
+          if (totA > 0) {
+            ammoBurstBtnRect = { x: 344, y: 164, w: 114, h: 40 };
+            roundRect(ctx, 344, 164, 114, 40, 8); ctx.fillStyle = '#8f3d1e'; ctx.fill();
+            ctx.strokeStyle = '#ffb870'; ctx.lineWidth = 1.3; ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 11.5px sans-serif';
+            ctx.fillText('💥破甲重击-3', 401, 179);
+            ctx.font = '10px sans-serif'; ctx.fillStyle = '#ffe3c2';
+            ctx.fillText(`耗1弹 (余${totA})`, 401, 194);
+          }
+        } else if (totA > 0) {
+          ammoBurstBtnRect = { x: 344, y: 116, w: 114, h: 44 };
+          roundRect(ctx, 344, 116, 114, 44, 8); ctx.fillStyle = '#8f3d1e'; ctx.fill();
+          ctx.strokeStyle = '#ffb870'; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('💥破甲重击-3', 401, 133);
+          ctx.font = '10px sans-serif'; ctx.fillStyle = '#ffe3c2';
+          ctx.fillText(`耗 1 弹 (余${totA}发)`, 401, 149);
+
+          roundRect(ctx, 346, 166, 110, 38, 7); ctx.fillStyle = '#24141a'; ctx.fill();
+          ctx.fillStyle = '#58d6a3'; ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillText(`击败雾退 +${ms.fogBonus.toFixed(1)}s`, 401, 185);
         } else {
-          roundRect(ctx, 348, 120, 110, 40, 8); ctx.fillStyle = '#3b1c24'; ctx.fill();
+          roundRect(ctx, 348, 120, 110, 46, 8); ctx.fillStyle = '#3b1c24'; ctx.fill();
           ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(`击败爆额外货`, 403, 135);
+          ctx.fillText('击败爆额外货', 403, 137);
           ctx.font = '10.5px sans-serif'; ctx.fillStyle = '#58d6a3';
-          ctx.fillText(`雾退 +${ms.fogBonus.toFixed(1)}s`, 403, 151);
+          ctx.fillText(`雾退 +${ms.fogBonus.toFixed(1)}s`, 403, 154);
         }
       } else {
         roundRect(ctx, 28, 117, 7, 88, 3); ctx.fillStyle = cDef.color; ctx.fill();
@@ -2714,25 +2907,25 @@
       }
     }
 
-    // Abundant Roadside Scatter Handles on Both Left & Right Shoulders (up to 6 visible simultaneously, non-overlapping!)
+    // Curated Roadside Scatter Handles (<=1 Left + <=1 Right simultaneously = crisp binary choice without clutter!)
     scatterHandles = [];
     let leftCount = 0, rightCount = 0, lastLeftY = 999, lastRightY = 999;
-    const maxAhScatter = Math.max(36, sim.veh.speed * 1.25 * 2.9);
+    const maxAhScatter = Math.max(24, sim.veh.speed * 2.35);
     for (const scObj of sim.scatters) {
       if (!sim.isScatterVisible(scObj)) continue;
-      if (scObj.side < 0 && leftCount >= 3) continue;
-      if (scObj.side > 0 && rightCount >= 3) continue;
+      if (scObj.side < 0 && leftCount >= 1) continue;
+      if (scObj.side > 0 && rightCount >= 1) continue;
 
       const u = 1 - Math.max(0, Math.min(1, (scObj.dist - sim.dist) / maxAhScatter));
-      let hy = 250 + 174 * u;
+      let hy = 272 + 128 * u;
       if (scObj.side < 0) {
-        hy = Math.min(hy, lastLeftY - 72);
-        if (hy < 244) continue;
+        hy = Math.min(hy, lastLeftY - 74);
+        if (hy < 252) continue;
         lastLeftY = hy;
         leftCount++;
       } else {
-        hy = Math.min(hy, lastRightY - 72);
-        if (hy < 244) continue;
+        hy = Math.min(hy, lastRightY - 74);
+        if (hy < 252) continue;
         lastRightY = hy;
         rightCount++;
       }
@@ -2897,13 +3090,13 @@
     ctx.fillText(sim.slowTimer > 0 ? `缓行恢复中 (${sim.slowTimer.toFixed(1)}s)` : `${sim.veh.energyLbl} ${Math.ceil(sim.energy)}/100`, 466, 734.5);
 
     const edibles = sim.countEdiblesInBag(), bandages = sim.bag.countType('Bandage');
-    const showStationAction = !!(sim.activeStation || (sim.approachStation && !sim.activeChest));
-    const showChestAction = !showStationAction && !!(sim.activeChest || sim.approachChest);
+    const showStationAction = !!(sim.activeStation || (sim.approachStation && !sim.activeChest && !sim.activeMonster));
+    const showChestAction = !showStationAction && !!(sim.activeChest || sim.activeMonster || sim.approachChest);
     const showBandage = !showStationAction && !showChestAction && bandages > 0 && sim.hp < 3;
 
     let hasTarget = !!sim.activeMonster;
     if (!hasTarget) {
-      for (const en of sim.enemies) if (!en.done && en.hp > 0 && en.lane === sim.lane && (en.dist - sim.dist) >= -0.5 && (en.dist - sim.dist) <= 26) { hasTarget = true; break; }
+      for (const en of sim.enemies) if (!en.done && en.hp > 0 && (en.dist - sim.dist) >= -0.5 && (en.dist - sim.dist) <= 28) { hasTarget = true; break; }
     }
     if (!hasTarget && sim.trailer) {
       for (const sw of sim.trailer.sweeps) if (!sw.done && sw.sirenHp > 0 && (sw.dist - sim.dist) > 0 && (sw.dist - sim.dist) <= 26) { hasTarget = true; break; }
@@ -2933,11 +3126,11 @@
         });
       }
     } else if (showChestAction) {
-      if (sim.activeChest) {
+      if (sim.activeChest || sim.activeMonster) {
         defs.push({
           id:'chestToggle',
-          title: sim.activeMonster ? '🏃 弃箱脱战' : '✓ 收手起步',
-          sub: sim.activeMonster ? '保命要紧' : '提前驶离',
+          title: sim.activeMonster ? (sim.roadClashActive ? '🏃 闪身脱战' : '🏃 弃箱脱战') : '✓ 收手起步',
+          sub: sim.activeMonster ? '绕开当前怪' : '提前驶离',
           bg: sim.activeMonster ? '#6e3229' : '#2ecc71',
           fg: sim.activeMonster ? '#ffd6cf' : '#081b16'
         });
@@ -2955,11 +3148,10 @@
       defs.push({ id:'bandage', title: sim.bandageTimer > 0 ? '包扎中' : `绷带(${bandages})`, sub:'+1♥', bg:'#14303a', fg:'#ff9b93' });
     }
 
-    const totAmmo = sim.totalAmmo();
     defs.push({
       id:'shoot',
-      title: sim.activeMonster ? (totAmmo > 0 ? '🔥 开火攻击' : '🔧 扳手近战') : '射击',
-      sub: totAmmo > 0 ? `${totAmmo} 发` : '近战可用',
+      title: sim.activeMonster ? '⚔ 直接挥击' : (hasTarget ? '⚔ 近身挥击' : '⚔ 挥击'),
+      sub: sim.activeMonster ? (sim.comboStep === 2 ? '下一刀重劈×2' : `三连斩 ${sim.comboStep + 1}/3`) : '也可点怪/划砍',
       bg: hasTarget ? '#c0392b' : '#14303a',
       fg: '#ffffff'
     });
@@ -3001,10 +3193,11 @@
 
     if (inRect(p, gearPauseRect)) { ptr.intent = 'ui'; openSettingsModal(); return; }
     if (inRect(p, chestFlipRect)) { ptr.intent = 'ui'; sim.preFlip90 = !sim.preFlip90; sfx.play('click'); return; }
-    if (inRect(p, electricBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, true); return; }
+    if (inRect(p, electricBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, 'electric'); return; }
+    if (inRect(p, ammoBurstBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, 'ammoBurst'); return; }
     if (inRect(p, strapBtnRect)) { ptr.intent = 'ui'; if (sim.bag.strappedId < 0) { strapArmed = !strapArmed; sfx.play('click'); } return; }
 
-    // Priority 1: Bottom HUD Buttons (One-Tap Chest Open / Leave!)
+    // Priority 1: Bottom HUD Buttons (One-Tap Chest Open / Leave / Direct Slash!)
     for (const b of footerButtons) {
       if (inRect(p, b)) {
         ptr.intent = 'ui';
@@ -3020,7 +3213,7 @@
           }
         }
         else if (b.id === 'chestToggle') {
-          if (sim.activeChest) {
+          if (sim.activeChest || sim.activeMonster) {
             sim.leaveChest(); sfx.play('scuff');
           } else if (sim.approachChest) {
             if (sim.queuedChestId === sim.approachChest.id) { sim.queuedChestId = -1; sfx.play('click'); }
@@ -3031,17 +3224,25 @@
       }
     }
 
-    // Priority 1B: Direct tap on Active Chest Monster Weak-Point (2x Crit!) or Body!
+    // Priority 1B: Direct Tap or Swipe-Slash on Active Monster (Weak-Point / Body) OR Approaching Highway Monsters!
     if (sim.activeMonster) {
-      if (monsterWeakCircle && (p.x - monsterWeakCircle.x) ** 2 + (p.y - monsterWeakCircle.y) ** 2 <= (monsterWeakCircle.r + 8) ** 2) {
-        ptr.intent = 'ui';
-        sim.attackActiveMonster(true, false);
+      if (monsterWeakCircle && (p.x - monsterWeakCircle.x) ** 2 + (p.y - monsterWeakCircle.y) ** 2 <= (monsterWeakCircle.r + 10) ** 2) {
+        ptr.intent = 'combatSlash'; ptr.lastSlashX = p.x; ptr.lastSlashY = p.y;
+        sim.attackActiveMonster(true, null, p.x, p.y);
         return;
       }
       if (inRect(p, monsterBodyRect)) {
-        ptr.intent = 'ui';
-        sim.attackActiveMonster(false, false);
+        ptr.intent = 'combatSlash'; ptr.lastSlashX = p.x; ptr.lastSlashY = p.y;
+        sim.attackActiveMonster(false, null, p.x, p.y);
         return;
+      }
+    } else if (!sim.activeChest && !sim.activeStation) {
+      for (const eb of enemyClickBoxes) {
+        if (inRect(p, eb)) {
+          ptr.intent = 'combatSlash'; ptr.lastSlashX = p.x; ptr.lastSlashY = p.y;
+          sim.directStrikeRoadEnemy(eb.enemy, p.x, p.y);
+          return;
+        }
       }
     }
 
@@ -3159,7 +3360,42 @@
         ptr.discardTimer = 0;
         sim.bag.liftTarget = { x: Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, cm.x)), y: Math.max(2, Math.min(sim.bag.effWallH + 12, cm.y)) };
       }
+    } else if (ptr.intent === 'combatSlash') {
+      if (Math.hypot(p.x - ptr.lastSlashX, p.y - ptr.lastSlashY) >= 22 && sim.shootCd <= 0) {
+        if (sim.activeMonster) {
+          const hitWeak = monsterWeakCircle && (p.x - monsterWeakCircle.x) ** 2 + (p.y - monsterWeakCircle.y) ** 2 <= (monsterWeakCircle.r + 12) ** 2;
+          if (hitWeak || inRect(p, monsterBodyRect)) {
+            ptr.lastSlashX = p.x; ptr.lastSlashY = p.y;
+            sim.attackActiveMonster(!!hitWeak, null, p.x, p.y);
+          }
+        } else {
+          for (const eb of enemyClickBoxes) {
+            if (inRect(p, eb)) {
+              ptr.lastSlashX = p.x; ptr.lastSlashY = p.y;
+              sim.directStrikeRoadEnemy(eb.enemy, p.x, p.y);
+              break;
+            }
+          }
+        }
+      }
     } else if (ptr.intent === 'road' && !ptr.swipeDone) {
+      // Allow starting outside a monster and slashing across its body!
+      if (sim.activeMonster) {
+        const hitWeak = monsterWeakCircle && (p.x - monsterWeakCircle.x) ** 2 + (p.y - monsterWeakCircle.y) ** 2 <= (monsterWeakCircle.r + 12) ** 2;
+        if ((hitWeak || inRect(p, monsterBodyRect)) && Math.hypot(p.x - ptr.startX, p.y - ptr.startY) >= 14) {
+          ptr.intent = 'combatSlash'; ptr.swipeDone = true; ptr.lastSlashX = p.x; ptr.lastSlashY = p.y;
+          sim.attackActiveMonster(!!hitWeak, null, p.x, p.y);
+          return;
+        }
+      } else if (!sim.activeChest && !sim.activeStation) {
+        for (const eb of enemyClickBoxes) {
+          if (inRect(p, eb) && Math.hypot(p.x - ptr.startX, p.y - ptr.startY) >= 14) {
+            ptr.intent = 'combatSlash'; ptr.swipeDone = true; ptr.lastSlashX = p.x; ptr.lastSlashY = p.y;
+            sim.directStrikeRoadEnemy(eb.enemy, p.x, p.y);
+            return;
+          }
+        }
+      }
       const tx = p.x - ptr.startX, ty = p.y - ptr.startY;
       if (Math.hypot(tx, ty) >= 26) {
         ptr.swipeDone = true;
@@ -3216,7 +3452,7 @@
     else if (ev.key === 'q' || ev.key === 'Q') sim.trySupply();
     else if (ev.key === 'e' || ev.key === 'E') {
       if (sim.activeStation) sim.leaveStation();
-      else if (sim.activeChest) { sim.leaveChest(); sfx.play('scuff'); }
+      else if (sim.activeChest || sim.activeMonster) { sim.leaveChest(); sfx.play('scuff'); }
       else if (sim.approachStation) sim.requestDockStation(sim.approachStation);
       else if (sim.approachChest) sim.requestOpenChest(sim.approachChest);
     } else if ((ev.key === 'r' || ev.key === 'R') && sim.heldItem) {
@@ -3599,9 +3835,9 @@
         }
       },
       {
-        title: '⚔ 实测开箱遭遇战：直面 Lv.3 重甲守箱卫（点弱点暴击 ×2）',
-        desc: '直接切入 200m 开箱遭遇战！点击怪物身上的【弱点×2】准星或底部攻击键击败怪物，体验额外爆货与自动翻层入包。',
-        btn: '实测开箱战',
+        title: '⚔ 实测直接近身战斗：点怪/划砍三连重劈 + 红光破招打断',
+        desc: '直接切入 Lv.3 重甲守箱卫近身交锋！直接点击或来回划砍怪物身体打出三连重劈（0耗弹），在怪物最后 0.6s 红光蓄力时挥击触发【⚡破招打断×2】！',
+        btn: '实测直接战斗',
         run: () => {
           elModal.hidden = true; elGarage.hidden = true;
           profile.selectedVehicle = 'EBike'; profile.ebikeCrafted = true;
@@ -3915,6 +4151,40 @@
       for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
       sim.enterStationNow(sim.stations[0]);
       elToast.hidden = true;
+    } else if (mode === 'pacing') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      sim.dist = 216; sim.fog = 5.6; sim.energy = 78; sim.radioTimer = 0;
+      sim.scatters.forEach(s => { if (s.dist < 252) s.done = true; });
+      // Curated asymmetric binary choice wave (1 Left Food vs 1 Right Material) + Direct-Slashing Road Monster ahead at 242m!
+      sim.scatters.push({ id:901, dist:224, side:-1, item:'RoadJerky', done:false, tutorial:false });
+      sim.scatters.push({ id:902, dist:226, side:1,  item:'WoodBranch', done:false, tutorial:false });
+      sim.scatters.sort((a, b) => a.dist - b.dist);
+      sim.bag.spawn('DemoP:S3', 'Scrap3', -8, 2.5, 0, 'Contact');
+      sim.bag.spawn('DemoP:Chain', 'Chain', 2.5, 2.8, 0, 'Contact');
+      sim.bag.spawn('DemoP:Cloth', 'FiberCloth', -8, 8.2, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      floatTexts.length = 0;
+      pushFloatText('⚖ 左吃肉干补体力 vs 右装木料造精品', REF_W * 0.5, 316, '#ffe082');
+    } else if (mode === 'directcombat') {
+      profile = Object.assign(defaultProfile(), { bicycleCrafted: true, ebikeCrafted: true, selectedVehicle: 'EBike' });
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      const ch = sim.chests[1]; ch.ambushLv = 3; // 200m Lv.3 Warden
+      sim.dist = 200; sim.fog = 5.9; sim.lane = sim.visLane = sim.targetLane = ch.lane;
+      sim.bag.spawn('DemoDC:S6', 'Scrap6', -9, 3.2, 0, 'Contact');
+      sim.bag.spawn('DemoDC:Boots', 'WalkerBoots', 3, 3.8, 0, 'Contact');
+      sim.bag.spawn('DemoDC:Gear', 'Gear', -9, 10.5, 0.2, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.beginOpenChestNow(ch);
+      sim.activeMonster.hp = 3;
+      sim.activeMonster.atkTimer = 0.48; // Active Crimson Wind-up Counter Window!
+      sim.activeMonster.weakPhase = 0.55;
+      sim.comboStep = 2; // Next hit = 3rd combo heavy cleave!
+      slashArcs.length = 0;
+      pushSlashArc(REF_W * 0.5 + 8, 322, 2, true);
+      floatTexts.length = 0;
+      pushFloatText('⚡破招打断 -2!', REF_W * 0.5 + 18, 286, '#6fd9c5');
     } else if (mode === 'auction') {
       profile = defaultProfile(); profile.coins = 86;
       elGarage.hidden = true; elSettle.hidden = true;
