@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V2.2 点击开箱与怪谈遭遇战版)</title>
+<title>末路回声 · Highway Echoes (V2.3 边境制作与流浪集市拍卖版)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -139,6 +139,42 @@
     box-shadow: 0 6px 20px rgba(0,0,0,0.55);
   }
   #toast[hidden] { display: none !important; }
+
+  /* Half-screen Camp Station Overlay (leaves Top Bar above & 2D Physics Backpack live below!) */
+  #stationOverlay {
+    position: absolute; left: 2.6%; right: 2.6%; top: 5.8%; height: 50.8%;
+    z-index: 22;
+    background: rgba(11, 28, 35, 0.96);
+    border: 1.5px solid var(--rim-amber);
+    border-radius: 13px;
+    padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.68);
+  }
+  #stationOverlay[hidden] { display: none !important; }
+  .st-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .st-title { font-size: 14.5px; font-weight: 800; color: #ffe099; }
+  .st-sub { font-size: 11px; color: var(--cyan-hint); line-height: 1.35; }
+  .st-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .st-tabs[hidden] { display: none !important; }
+  .st-tab {
+    padding: 6px 8px; font-size: 12px; border-radius: 8px;
+    background: var(--bg-card); color: var(--txt-muted); border: 1px solid rgba(255,255,255,0.08);
+  }
+  .st-tab.active { background: var(--jacket-orange); color: #fff; border-color: #ffbe7d; }
+  .st-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+  .st-row {
+    background: var(--bg-card); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 9px; padding: 7px 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .st-row h5 { margin: 0 0 2px 0; font-size: 12.5px; color: var(--txt-bright); }
+  .st-row p { margin: 0; font-size: 10.8px; color: var(--txt-muted); line-height: 1.35; }
+  .st-acts { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; flex-shrink: 0; }
+  .btn-mini { padding: 5.5px 9px; font-size: 11px; border-radius: 7px; white-space: nowrap; }
+  .pill-tag {
+    display: inline-block; padding: 1px 5px; border-radius: 5px; font-size: 10px; font-weight: 800; margin-left: 4px;
+  }
 </style>
 </head>
 <body>
@@ -151,8 +187,9 @@
       <div class="row-between">
         <div class="title-brand">末路回声 · HIGHWAY ECHOES</div>
         <div style="display:flex; gap:5px;">
+          <button class="small-icon-btn" id="btnOpenMarketGarage" style="color:#ffd166; border:1px solid rgba(255,209,102,0.35);">🪙 集市/图纸</button>
           <button class="small-icon-btn" id="btnOpenLab" style="color:var(--rim-amber); border:1px solid rgba(226,164,76,0.35);">🧪 验证台</button>
-          <button class="small-icon-btn" id="btnOpenSettingsGarage">⚙ 设置</button>
+          <button class="small-icon-btn" id="btnOpenSettingsGarage">⚙</button>
         </div>
       </div>
       <div class="quote-line">“姐，你先别关尾灯。我这条路上，只看得见你那一点红。”</div>
@@ -201,9 +238,9 @@
 
     <div class="card">
       <ul class="guide-list">
-        <li><b>高密路边散件</b> → 左右护栏与废车窗持续刷出物资，按住拖进敞口背包（悬停 0.25s 转 90°）</li>
-        <li><b>点击即开箱 & 怪谈遭遇战</b> → 轻点路上宝箱或底部【开箱】自动切道停靠开箱；可能惊动 <b>Lv.1~Lv.4 怪物</b>，点弱点暴击或点射击（无弹药可挥扳手近战）击败额外爆战利品！</li>
-        <li><b>搜打撤抉择</b> → 开箱/战斗中随时可点【撤离箱点】脱战起步；400m/850m 右划右道继续远行</li>
+        <li><b>路边即食 vs 素材/图纸</b> → 绿圈食物（浆果/肉干/水）<b>轻点直接吃掉回体力</b>，拖动则装进背包；木料/皮布/草药/废料为制作素材，金圈<b>📜图纸</b>拾取即解锁新配方！</li>
+        <li><b>🔨 制作站点 & ⚖️ 拍卖驿站</b> → 沿途停靠营地<b>黑雾暂停</b>！在制作站按图纸把散料合成高价精品/战靴/护栏落入下方背包；在拍卖点<b>竞拍他人稀有货</b>或<b>挂拍出售自己包内物资</b>赚营地币🪙！</li>
+        <li><b>点击开箱 & 分级怪物战</b> → 点击宝箱即自动切道开箱，击败 Lv.1~Lv.4 潜伏怪额外爆战利品与图纸！</li>
       </ul>
     </div>
 
@@ -232,6 +269,23 @@
         <button class="cta-start" id="btnSetRetry" style="margin:0; padding:13px; font-size:15px; background:var(--safe-green); color:#082016; box-shadow:none;">整备再跑一趟</button>
       </div>
     </div>
+  </section>
+
+  <!-- CAMP STATION OVERLAY (CRAFTING CAMP & LIVE AUCTION TRADING POST) -->
+  <section id="stationOverlay" hidden>
+    <div class="st-header">
+      <div>
+        <div class="st-title" id="stTitle">🔨 营火制作站点</div>
+        <div class="st-sub" id="stSub">营地灯光驱散黑雾（倒计时已暂停）· 成品直接落入下方物理背包</div>
+      </div>
+      <button class="btn-craft btn-mini" id="btnLeaveStation" style="background:var(--safe-green); color:#062012; padding:7px 11px;">🚀 继续上路</button>
+    </div>
+    <div class="st-tabs" id="stTabs" hidden>
+      <button class="st-tab active" id="tabAuctionBuy">🔨 竞拍他人货</button>
+      <button class="st-tab" id="tabAuctionSell">📣 出售自己货</button>
+    </div>
+    <div id="stBagMatBar" style="font-size:11px; color:#ffd89b; background:rgba(7,21,26,0.85); padding:4.5px 8px; border-radius:7px;"></div>
+    <div class="st-list" id="stList"></div>
   </section>
 
   <!-- RESUME 3-SEC COUNTDOWN OVERLAY -->
@@ -265,23 +319,93 @@
   const REF_W = 490, REF_H = 836, FIXED_DT = 1 / 60;
 
   const ITEMS = {
-    Scrap3:       { id:'Scrap3', name:'废料 3份', short:'废料×3', w:11, h:5,  mass:0.60, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:3,  gear:0, med:0, fill:'#b4713a', acc:'#df9f67' },
-    Scrap6:       { id:'Scrap6', name:'废料 6份', short:'废料×6', w:16, h:6,  mass:1.20, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:6,  gear:0, med:0, fill:'#a86430', acc:'#d99459' },
-    Scrap12:      { id:'Scrap12',name:'废料 12份',short:'废料×12',w:22, h:8,  mass:2.40, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:12, gear:0, med:0, fill:'#8f5224', acc:'#ca8449' },
-    Gear:         { id:'Gear',   name:'齿轮',     short:'齿轮',   w:8,  h:8,  mass:0.45, fric:0.20, circle:true,  core:false, comm:false, temp:false, scrap:0,  gear:1, med:0, fill:'#5b6e78', acc:'#c5d5dd' },
-    Chain:        { id:'Chain',  name:'链条卷',   short:'链条',   w:12, h:6,  mass:0.70, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, fill:'#435c69', acc:'#f2c14e' },
-    SupplyBottle: { id:'SupplyBottle', name:'补给瓶', short:'水×1', w:6, h:14, mass:0.50, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, fill:'#3f97cc', acc:'#d8f1ff' },
-    AmmoBox:      { id:'AmmoBox',name:'弹盒(2发)',short:'弹盒×2', w:6,  h:4,  mass:0.10, fric:0.45, circle:false, core:false, comm:false, temp:true,  scrap:0,  gear:0, med:0, fill:'#c49a3a', acc:'#ffe08c' },
-    Bandage:      { id:'Bandage',name:'急救绷带', short:'绷带',   w:7,  h:5,  mass:0.10, fric:0.45, circle:false, core:false, comm:true,  temp:true,  scrap:0,  gear:0, med:0, fill:'#d8dce0', acc:'#e05347' },
-    RedTaillight: { id:'RedTaillight', name:'红尾灯', short:'红尾灯', w:9, h:7, mass:0.35, fric:0.45, circle:false, core:false, comm:true, temp:false, scrap:0, gear:0, med:0, fill:'#c73e2d', acc:'#ff9085' },
-    MedPack:      { id:'MedPack',name:'急救药品', short:'药品',   w:8,  h:5,  mass:0.25, fric:0.45, circle:false, core:false, comm:true,  temp:false, scrap:0,  gear:0, med:1, fill:'#4fa383', acc:'#d8f7ea' },
-    RadioCoil:    { id:'RadioCoil',name:'电台线圈',short:'线圈',  w:10, h:8,  mass:0.50, fric:0.45, circle:false, core:false, comm:true,  temp:false, scrap:0,  gear:0, med:0, fill:'#d67b29', acc:'#ffd099' },
-    StrapRoll:    { id:'StrapRoll',name:'绑带卷', short:'绑带',   w:6,  h:4,  mass:0.10, fric:0.45, circle:false, core:false, comm:false, temp:true,  scrap:0,  gear:0, med:0, fill:'#e68a2e', acc:'#fff0c2' },
-    Motor:        { id:'Motor',  name:'轮毂电机', short:'电机',   w:17, h:12, mass:3.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, fill:'#2b5f70', acc:'#7ed4e6' },
-    RearAxle:     { id:'RearAxle',name:'三轮后桥',short:'后桥',   w:28, h:7,  mass:4.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, fill:'#3e5561', acc:'#b2cbd6' },
-    Engine:       { id:'Engine', name:'发动机',   short:'发动机', w:24, h:17, mass:6.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, fill:'#245c69', acc:'#87c5d4' },
-    TrikeBundle:  { id:'TrikeBundle',name:'三轮专用货捆',short:'大货捆(30料+2齿)', w:38, h:19, mass:6.90, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:30, gear:2, med:0, fill:'#8a582e', acc:'#eac086' }
+    Scrap3:       { id:'Scrap3', name:'废料 3份', short:'废料×3', cat:'mat', w:11, h:5,  mass:0.60, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:3,  gear:0, med:0, baseCoin:10, fill:'#b4713a', acc:'#df9f67' },
+    Scrap6:       { id:'Scrap6', name:'废料 6份', short:'废料×6', cat:'mat', w:16, h:6,  mass:1.20, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:6,  gear:0, med:0, baseCoin:19, fill:'#a86430', acc:'#d99459' },
+    Scrap12:      { id:'Scrap12',name:'废料 12份',short:'废料×12',cat:'mat', w:22, h:8,  mass:2.40, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:12, gear:0, med:0, baseCoin:36, fill:'#8f5224', acc:'#ca8449' },
+    Gear:         { id:'Gear',   name:'齿轮',     short:'齿轮',   cat:'mat', w:8,  h:8,  mass:0.45, fric:0.20, circle:true,  core:false, comm:false, temp:false, scrap:0,  gear:1, med:0, baseCoin:26, fill:'#5b6e78', acc:'#c5d5dd' },
+    Chain:        { id:'Chain',  name:'链条卷',   short:'链条',   cat:'core',w:12, h:6,  mass:0.70, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, baseCoin:40, fill:'#435c69', acc:'#f2c14e' },
+    SupplyBottle: { id:'SupplyBottle', name:'补给水', short:'水×1', cat:'food', eatEnergy:30, eatHeal:0, w:6, h:14, mass:0.50, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, baseCoin:9, fill:'#3f97cc', acc:'#d8f1ff' },
+    AmmoBox:      { id:'AmmoBox',name:'弹盒(2发)',short:'弹盒×2', cat:'gear',w:6,  h:4,  mass:0.10, fric:0.45, circle:false, core:false, comm:false, temp:true,  scrap:0,  gear:0, med:0, baseCoin:11, fill:'#c49a3a', acc:'#ffe08c' },
+    Bandage:      { id:'Bandage',name:'急救绷带', short:'绷带',   cat:'gear',w:7,  h:5,  mass:0.10, fric:0.45, circle:false, core:false, comm:true,  temp:true,  scrap:0,  gear:0, med:0, baseCoin:13, fill:'#d8dce0', acc:'#e05347' },
+    RedTaillight: { id:'RedTaillight', name:'红尾灯', short:'红尾灯', cat:'core', w:9, h:7, mass:0.35, fric:0.45, circle:false, core:false, comm:true, temp:false, scrap:0, gear:0, med:0, baseCoin:42, fill:'#c73e2d', acc:'#ff9085' },
+    MedPack:      { id:'MedPack',name:'急救药品', short:'药品',   cat:'gear',w:8,  h:5,  mass:0.25, fric:0.45, circle:false, core:false, comm:true,  temp:false, scrap:0,  gear:0, med:1, baseCoin:22, fill:'#4fa383', acc:'#d8f7ea' },
+    RadioCoil:    { id:'RadioCoil',name:'电台线圈',short:'线圈',  cat:'core',w:10, h:8,  mass:0.50, fric:0.45, circle:false, core:false, comm:true,  temp:false, scrap:0,  gear:0, med:0, baseCoin:44, fill:'#d67b29', acc:'#ffd099' },
+    StrapRoll:    { id:'StrapRoll',name:'绑带卷', short:'绑带',   cat:'gear',w:6,  h:4,  mass:0.10, fric:0.45, circle:false, core:false, comm:false, temp:true,  scrap:0,  gear:0, med:0, baseCoin:14, fill:'#e68a2e', acc:'#fff0c2' },
+    Motor:        { id:'Motor',  name:'轮毂电机', short:'电机',   cat:'core',w:17, h:12, mass:3.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, baseCoin:68, fill:'#2b5f70', acc:'#7ed4e6' },
+    RearAxle:     { id:'RearAxle',name:'三轮后桥',short:'后桥',   cat:'core',w:28, h:7,  mass:4.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, baseCoin:86, fill:'#3e5561', acc:'#b2cbd6' },
+    Engine:       { id:'Engine', name:'发动机',   short:'发动机', cat:'core',w:24, h:17, mass:6.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, baseCoin:115,fill:'#245c69', acc:'#87c5d4' },
+    TrikeBundle:  { id:'TrikeBundle',name:'三轮专用货捆',short:'大货捆(30料+2齿)', cat:'crafted', w:38, h:19, mass:6.90, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:30, gear:2, med:0, baseCoin:108, fill:'#8a582e', acc:'#eac086' },
+
+    // V2.3 Roadside Instant-Eat Foods, Crafting Materials, Blueprint Scrolls & Crafted Trade Goods (边境之旅玩法)
+    WildBerry:    { id:'WildBerry', name:'野浆果串', short:'浆果', cat:'food', eatEnergy:20, eatHeal:0, w:7, h:5, mass:0.15, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, baseCoin:7, fill:'#25855a', acc:'#9ae6b4' },
+    RoadJerky:    { id:'RoadJerky', name:'炭烤肉干', short:'肉干', cat:'food', eatEnergy:34, eatHeal:0, w:9, h:5, mass:0.22, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, baseCoin:12, fill:'#9c4221', acc:'#fbd38d' },
+    WoodBranch:   { id:'WoodBranch',name:'干燥木料', short:'木料', cat:'mat', w:12, h:4, mass:0.35, fric:0.48, circle:false, core:false, comm:false, temp:false, scrap:2, gear:0, med:0, baseCoin:9, fill:'#7b522c', acc:'#d6a97a' },
+    FiberCloth:   { id:'FiberCloth',name:'纤维皮布', short:'皮布', cat:'mat', w:8,  h:5, mass:0.22, fric:0.50, circle:false, core:false, comm:false, temp:false, scrap:2, gear:0, med:0, baseCoin:11, fill:'#6e5d4f', acc:'#e2d5c4' },
+    HerbLeaf:     { id:'HerbLeaf',  name:'萤光草药', short:'草药', cat:'mat', w:7,  h:5, mass:0.18, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:1, gear:0, med:1, baseCoin:14, fill:'#2f7a63', acc:'#a7f3d0' },
+    BlueprintScroll: { id:'BlueprintScroll', name:'制作图纸卷轴', short:'新图纸', cat:'blueprint', w:8, h:5, mass:0.12, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:0, gear:0, med:0, baseCoin:32, fill:'#6b3fa0', acc:'#ffd166' },
+
+    // High-margin Crafted Goods from Blueprints (边境之旅：把散料合成紧凑高溢价手作精品 & 增益装备)
+    RoastRation:   { id:'RoastRation',   name:'猎荒熟食罐', short:'熟食罐+55', cat:'food', crafted:true, eatEnergy:55, eatHeal:1, w:8, h:6, mass:0.35, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:4, gear:0, med:0, baseCoin:38, fill:'#c95f1e', acc:'#ffe4a0' },
+    TravelCarving: { id:'TravelCarving', name:'木雕风向标', short:'木雕精品', cat:'crafted', crafted:true, w:9, h:6, mass:0.32, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:10, gear:0, med:0, baseCoin:48, fill:'#9b6229', acc:'#ffe08a' },
+    WalkerBoots:   { id:'WalkerBoots',   name:'行者铆钉靴', short:'行者靴',   cat:'crafted', crafted:true, w:10, h:7, mass:0.48, fric:0.50, circle:false, core:false, comm:false, temp:false, scrap:11, gear:0, med:0, baseCoin:60, fill:'#3b5968', acc:'#f6ad55' },
+    HerbSalve:     { id:'HerbSalve',     name:'浓缩草药膏', short:'草药膏+♥', cat:'food', crafted:true, eatEnergy:25, eatHeal:2, w:7, h:6, mass:0.26, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:3, gear:0, med:2, baseCoin:56, fill:'#237a5b', acc:'#c6f6d5' },
+    PackGuard:     { id:'PackGuard',     name:'榫卯包框箍', short:'加固木框', cat:'crafted', crafted:true, w:11, h:6, mass:0.52, fric:0.48, circle:false, core:false, comm:false, temp:false, scrap:12, gear:0, med:0, baseCoin:58, fill:'#78492a', acc:'#76e4c4' },
+    EchoMusicBox:  { id:'EchoMusicBox',  name:'公路八音电台',short:'八音盒精品',cat:'crafted', crafted:true, w:10, h:8, mass:0.65, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:18, gear:1, med:0, baseCoin:96, fill:'#543878', acc:'#ffd166' }
   };
+
+  // Blueprint Recipes for Highway Crafting Stations (参考《边境之旅》营火图纸制作)
+  const RECIPES = [
+    {
+      id:'bp_ration', name:'猎荒熟食罐', starter:true, outId:'RoastRation',
+      reqs:[
+        { label:'任意食材(浆果/肉干/水)', ids:['WildBerry','RoadJerky','SupplyBottle'], count:1 },
+        { label:'木料', ids:['WoodBranch'], count:1 }
+      ],
+      desc:'食用回复 +55 体力与 +1♥；在拍卖点可拍出 ~42🪙 高价'
+    },
+    {
+      id:'bp_carving', name:'木雕风向标 (+4发弹药)', starter:true, outId:'TravelCarving', bonusAmmo:4,
+      reqs:[
+        { label:'木料', ids:['WoodBranch'], count:1 },
+        { label:'皮布', ids:['FiberCloth'], count:1 }
+      ],
+      desc:'把零散木料皮布合成紧凑贸易精品（拍价 ~52🪙），并顺手削制 +4 发弹药'
+    },
+    {
+      id:'bp_boots', name:'行者铆钉靴 (提速减耗)', starter:false, outId:'WalkerBoots', buff:'boots',
+      reqs:[
+        { label:'皮布', ids:['FiberCloth'], count:1 },
+        { label:'废料或木料', ids:['Scrap3','Scrap6','WoodBranch'], count:1 }
+      ],
+      desc:'制作即获本趟【巡航速度+12%、耗能-30%】，成品靴还可在拍卖点卖 ~64🪙！'
+    },
+    {
+      id:'bp_salve', name:'浓缩草药膏 (回2♥+体力)', starter:false, outId:'HerbSalve',
+      reqs:[
+        { label:'草药', ids:['HerbLeaf'], count:1 },
+        { label:'浆果/水/皮布', ids:['WildBerry','SupplyBottle','FiberCloth'], count:1 }
+      ],
+      desc:'可使用立即恢复 +2♥ 与 +25 体力；拍卖溢价 ~60🪙（撤离折 +2 药品）'
+    },
+    {
+      id:'bp_guard', name:'榫卯包框箍 (包壁+6cm)', starter:false, outId:'PackGuard', buff:'guard',
+      reqs:[
+        { label:'木料', ids:['WoodBranch'], count:1 },
+        { label:'废料件', ids:['Scrap3','Scrap6','Scrap12'], count:1 }
+      ],
+      desc:'本趟敞口背包两侧围挡立即临时加高 +6cm 防滚落！成品可拍 ~62🪙'
+    },
+    {
+      id:'bp_music', name:'公路八音电台 (顶级拍品)', starter:false, outId:'EchoMusicBox',
+      reqs:[
+        { label:'齿轮', ids:['Gear'], count:1 },
+        { label:'木料或皮布', ids:['WoodBranch','FiberCloth'], count:1 }
+      ],
+      desc:'流浪者集市最抢手的收藏工艺品！在拍卖点挂拍可竞出 ~100🪙 天价！'
+    }
+  ];
+
+  const AUCTION_NPCS = ['拾荒客·白鸦', '老周徒弟·阿哲', '夜班车手·大刘', '医护兵·陈澄'];
 
   const VEHICLES = {
     Foot:       { id:'Foot', name:'徒步', tab:'徒步', speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:10, bagTitle:'敞口布包', energyLbl:'体力', craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 上滑跳矮栏 / 下滑滑铲', heavy:false },
@@ -361,6 +485,9 @@
         case 'hit':   this.tone(95, 0.28, 'sawtooth', 0.21, 40); break;
         case 'horn':  this.tone(415, 0.12, 'sawtooth', 0.13); setTimeout(() => this.tone(494, 0.16, 'sawtooth', 0.14), 175); break;
         case 'extract': [523, 659, 784].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, 'triangle', 0.13), i * 85)); break;
+        case 'eat':   this.tone(540, 0.08, 'sine', 0.13, 860); setTimeout(() => this.tone(980, 0.10, 'triangle', 0.11), 65); break;
+        case 'craft': this.tone(420, 0.09, 'triangle', 0.15, 620); setTimeout(() => this.tone(880, 0.16, 'sine', 0.14), 80); break;
+        case 'coin':  this.tone(1180, 0.08, 'sine', 0.12); setTimeout(() => this.tone(1560, 0.13, 'sine', 0.12), 55); break;
         case 'beep':  if (now - this.lastBeep < 360) return; this.lastBeep = now; this.tone(920, 0.10, 'sine', 0.10); break;
       }
     }
@@ -454,6 +581,31 @@
       this.spawn(sourceKey, itemId, tx, sy, 0, 'FreeFall', (Math.random() - 0.5) * 14, -32);
     }
     countType(id) { let n = 0; for (const it of this.items) if (it.id === id && this.isSim(it)) n++; return n; }
+    consumeAnyOf(ids) {
+      let best = -1, lowY = 1e9;
+      for (let i = 0; i < this.items.length; i++) {
+        const it = this.items[i];
+        if (ids.includes(it.id) && this.isSim(it) && it.y < lowY) { lowY = it.y; best = i; }
+      }
+      if (best < 0) return null;
+      const removed = this.items[best];
+      if (this.strappedId === removed.instanceId) this.strappedId = -1;
+      this.items.splice(best, 1); this.wakeAll();
+      return removed;
+    }
+    removeByInstanceId(instId) {
+      const idx = this.items.findIndex(x => x.instanceId === instId && this.isSim(x));
+      if (idx < 0) return null;
+      const removed = this.items[idx];
+      if (this.strappedId === removed.instanceId) this.strappedId = -1;
+      this.items.splice(idx, 1); this.wakeAll();
+      return removed;
+    }
+    countAnyOf(ids) {
+      let n = 0;
+      for (const it of this.items) if (ids.includes(it.id) && this.isSim(it)) n++;
+      return n;
+    }
     consumeFirst(id) {
       let best = -1, lowY = 1e9;
       for (let i = 0; i < this.items.length; i++) {
@@ -784,12 +936,13 @@
   // =========================================================================
   // 4. PROFILE, ONE-TAP CHEST OPENING, TIERED MONSTER COMBAT & DENSE SCATTERS
   // =========================================================================
-  const SAVE_KEY = 'HighwayEchoes_Profile_V23';
-  const SNAP_KEY = 'HighwayEchoes_RunSnap_V23';
+  const SAVE_KEY = 'HighwayEchoes_Profile_V24';
+  const SNAP_KEY = 'HighwayEchoes_RunSnap_V24';
 
   function defaultProfile() {
     return {
-      scrap: 0, gears: 0, medPacks: 0,
+      scrap: 0, gears: 0, medPacks: 0, coins: 45,
+      unlockedRecipes: ['bp_ration', 'bp_carving'],
       hasChain: false, hasMotor: false, hasRearAxle: false, hasEngine: false,
       hasRedTaillight: false, hasRadioCoil: false,
       bicycleCrafted: false, ebikeCrafted: false, trikeCrafted: false, vanCrafted: false,
@@ -802,11 +955,40 @@
     };
   }
   let profile = (() => {
-    try { const raw = localStorage.getItem(SAVE_KEY); return raw ? Object.assign(defaultProfile(), JSON.parse(raw)) : defaultProfile(); }
-    catch { return defaultProfile(); }
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      const p = raw ? Object.assign(defaultProfile(), JSON.parse(raw)) : defaultProfile();
+      if (!Array.isArray(p.unlockedRecipes)) p.unlockedRecipes = ['bp_ration', 'bp_carving'];
+      if (typeof p.coins !== 'number') p.coins = 45;
+      return p;
+    } catch { return defaultProfile(); }
   })();
   function saveProfile() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); } catch {} }
   function clearRunSnap() { try { localStorage.removeItem(SNAP_KEY); } catch {} }
+
+  function hasRecipe(rid) { return profile.unlockedRecipes.includes(rid); }
+  function getLockedRecipes() { return RECIPES.filter(r => !profile.unlockedRecipes.includes(r.id)); }
+  function unlockBlueprint(preferredId = null) {
+    let target = preferredId ? RECIPES.find(r => r.id === preferredId && !hasRecipe(r.id)) : null;
+    if (!target) {
+      const locked = getLockedRecipes();
+      if (locked.length > 0) target = locked[0];
+    }
+    if (target) {
+      profile.unlockedRecipes.push(target.id);
+      saveProfile();
+      sfx.play('craft');
+      showToast(`📜 获得新制作图纸：【${target.name}】！到制作站点即可按图打造！`, 3100);
+      pushFloatText(`📜 新图纸: ${target.name}!`, REF_W * 0.5, 255, '#ffd166');
+      return target;
+    } else {
+      profile.coins += 22;
+      saveProfile();
+      sfx.play('coin');
+      pushFloatText('📜 重复图纸折算 +22🪙!', REF_W * 0.5, 255, '#ffd166');
+      return null;
+    }
+  }
   sfx.enabled = profile.soundOn;
 
   function isVehUnlocked(vid) {
@@ -864,7 +1046,7 @@
     maneuver: 'None', manElapsed: 0, manDur: 0, brakeCd: 0,
     sprintTimer: 0, sprintCd: 0, stunTimer: 0, invulnTimer: 0, shootCd: 0, bandageTimer: 0,
 
-    // One-tap chest opening & active chest monster encounter state!
+    // One-tap chest opening, active chest monster encounter & Highway Camp Stations (Crafting / Auction)!
     queuedChestId: -1,
     activeChest: null,
     approachChest: null,
@@ -873,11 +1055,22 @@
     layerProg: 0, searchDropX: 0, preFlip90: false,
     stopAccum: 0, lastStopSec: 0, totalHitSec: 0,
 
+    // V2.3 Camp Stations (🔨 Crafting Camp & ⚖️ Auction Trading Post) + Crafted Buffs
+    queuedStationId: -1,
+    activeStation: null,
+    approachStation: null,
+    auctionTab: 'buy', // 'buy' = 竞拍他人货, 'sell' = 出售自己货
+    auctionLots: [],
+    walkerBootsOn: false,
+    tempGuardCm: 0,
+    craftedCountRun: 0,
+    auctionEarnedRun: 0,
+
     heldItem: null, heldAngle: 0, heldTimer: 0,
     seg2: false, seg3: false, far400: false, far850: false, passengerAboard: false,
     radioText: '', radioTimer: 0, shotBeamTimer: 0, shotTargetLane: 0, shotTargetDist: 10,
     trailer: null,
-    scatters: [], chests: [], enemies: [], obstacles: [],
+    scatters: [], chests: [], stations: [], enemies: [], obstacles: [],
 
     nextExitM() { return this.seg3 ? 1350 : (this.seg2 ? 850 : 400); },
 
@@ -893,6 +1086,10 @@
       this.maneuver = 'None'; this.manElapsed = 0; this.manDur = 0; this.brakeCd = 0;
       this.sprintTimer = 0; this.sprintCd = 0; this.stunTimer = 0; this.invulnTimer = 0; this.shootCd = 0; this.bandageTimer = 0;
       this.queuedChestId = -1; this.activeChest = null; this.approachChest = null; this.activeMonster = null;
+      this.queuedStationId = -1; this.activeStation = null; this.approachStation = null;
+      this.auctionLots = []; this.walkerBootsOn = false; this.tempGuardCm = 0;
+      this.craftedCountRun = 0; this.auctionEarnedRun = 0;
+      hideStationOverlay();
       this.monstersSlain = 0;
       this.layerProg = 0; this.searchDropX = 0; this.preFlip90 = false;
       this.stopAccum = 0; this.lastStopSec = 0; this.totalHitSec = 0;
@@ -908,11 +1105,11 @@
       for (let i = 0; i < 15; i++) this.bag.step(FIXED_DT);
 
       const chapNames = {
-        1: '广播：左右路肩散落着大量物资！轻点宝箱直接开箱，小心惊动箱内潜伏怪！',
-        2: profile.mailedZhou ? '老周电台预告：560m 左道黄箱、右道高危橙箱！隧道认准连续绿地灯！' : '停电隧道：假绿牌会引向废车，认准地面连续绿灯带！',
-        3: '倒雨货场：雨滴正逆着重力升起，两侧大量飘浮物资与绑带可随手拖入！',
-        4: '追车长坡：逆行拖车正在扫射车道，深段黑箱盘踞 Lv.4 诡声拟态领主！',
-        5: '归途收费站：导航语音已静默。循连续绿地灯与伙伴灯号冲向 1350m 尽头！'
+        1: '广播：路肩绿圈食物轻点直接吃回体力！收集木料皮布到 142m 制作站点打造，272m 拍卖驿站交易！',
+        2: profile.mailedZhou ? '老周电台预告：560m 左道黄箱、右道高危橙箱！沿途制作站与黑市拍卖点已亮灯！' : '停电隧道：认准连续绿地灯！收集素材与图纸，到制作站合成精品去拍卖！',
+        3: '倒雨货场：两侧大量食材、草药、木料与绑带飘浮，善用营火工坊与集市拍卖！',
+        4: '追车长坡：逆行拖车扫道！打造行者战靴与加固包框冲击深段 Lv.4 领主！',
+        5: '归途收费站：导航语音静默，营地篝火与伙伴灯号将为你照亮 1350m 归途！'
       };
       this.radioText = chapNames[this.chapter]; this.radioTimer = 5.2;
       this.buildChapterRoad(this.chapter);
@@ -923,38 +1120,60 @@
       const safe1 = ((profile.totalRuns + chap) % 2 === 0) ? -1 : 1;
       const safe2 = -safe1;
 
-      // Dense dual-shoulder roadside scatter waves every ~18-22m across all 1350m!
-      const poolSeg1 = ['Scrap3', 'AmmoBox', 'SupplyBottle', 'StrapRoll', 'Scrap6', 'AmmoBox', 'Bandage', 'Scrap3', 'Gear'];
-      const poolSeg2 = ['Scrap6', 'AmmoBox', 'StrapRoll', 'SupplyBottle', 'Gear', 'AmmoBox', 'MedPack', 'Scrap6', 'Bandage'];
-      const poolSeg3 = ['Scrap6', 'Scrap12', 'AmmoBox', 'StrapRoll', 'Gear', 'SupplyBottle', 'MedPack', 'AmmoBox'];
-      if (chap === 3) { poolSeg1.push('StrapRoll', 'StrapRoll'); poolSeg2.push('StrapRoll', 'StrapRoll'); }
+      // Rich roadside scatter pools: Direct-Eat Foods (🍎/🍖) + Crafting Materials (🪵/🧵/🌿/🔩) + Blueprints (📜) + Tactical Gear!
+      const poolSeg1 = [
+        'WildBerry', 'WoodBranch', 'FiberCloth', 'RoadJerky', 'Scrap3', 'WoodBranch',
+        'WildBerry', 'AmmoBox', 'FiberCloth', 'HerbLeaf', 'SupplyBottle', 'StrapRoll', 'Scrap6', 'BlueprintScroll'
+      ];
+      const poolSeg2 = [
+        'RoadJerky', 'WoodBranch', 'FiberCloth', 'HerbLeaf', 'Scrap6', 'Gear',
+        'WildBerry', 'AmmoBox', 'StrapRoll', 'BlueprintScroll', 'MedPack', 'SupplyBottle'
+      ];
+      const poolSeg3 = [
+        'RoadJerky', 'HerbLeaf', 'Gear', 'Scrap6', 'WoodBranch', 'FiberCloth',
+        'Scrap12', 'StrapRoll', 'AmmoBox', 'BlueprintScroll', 'MedPack'
+      ];
+      if (chap === 3) { poolSeg1.push('StrapRoll', 'HerbLeaf'); poolSeg2.push('StrapRoll', 'HerbLeaf'); }
 
       this.scatters = [];
       let scId = 1;
-      const chestStops = [80, 200, 320, 400, 470, 560, 660, 770, 850, 910, 995, 1165, 1270, 1350];
+      const chestStops = [80, 142, 200, 272, 325, 400, 470, 518, 560, 660, 704, 770, 850, 910, 952, 995, 1108, 1165, 1270, 1350];
       const nearStop = (d) => chestStops.some(c => Math.abs(c - d) < 6);
 
-      // Tutorial first dual wave right at 14m & 18m
-      this.scatters.push({ id:scId++, dist:14, side:-1, item:'Scrap3', done:false, tutorial: profile.totalExtractions === 0 && chap === 1 });
-      this.scatters.push({ id:scId++, dist:18, side:1,  item:'AmmoBox', done:false, tutorial:false });
+      // Tutorial opening wave: 14m Instant-Eat Berry + 17m Wood Material + 26m Cloth + 29m Blueprint!
+      this.scatters.push({ id:scId++, dist:14, side:-1, item:'WildBerry', done:false, tutorial:false });
+      this.scatters.push({ id:scId++, dist:17, side:1,  item:'WoodBranch', done:false, tutorial: profile.totalExtractions === 0 && chap === 1 });
+      this.scatters.push({ id:scId++, dist:27, side:-1, item:'FiberCloth', done:false, tutorial:false });
+      this.scatters.push({ id:scId++, dist:30, side:1,  item: getLockedRecipes().length > 0 ? 'BlueprintScroll' : 'RoadJerky', done:false, tutorial:false });
 
       let seed = chap * 917 + (profile.totalRuns + 1) * 137;
       const nextRand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed & 0xfffffff) / 0x10000000; };
 
-      for (let d = 30; d <= 1322; d += 13) {
+      for (let d = 42; d <= 1322; d += 13) {
         if (nearStop(d)) continue;
         const pool = d < 400 ? poolSeg1 : (d < 850 ? poolSeg2 : poolSeg3);
         const firstSide = nextRand() < 0.5 ? -1 : 1;
-        const itemA = pool[Math.floor(nextRand() * pool.length)];
+        let itemA = pool[Math.floor(nextRand() * pool.length)];
+        if (itemA === 'BlueprintScroll' && nextRand() < 0.55) itemA = 'WoodBranch';
         this.scatters.push({ id:scId++, dist:d, side:firstSide, item:itemA, done:false, tutorial:false });
 
-        // 78% chance of simultaneous opposite-shoulder item so both sides stay rich & lively!
-        if (nextRand() < 0.78) {
+        if (nextRand() < 0.80) {
           let itemB = pool[Math.floor(nextRand() * pool.length)];
-          if (itemB === itemA) itemB = pool[(pool.indexOf(itemA) + 2) % pool.length];
+          if (itemB === itemA) itemB = pool[(pool.indexOf(itemA) + 3) % pool.length];
+          if (itemB === 'BlueprintScroll' && nextRand() < 0.60) itemB = 'WildBerry';
           this.scatters.push({ id:scId++, dist:d + 3, side:-firstSide, item:itemB, done:false, tutorial:false });
         }
       }
+
+      // Highway Crafting Stations (🔨 制作站点) & Live Auction Trading Posts (⚖️ 拍卖驿站)
+      this.stations = [
+        { id:1, dist:142,  side:-1, lane:-1, kind:'craft',   title:'外环营火制作站', passed:false },
+        { id:2, dist:272,  side:1,  lane:1,  kind:'auction', title:'外环流浪拍卖点', passed:false },
+        { id:3, dist:518,  side:-1, lane:-1, kind:'craft',   title:'隧道检修制作台', passed:false },
+        { id:4, dist:704,  side:1,  lane:1,  kind:'auction', title:'地下集市拍卖点', passed:false },
+        { id:5, dist:952,  side:-1, lane:-1, kind:'craft',   title:'货场锻造营火站', passed:false },
+        { id:6, dist:1108, side:1,  lane:1,  kind:'auction', title:'终途商队拍卖点', passed:false }
+      ];
 
       // Chests with Monster Ambush Tiers (0 = safe, 1..4 = Lv.1..Lv.4 monster ambush on open!)
       const baseLv = Math.min(2, chap - 1);
@@ -962,7 +1181,7 @@
         // Segment 1 (0..400m)
         { id:1, dist:80,  lane:1,  type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv: (nextRand() < 0.65 ? 1 : 0), ambushCleared:false },
         { id:2, dist:200, lane:0,  type: (chap === 1 && needBike) ? 'FirstBikeToolbox' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv: Math.min(3, 1 + baseLv + (nextRand() < 0.6 ? 1 : 0)), ambushCleared:false },
-        { id:3, dist:320, lane:-1, type: chap === 1 ? 'RedRescue' : 'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv: Math.min(3, 2 + (chap >= 3 ? 1 : 0)), ambushCleared:false },
+        { id:3, dist:325, lane:-1, type: chap === 1 ? 'RedRescue' : 'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv: Math.min(3, 2 + (chap >= 3 ? 1 : 0)), ambushCleared:false },
         // Segment 2 (400..850m)
         { id:4, dist:470, lane:0,  type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv: (nextRand() < 0.5 ? 1 + baseLv : 0), ambushCleared:false },
         { id:5, dist:560, lane:-1, type:'YellowToolbox', layers:0, passed:false, pairId:6, ambushLv: 2, ambushCleared:false },
@@ -1021,14 +1240,238 @@
     },
 
     curSpeed() {
-      if (!this.running || this.settlingExit || this.stunTimer > 0 || this.activeChest) return 0;
-      let s = this.veh.speed;
+      if (!this.running || this.settlingExit || this.stunTimer > 0 || this.activeChest || this.activeStation) return 0;
+      let s = this.veh.speed * (this.walkerBootsOn ? 1.12 : 1.0);
       if (this.sprintTimer > 0) s *= 1.25;
       else if (this.slowTimer > 0) s *= 0.75;
       if (this.maneuver === 'Brake') s *= 0.5;
       return s;
     },
     totalAmmo() { return this.ammo + this.bag.countType('AmmoBox') * 2; },
+
+    // Instant roadside eat! Restores energy & HP immediately without occupying backpack space!
+    eatFoodSpec(sp, fromRoad = true) {
+      if (!sp) return false;
+      this.slowTimer = 0;
+      const eGain = sp.eatEnergy || 20;
+      this.energy = Math.min(100, this.energy + eGain);
+      if (sp.eatHeal > 0) {
+        this.hp = Math.min(3, this.hp + sp.eatHeal);
+        if (sp.id === 'HerbSalve' && this.armor < this.veh.armor + 1) this.armor++;
+      }
+      sfx.play('eat');
+      const healTag = sp.eatHeal > 0 ? ` +${sp.eatHeal}♥` : '';
+      pushFloatText(`${fromRoad ? '🍎直接吃' : '🍖食用'} ${sp.short} +${eGain}体力${healTag}!`, REF_W * 0.5, 345, '#58d6a3');
+      return true;
+    },
+
+    // One-tap Camp Station dock request (🔨 Crafting Camp or ⚖️ Auction Trading Post)!
+    requestDockStation(st) {
+      if (!this.running || this.settlingExit || !st || this.activeChest || this.activeStation) return;
+      this.queuedStationId = st.id;
+      this.queuedChestId = -1;
+      sfx.play('click');
+      if (this.targetLane !== st.lane) {
+        const stepDir = st.lane > this.targetLane ? 1 : -1;
+        this.swipeLane(stepDir, true);
+        if (Math.abs(st.lane - this.targetLane) >= 1 && this.targetLane !== st.lane) {
+          this.queuedLane = stepDir;
+        }
+      }
+    },
+
+    enterStationNow(st) {
+      this.dist = st.dist;
+      this.sprintTimer = 0;
+      this.activeStation = st;
+      this.queuedStationId = -1;
+      this.bag.liftId = -1;
+      this.slowTimer = 0;
+      this.energy = Math.min(100, this.energy + 12); // Campfire breather!
+      sfx.play(st.kind === 'craft' ? 'craft' : 'coin');
+      pushFloatText(st.kind === 'craft' ? '🔨 停靠营火制作站 (+12体力·黑雾暂停)' : '⚖️ 停靠流浪拍卖点 (+12体力·黑雾暂停)', REF_W * 0.5, 320, '#ffd166');
+      if (st.kind === 'auction') {
+        this.auctionTab = 'buy';
+        this.generateAuctionLots(st);
+      }
+      openStationOverlay();
+    },
+
+    leaveStation() {
+      if (this.activeStation) this.activeStation.passed = true;
+      this.activeStation = null;
+      this.queuedStationId = -1;
+      hideStationOverlay();
+      sfx.play('scuff');
+    },
+
+    canCraftRecipe(rec) {
+      if (!hasRecipe(rec.id)) return false;
+      for (const req of rec.reqs) {
+        if (this.bag.countAnyOf(req.ids) < req.count) return false;
+      }
+      return true;
+    },
+
+    craftRecipeAtStation(recipeId) {
+      const rec = RECIPES.find(r => r.id === recipeId);
+      if (!rec || !this.canCraftRecipe(rec)) return false;
+      for (const req of rec.reqs) {
+        for (let k = 0; k < req.count; k++) this.bag.consumeAnyOf(req.ids);
+      }
+      this.bag.dropRewardIntoBag(`Craft:${this.tick}:${this.craftedCountRun}:${rec.outId}`, rec.outId, (Math.random() - 0.5) * 8);
+      this.craftedCountRun++;
+      if (rec.bonusAmmo) this.ammo += rec.bonusAmmo;
+      if (rec.buff === 'boots' && !this.walkerBootsOn) {
+        this.walkerBootsOn = true;
+        showToast('🥾 行者铆钉靴已生效：本趟巡航速度 +12%、耗能 -30%！成品靴已落入背包！');
+      } else if (rec.buff === 'guard' && this.tempGuardCm < 6) {
+        this.tempGuardCm = 6;
+        const partCm = (this.veh.id === 'Van' && profile.vanSeatFolded) ? 25 : 0;
+        this.bag.configure(this.veh.innerW, this.veh.wallH, (profile.upgGuardrail ? 4 : 0) + this.tempGuardCm, partCm);
+        showToast('🛡 榫卯包框已加装：本趟敞口背包两侧壁高 +6cm！成品木框已落入背包！');
+      } else {
+        showToast(`🔨 制作完成：【${ITEMS[rec.outId].name}】已落入下方物理背包！`, 2200);
+      }
+      sfx.play('craft');
+      pushFloatText(`🔨 打造出 ${ITEMS[rec.outId].short}!`, REF_W * 0.5, 492, '#ffd166');
+      renderStationPanel();
+      return true;
+    },
+
+    generateAuctionLots(st) {
+      const nextVeh = getNextCraftTarget(), coreNeeded = VEHICLES[nextVeh].core || 'Gear';
+      const lockedBps = getLockedRecipes();
+      const lot1Item = !ownsCore(coreNeeded) ? coreNeeded : (this.chapter >= 2 ? 'EchoMusicBox' : 'Gear');
+      const lot2IsBp = lockedBps.length > 0;
+      const lot2Item = lot2IsBp ? 'BlueprintScroll' : 'WalkerBoots';
+      const lot3Item = this.hp < 3 ? 'HerbSalve' : 'RoastRation';
+
+      const makeLot = (idx, itemId, bpTarget, disc) => {
+        const sp = ITEMS[itemId];
+        const base = Math.max(10, Math.round(sp.baseCoin * disc));
+        const seller = AUCTION_NPCS[(st.id + idx) % AUCTION_NPCS.length];
+        const rival = AUCTION_NPCS[(st.id + idx + 2) % AUCTION_NPCS.length];
+        return {
+          lotId: idx + 1,
+          seller,
+          rival,
+          itemId,
+          bpRecipe: bpTarget,
+          curBid: base,
+          buyout: Math.round(base * 1.65) + 6,
+          rivalMax: Math.round(base * 1.35),
+          leader: 'rival', // 'rival' or 'player'
+          leaderName: rival.split('·')[1],
+          timer: 9.0 + idx * 2.5,
+          rivalWait: 1.4,
+          status: 'open' // 'open' | 'won' | 'lost'
+        };
+      };
+
+      this.auctionLots = [
+        makeLot(0, lot1Item, null, 0.72),
+        makeLot(1, lot2Item, lot2IsBp ? lockedBps[0] : null, 0.75),
+        makeLot(2, lot3Item, null, 0.68)
+      ];
+    },
+
+    tickAuction(dt) {
+      if (!this.activeStation || this.activeStation.kind !== 'auction' || frozenForShot) return;
+      let structuralChange = false;
+      for (const lot of this.auctionLots) {
+        if (lot.status !== 'open') continue;
+        lot.timer -= dt;
+        if (lot.leader === 'player' && lot.curBid < lot.rivalMax) {
+          lot.rivalWait -= dt;
+          if (lot.rivalWait <= 0) {
+            lot.curBid += 4;
+            lot.leader = 'rival';
+            lot.leaderName = lot.rival.split('·')[1];
+            lot.timer = Math.max(lot.timer, 4.5);
+            lot.rivalWait = 1.6;
+            sfx.play('click');
+            structuralChange = true;
+          }
+        }
+        if (lot.timer <= 0) {
+          lot.timer = 0;
+          if (lot.leader === 'player') {
+            this.completeLotWin(lot, lot.curBid);
+          } else {
+            lot.status = 'lost';
+          }
+          structuralChange = true;
+        }
+      }
+      if (structuralChange) renderStationPanel();
+      else updateAuctionTimersInPlace();
+    },
+
+    bidOnAuctionLot(lotId, isBuyout = false) {
+      const lot = this.auctionLots.find(l => l.lotId === lotId && l.status === 'open');
+      if (!lot) return;
+      const price = isBuyout ? lot.buyout : (lot.leader === 'player' ? lot.curBid : lot.curBid + 5);
+      if (profile.coins < price) {
+        showToast(`🪙 营地币不足（需 ${price}🪙，当前 ${profile.coins}🪙）！可切到【出售自己货】卖掉包内物资换币！`);
+        return;
+      }
+      if (isBuyout) {
+        this.completeLotWin(lot, price);
+      } else {
+        lot.curBid = price;
+        lot.leader = 'player';
+        lot.leaderName = '你(林遥)';
+        lot.rivalWait = 1.35;
+        lot.timer = Math.min(lot.timer, 3.2);
+        sfx.play('click');
+        if (lot.curBid >= lot.rivalMax) {
+          pushFloatText(`${lot.rival.split('·')[1]}放弃加价！即将落槌！`, REF_W * 0.5, 488, '#6fd9c5');
+        }
+      }
+      renderStationPanel();
+    },
+
+    completeLotWin(lot, finalPrice) {
+      if (profile.coins < finalPrice) { lot.status = 'lost'; return; }
+      profile.coins -= finalPrice;
+      saveProfile();
+      lot.curBid = finalPrice;
+      lot.status = 'won';
+      lot.leader = 'player';
+      lot.leaderName = '你已拍得✓';
+      sfx.play('coin');
+      if (lot.itemId === 'BlueprintScroll') {
+        unlockBlueprint(lot.bpRecipe ? lot.bpRecipe.id : null);
+      } else {
+        this.bag.dropRewardIntoBag(`AucWin:${this.tick}:${lot.lotId}`, lot.itemId, (Math.random() - 0.5) * 10);
+        showToast(`🔨 竞拍成交！花费 ${finalPrice}🪙 拍下【${ITEMS[lot.itemId].name}】，已落入下方背包！`);
+        pushFloatText(`🔨 拍得 ${ITEMS[lot.itemId].short} (-${finalPrice}🪙)`, REF_W * 0.5, 492, '#58d6a3');
+      }
+    },
+
+    computeSellQuote(it) {
+      const base = it.spec.baseCoin || 10;
+      const mult = it.spec.crafted ? 1.32 : 1.05;
+      return Math.max(6, Math.round(base * mult));
+    },
+
+    auctionOwnBagItem(instanceId) {
+      const removed = this.bag.removeByInstanceId(instanceId);
+      if (!removed) return false;
+      const minBid = this.computeSellQuote(removed);
+      const bonus = Math.round(minBid * (0.14 + ( (instanceId * 37) % 19 ) / 100));
+      const finalCoins = minBid + bonus;
+      const winner = AUCTION_NPCS[(instanceId + this.tick) % AUCTION_NPCS.length];
+      profile.coins += finalCoins;
+      this.auctionEarnedRun += finalCoins;
+      saveProfile();
+      sfx.play('coin');
+      showToast(`📣 竞价火热！【${winner}】以 ${finalCoins}🪙 拍走了你的【${removed.spec.name}】！`, 2600);
+      pushFloatText(`📣 拍出 ${removed.spec.short} +${finalCoins}🪙!`, REF_W * 0.5, 492, '#ffd166');
+      renderStationPanel();
+      return true;
+    },
 
     // One-tap chest request! Auto-switches lane into target chest if needed!
     requestOpenChest(chestObj) {
@@ -1139,10 +1582,13 @@
         sfx.play('layer');
         pushFloatText(`击杀 ${defeated.name}! 雾退 +${defeated.fogBonus.toFixed(1)}s`, REF_W * 0.5, 272, '#58d6a3');
 
-        // Drop bonus monster loot directly into the open-top physics backpack!
+        // Drop bonus monster loot directly into the open-top physics backpack (+ chance to drop new Blueprint)!
         defeated.drops.forEach((itemId, idx) => {
           this.bag.dropRewardIntoBag(`Mob:${this.tick}:${idx}`, itemId, (idx - (defeated.drops.length - 1)*0.5) * 8);
         });
+        if (m.level >= 2 && getLockedRecipes().length > 0) {
+          unlockBlueprint();
+        }
       }
     },
 
@@ -1229,6 +1675,9 @@
       if (this.stunTimer > 0) {
         this.stunTimer = Math.max(0, this.stunTimer - dt);
         this.fog -= dt;
+      } else if (this.activeStation) {
+        // Inside Camp Light: Fog countdown is PAUSED while player crafts or auctions!
+        this.tickAuction(dt);
       } else if (this.activeChest) {
         this.stepChestAndCombat(dt);
       } else {
@@ -1292,7 +1741,8 @@
         if (this.slowTimer <= 0) { this.slowTimer = 0; this.energy = Math.min(100, this.energy + 20); }
       } else {
         this.fog = Math.min(8.0, this.fog + dm / 36.0 + (sprinting ? 0.75 * dt : 0));
-        this.energy = Math.max(0, this.energy - (this.veh.drain / 100) * dm);
+        const drainRate = this.veh.drain * (this.walkerBootsOn ? 0.70 : 1.0);
+        this.energy = Math.max(0, this.energy - (drainRate / 100) * dm);
         if (this.energy <= 0) { this.sprintTimer = 0; this.slowTimer = 5.0; }
       }
 
@@ -1351,7 +1801,28 @@
       }
 
       const prevSec = 3.4 + (profile.upgMirror ? 1.0 : 0);
-      const prevDist = Math.max(25, this.veh.speed * prevSec);
+      const prevDist = Math.max(26, this.veh.speed * prevSec);
+
+      // Check Camp Stations (🔨 Crafting Camp & ⚖️ Auction Trading Post)
+      this.approachStation = null;
+      let bestSt = 1e9;
+      for (const st of this.stations) {
+        if (st.passed) continue;
+        if (prev <= st.dist && this.dist >= st.dist) {
+          if (this.queuedStationId === st.id) {
+            this.lane = this.fromLane = this.targetLane = this.visLane = st.lane;
+            this.laneDur = 0;
+            this.enterStationNow(st);
+            return;
+          } else {
+            st.passed = true;
+          }
+        } else if (st.dist > this.dist && (st.dist - this.dist) <= prevDist + 6) {
+          const d = st.dist - this.dist;
+          if (d < bestSt) { bestSt = d; this.approachStation = st; }
+        }
+      }
+
       this.approachChest = null;
       let bestScore = 1e9;
       for (const ch of this.chests) {
@@ -1456,8 +1927,9 @@
 
     beginSettle(exitM) {
       clearRunSnap();
+      hideStationOverlay();
       this.settlingExit = true; this.pendingExitM = exitM; this.settleTicks = 30;
-      this.queuedChestId = -1; this.activeChest = null; this.activeMonster = null; this.sprintTimer = 0;
+      this.queuedChestId = -1; this.queuedStationId = -1; this.activeChest = null; this.activeStation = null; this.activeMonster = null; this.sprintTimer = 0;
       if (this.heldItem) { this.heldItem.state = 'Lost'; this.heldItem = null; }
     },
 
@@ -1469,6 +1941,8 @@
       let totS = bScrap, totG = bGear, totM = 0;
       const keptIds = [], notes = [];
       if (this.monstersSlain > 0) notes.push(`本趟击败开箱潜伏怪物 ${this.monstersSlain} 只！`);
+      if (this.craftedCountRun > 0) notes.push(`营火制作站按图纸打造精品 ${this.craftedCountRun} 件！`);
+      if (this.auctionEarnedRun > 0) notes.push(`拍卖驿站挂拍物资赚取 +${this.auctionEarnedRun} 🪙 营地币！`);
       for (const it of retained) {
         if (it.spec.temp) continue;
         keptIds.push(it.id);
@@ -1507,6 +1981,8 @@
 
     finishFail(why) {
       clearRunSnap();
+      hideStationOverlay();
+      this.activeStation = null;
       this.running = false; this.outcome = why;
       if (this.heldItem) { this.heldItem.state = 'Lost'; this.heldItem = null; }
       let inG = 0, inS = 0;
@@ -1537,6 +2013,7 @@
         else if (delta < 0) this.far850 = false;
       }
       if (!keepChestQueue && this.queuedChestId > 0) this.queuedChestId = -1;
+      if (!keepChestQueue && this.queuedStationId > 0) this.queuedStationId = -1;
       if (this.laneDur > 0) { this.queuedLane = delta; return; }
       this.startSwitch(delta);
     },
@@ -1605,10 +2082,22 @@
       if (!this.running || this.activeChest || this.stunTimer > 0 || this.sprintTimer > 0 || this.sprintCd > 0 || this.slowTimer > 0 || this.energy < 25) return;
       this.energy -= 20; this.sprintTimer = 2.0; this.sprintCd = 10.0; sfx.play('scuff');
     },
+    countEdiblesInBag() {
+      return this.bag.countAnyOf(['HerbSalve', 'RoastRation', 'RoadJerky', 'SupplyBottle', 'WildBerry']);
+    },
     trySupply() {
-      if (!this.running || (this.energy >= 99.9 && this.slowTimer <= 0)) return;
-      if (!this.bag.consumeFirst('SupplyBottle')) return;
-      this.slowTimer = 0; this.energy = Math.min(100, this.energy + 30); sfx.play('click');
+      if (!this.running) return;
+      const order = this.hp < 3
+        ? ['HerbSalve', 'RoastRation', 'RoadJerky', 'SupplyBottle', 'WildBerry']
+        : ['RoadJerky', 'SupplyBottle', 'WildBerry', 'RoastRation', 'HerbSalve'];
+      for (const id of order) {
+        if (this.energy >= 99.9 && this.slowTimer <= 0 && !(ITEMS[id].eatHeal > 0 && this.hp < 3)) continue;
+        if (this.bag.consumeFirst(id)) {
+          this.eatFoodSpec(ITEMS[id], false);
+          if (this.activeStation) renderStationPanel();
+          return;
+        }
+      }
     },
     tryBandage() {
       if (!this.running || this.activeChest || this.stunTimer > 0 || this.bandageTimer > 0 || this.hp >= 3) return;
@@ -1616,11 +2105,12 @@
       this.bandageTimer = 2.0; sfx.play('click');
     },
     isScatterVisible(sc) {
-      if (!sc || sc.done || this.activeChest) return false;
+      if (!sc || sc.done || this.activeChest || this.activeStation) return false;
       const ah = sc.dist - this.dist, maxAh = Math.max(36, this.veh.speed * 1.25 * 2.9);
       return ah <= maxAh && ah >= -Math.max(2.5, this.veh.speed * 0.28);
     },
     isSafeRearrange() {
+      if (this.activeStation) return true;
       if (this.activeChest || this.stunTimer > 0) return false;
       const look = Math.max(7, this.curSpeed() * 0.85);
       for (const o of this.obstacles) if (!o.done && o.dist >= this.dist && o.dist - this.dist <= look) return false;
@@ -1647,14 +2137,14 @@
     return { x, y, scale: persp };
   }
 
-  let scatterHandles = [], chestClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
+  let scatterHandles = [], chestClickBoxes = [], stationClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
   let monsterBodyRect = null, monsterWeakCircle = null, electricBtnRect = null;
   let strapArmed = false;
   const gearPauseRect = { x: 446, y: 7, w: 34, h: 32 };
   const ptr = {
     active:false, intent:'none', startX:0, startY:0, prevX:0, prevY:0, curX:0, curY:0,
     swipeDone:false, crossedMouth:false, lastMouthX:0, hoverTimer:0, flipUsed:false, carryVx:0,
-    rearrId:-1, rearrTimer:0, discardTimer:0, confirmDiscardId:-1
+    rearrId:-1, rearrTimer:0, discardTimer:0, confirmDiscardId:-1, pendingFoodScatter:null
   };
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -1805,9 +2295,14 @@
       }
     }
 
-    // World Props + Direct-Clickable Chest Hitboxes!
+    // World Props + Direct-Clickable Chest & Camp Station Hitboxes!
     chestClickBoxes = [];
+    stationClickBoxes = [];
     const drawList = [];
+    for (const st of sim.stations) {
+      const rz = st.dist - sim.dist;
+      if (!st.passed && rz >= -1.5 && rz <= 70) drawList.push({ rz, kind:'station', obj:st });
+    }
     for (const ch of sim.chests) {
       const rz = ch.dist - sim.dist;
       if (ch.layers < sim.getChestMaxLayers(ch) && rz >= -1.5 && rz <= 68) drawList.push({ rz, kind:'chest', obj:ch });
@@ -1818,7 +2313,54 @@
 
     for (const item of drawList) {
       const rz = item.rz;
-      if (item.kind === 'chest') {
+      if (item.kind === 'station') {
+        const st = item.obj, isCraft = st.kind === 'craft';
+        const pBay = projectRoad(st.side * 1.48, Math.max(0.3, rz), 0);
+        const s = pBay.scale, w = 78 * s, h = 54 * s;
+        // Warm campfire / neon market light pool on asphalt
+        const glow = ctx.createRadialGradient(pBay.x, pBay.y, 4*s, pBay.x, pBay.y, 68*s);
+        glow.addColorStop(0, isCraft ? 'rgba(255, 162, 60, 0.50)' : 'rgba(111, 217, 197, 0.48)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(pBay.x, pBay.y, 68*s, 0, Math.PI*2); ctx.fill();
+
+        // Camp canopy & workbench / auction podium
+        roundRect(ctx, pBay.x - w*0.5, pBay.y - h, w, h, 6*s);
+        ctx.fillStyle = isCraft ? '#633d1f' : '#1b4958'; ctx.fill();
+        ctx.strokeStyle = sim.queuedStationId === st.id ? '#2ecc71' : (isCraft ? '#ffb75e' : '#6fd9c5');
+        ctx.lineWidth = Math.max(1.5, 2.5 * s); ctx.stroke();
+
+        // Roof awning stripe
+        ctx.fillStyle = isCraft ? '#e57c23' : '#d49b35';
+        roundRect(ctx, pBay.x - w*0.55, pBay.y - h - 8*s, w*1.1, 14*s, 4*s); ctx.fill();
+
+        if (isCraft) {
+          // Flickering campfire flame
+          ctx.fillStyle = '#ff9f1c';
+          ctx.beginPath(); ctx.arc(pBay.x, pBay.y - 11*s, 9*s, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#fff3b0';
+          ctx.beginPath(); ctx.arc(pBay.x, pBay.y - 10*s, 4.5*s, 0, Math.PI*2); ctx.fill();
+        } else {
+          // Auction gavel / coin banner
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath(); ctx.arc(pBay.x, pBay.y - 18*s, 8*s, 0, Math.PI*2); ctx.fill();
+        }
+
+        if (!sim.activeChest && !sim.activeStation && rz > 0 && rz <= 42) {
+          const bw = 114, bh = 28, bx = Math.max(12, Math.min(REF_W - bw - 12, pBay.x - bw*0.5)), by = pBay.y - h - 38;
+          stationClickBoxes.push({ station: st, x: bx - 8, y: by - 8, w: bw + 16, h: bh + h + 20 });
+          roundRect(ctx, bx, by, bw, bh, 8);
+          ctx.fillStyle = sim.queuedStationId === st.id ? '#2ecc71' : (isCraft ? 'rgba(64, 34, 14, 0.95)' : 'rgba(16, 48, 58, 0.95)');
+          ctx.fill();
+          ctx.strokeStyle = sim.queuedStationId === st.id ? '#b8f7d2' : (isCraft ? '#ffb75e' : '#6fd9c5');
+          ctx.lineWidth = 1.7; ctx.stroke();
+          ctx.fillStyle = sim.queuedStationId === st.id ? '#062012' : (isCraft ? '#ffd699' : '#9ef5e4');
+          ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+          const tag = sim.queuedStationId === st.id
+            ? (isCraft ? '✓ 进制作站' : '✓ 进拍卖点')
+            : (isCraft ? '🔨 制作站点(停靠)' : '⚖️ 拍卖驿站(交易)');
+          ctx.fillText(tag, bx + bw*0.5, by + 14);
+        }
+      } else if (item.kind === 'chest') {
         const ch = item.obj, p = projectRoad(ch.lane, Math.max(0.2, rz), 0);
         const w = 50 * p.scale, h = 36 * p.scale, cDef = CHESTS[ch.type];
         ctx.fillStyle = cDef.color; ctx.globalAlpha = 0.55;
@@ -2022,7 +2564,7 @@
     const shield = sim.armor > 0 ? ` 🛡${sim.armor}` : '';
     const rAmmo = sim.bag.countType('AmmoBox') * 2;
     ctx.fillStyle = '#e2a44c'; ctx.textAlign = 'center';
-    ctx.fillText(`${hearts}${shield}   🔫 ${rAmmo > 0 ? `${sim.ammo}+${rAmmo}` : sim.ammo}`, 232, 23);
+    ctx.fillText(`${hearts}${shield}  🔫${rAmmo > 0 ? `${sim.ammo}+${rAmmo}` : sim.ammo}  🪙${profile.coins}`, 232, 23);
 
     const remExit = Math.max(0, Math.ceil(sim.nextExitM() - sim.dist));
     ctx.fillStyle = '#6fd9c5'; ctx.textAlign = 'right';
@@ -2033,16 +2575,18 @@
     ctx.fillStyle = '#f1f6f8'; ctx.textAlign = 'center'; ctx.font = '15px sans-serif';
     ctx.fillText('⚙', gearPauseRect.x + 17, gearPauseRect.y + 16);
 
-    const fogDanger = sim.fog < 2.0;
-    roundRect(ctx, REF_W*0.5 - 104, 54, 208, 42, 21);
-    ctx.fillStyle = fogDanger ? (Math.floor(performance.now() / 160) % 2 ? '#8f241e' : '#5e1916') : 'rgba(18, 43, 52, 0.94)';
-    ctx.fill();
-    ctx.strokeStyle = fogDanger ? '#ff8577' : 'rgba(226,164,76,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = fogDanger ? '#ffffff' : '#ffd166';
-    ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`雾到 ${formatFog(sim.fog)} 秒`, REF_W*0.5, 75);
+    if (!sim.activeStation) {
+      const fogDanger = sim.fog < 2.0;
+      roundRect(ctx, REF_W*0.5 - 104, 54, 208, 42, 21);
+      ctx.fillStyle = fogDanger ? (Math.floor(performance.now() / 160) % 2 ? '#8f241e' : '#5e1916') : 'rgba(18, 43, 52, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = fogDanger ? '#ff8577' : 'rgba(226,164,76,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = fogDanger ? '#ffffff' : '#ffd166';
+      ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`雾到 ${formatFog(sim.fog)} 秒`, REF_W*0.5, 75);
+    }
 
-    if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest) {
+    if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest && !sim.activeStation) {
       roundRect(ctx, 16, 102, REF_W - 32, 28, 8);
       ctx.fillStyle = 'rgba(10, 24, 30, 0.89)'; ctx.fill();
       ctx.fillStyle = '#ffe09e'; ctx.font = '11.5px sans-serif';
@@ -2203,14 +2747,27 @@
         ctx.beginPath(); ctx.moveTo(hx + 20, hy + 20);
         ctx.quadraticCurveTo(hx + 45, BAG_FLOOR_Y - 195, REF_W*0.5 - 38, BAG_FLOOR_Y - 182); ctx.stroke(); ctx.restore();
       }
+      const isFood = sp.cat === 'food';
+      const isBp = sp.cat === 'blueprint';
+      const isMat = sp.cat === 'mat';
       ctx.beginPath(); ctx.arc(hx, hy, rad, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(12, 29, 36, 0.93)'; ctx.fill();
-      ctx.strokeStyle = '#f0c46c'; ctx.lineWidth = 2.4; ctx.stroke();
-      const sw = rad * 0.95, sh = rad * 0.56;
-      roundRect(ctx, hx - sw*0.5, hy - sh*0.85, sw, sh, 4); ctx.fillStyle = sp.fill; ctx.fill();
-      ctx.fillStyle = sp.acc; ctx.fillRect(hx - sw*0.38, hy - sh*0.72, sw*0.76, Math.max(2, sh*0.18));
-      ctx.fillStyle = '#f1f6f8'; ctx.font = `bold ${Math.round(9.5 + 2.5*u)}px sans-serif`; ctx.textAlign = 'center';
-      ctx.fillText(sp.short, hx, hy + rad * 0.48);
+      ctx.fillStyle = isFood ? 'rgba(12, 42, 30, 0.94)' : (isBp ? 'rgba(38, 20, 62, 0.95)' : 'rgba(12, 29, 36, 0.93)');
+      ctx.fill();
+      ctx.strokeStyle = isFood ? '#48e093' : (isBp ? '#ffd166' : '#f0c46c');
+      ctx.lineWidth = isBp ? 2.8 : 2.4; ctx.stroke();
+
+      const sw = rad * 0.92, sh = rad * 0.52;
+      roundRect(ctx, hx - sw*0.5, hy - sh*0.95, sw, sh, 4); ctx.fillStyle = sp.fill; ctx.fill();
+      ctx.fillStyle = sp.acc; ctx.fillRect(hx - sw*0.38, hy - sh*0.80, sw*0.76, Math.max(2, sh*0.18));
+
+      // Top mini-tag pill ("点吃+20" / "图纸!" / "素材")
+      ctx.font = `bold ${Math.round(8.5 + 1.5*u)}px sans-serif`; ctx.textAlign = 'center';
+      ctx.fillStyle = isFood ? '#7ef7b8' : (isBp ? '#ffe066' : (isMat ? '#f5cb86' : '#b8d4de'));
+      const subBadge = isFood ? `🍎点吃+${sp.eatEnergy}` : (isBp ? '📜图纸!' : (isMat ? '🪵素材' : '战术'));
+      ctx.fillText(subBadge, hx, hy + rad * 0.16);
+
+      ctx.fillStyle = '#f1f6f8'; ctx.font = `bold ${Math.round(9.5 + 2.2*u)}px sans-serif`;
+      ctx.fillText(sp.short, hx, hy + rad * 0.54);
     }
 
     // 2D Open-Top Physics Backpack Cross-Section
@@ -2339,9 +2896,10 @@
     ctx.fillStyle = '#eef5f7'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'right';
     ctx.fillText(sim.slowTimer > 0 ? `缓行恢复中 (${sim.slowTimer.toFixed(1)}s)` : `${sim.veh.energyLbl} ${Math.ceil(sim.energy)}/100`, 466, 734.5);
 
-    const bottles = sim.bag.countType('SupplyBottle'), bandages = sim.bag.countType('Bandage');
-    const showChestAction = !!(sim.activeChest || sim.approachChest);
-    const showBandage = !showChestAction && bandages > 0 && sim.hp < 3;
+    const edibles = sim.countEdiblesInBag(), bandages = sim.bag.countType('Bandage');
+    const showStationAction = !!(sim.activeStation || (sim.approachStation && !sim.activeChest));
+    const showChestAction = !showStationAction && !!(sim.activeChest || sim.approachChest);
+    const showBandage = !showStationAction && !showChestAction && bandages > 0 && sim.hp < 3;
 
     let hasTarget = !!sim.activeMonster;
     if (!hasTarget) {
@@ -2352,10 +2910,29 @@
     }
 
     const defs = [
-      { id:'supply', title:`补给(${bottles})`, sub:'+30', bg:'#14303a', fg:'#6fd9c5' },
-      { id:'sprint', title: sim.sprintTimer > 0 ? '冲刺中' : (sim.sprintCd > 0 ? `冷却 ${Math.ceil(sim.sprintCd)}s` : '冲刺'), sub:'1.25×', bg: sim.sprintTimer > 0 ? '#f27d21' : '#14303a', fg:'#f1f6f8' }
+      { id:'supply', title:`进食(${edibles})`, sub:'吃包内食物', bg:'#14303a', fg:'#6fd9c5' },
+      { id:'sprint', title: sim.sprintTimer > 0 ? '冲刺中' : (sim.sprintCd > 0 ? `冷却 ${Math.ceil(sim.sprintCd)}s` : '冲刺'), sub: sim.walkerBootsOn ? '1.25×(战靴✓)' : '1.25×', bg: sim.sprintTimer > 0 ? '#f27d21' : '#14303a', fg:'#f1f6f8' }
     ];
-    if (showChestAction) {
+    if (showStationAction) {
+      if (sim.activeStation) {
+        defs.push({
+          id:'stationToggle',
+          title: '🚀 继续上路',
+          sub: '离开当前站点',
+          bg: '#2ecc71',
+          fg: '#062012'
+        });
+      } else {
+        const st = sim.approachStation, isC = st.kind === 'craft', q = sim.queuedStationId === st.id;
+        defs.push({
+          id:'stationToggle',
+          title: q ? (isC ? '✓ 已约制作站' : '✓ 已约拍卖点') : (isC ? '🔨 进制作站' : '⚖️ 进拍卖点'),
+          sub: q ? '再点取消' : (isC ? '按图纸打造' : '竞拍与卖货'),
+          bg: q ? '#2ecc71' : (isC ? '#d97724' : '#1f7a8c'),
+          fg: q ? '#062012' : '#ffffff'
+        });
+      }
+    } else if (showChestAction) {
       if (sim.activeChest) {
         defs.push({
           id:'chestToggle',
@@ -2435,6 +3012,13 @@
         else if (b.id === 'sprint') sim.trySprint();
         else if (b.id === 'bandage') sim.tryBandage();
         else if (b.id === 'shoot') sim.tryShoot();
+        else if (b.id === 'stationToggle') {
+          if (sim.activeStation) sim.leaveStation();
+          else if (sim.approachStation) {
+            if (sim.queuedStationId === sim.approachStation.id) { sim.queuedStationId = -1; sfx.play('click'); }
+            else sim.requestDockStation(sim.approachStation);
+          }
+        }
         else if (b.id === 'chestToggle') {
           if (sim.activeChest) {
             sim.leaveChest(); sfx.play('scuff');
@@ -2480,11 +3064,24 @@
       }
     }
 
-    // Priority 3: Roadside Scatter Handle
+    // Priority 3: Roadside Scatter Handle (Food = Tap to Eat directly OR Drag into Backpack! Blueprint = Instant Unlock!)
     for (const h of scatterHandles) {
       if ((p.x - h.x) ** 2 + (p.y - h.y) ** 2 <= (h.r + 6) ** 2) {
         const scObj = sim.scatters.find(x => x.id === h.id);
         if (scObj && !scObj.done && !sim.heldItem) {
+          const sp = ITEMS[scObj.item];
+          if (sp.cat === 'blueprint') {
+            scObj.done = true;
+            unlockBlueprint();
+            ptr.intent = 'ui';
+            return;
+          }
+          if (sp.cat === 'food') {
+            // Wait to see if user taps (<22px -> instant eat on road!) or drags (>=22px -> pack into 2D backpack!)
+            ptr.intent = 'foodTapOrDrag';
+            ptr.pendingFoodScatter = scObj;
+            return;
+          }
           scObj.done = true;
           const spawned = sim.bag.spawn(`Sc:${scObj.id}`, scObj.item, 0, sim.bag.effWallH + 10, 0, 'Held');
           if (spawned) { sim.heldItem = spawned; sim.heldAngle = 0; sim.heldTimer = 2.4; ptr.intent = 'dragHeld'; sfx.play('grab'); return; }
@@ -2492,8 +3089,15 @@
       }
     }
 
-    // Priority 3B: Direct 1-Tap on Chest Box on the 3D Highway!
-    if (!sim.activeChest) {
+    // Priority 3B: Direct 1-Tap on Camp Stations (🔨 Crafting / ⚖️ Auction) or Chests on the 3D Highway!
+    if (!sim.activeChest && !sim.activeStation) {
+      for (const sb of stationClickBoxes) {
+        if (inRect(p, sb)) {
+          ptr.intent = 'ui';
+          sim.requestDockStation(sb.station);
+          return;
+        }
+      }
       for (const cb of chestClickBoxes) {
         if (inRect(p, cb)) {
           ptr.intent = 'ui';
@@ -2527,7 +3131,18 @@
     const p = clientToRef(ev), dx = p.x - ptr.prevX;
     ptr.prevX = ptr.curX = p.x; ptr.prevY = ptr.curY = p.y;
 
-    if (ptr.intent === 'aimChestDrop' && sim.activeChest) {
+    if (ptr.intent === 'foodTapOrDrag' && ptr.pendingFoodScatter && !ptr.pendingFoodScatter.done) {
+      if (Math.hypot(p.x - ptr.startX, p.y - ptr.startY) >= 22) {
+        const scObj = ptr.pendingFoodScatter;
+        ptr.pendingFoodScatter = null;
+        scObj.done = true;
+        const spawned = sim.bag.spawn(`Sc:${scObj.id}`, scObj.item, 0, sim.bag.effWallH + 10, 0, 'Held');
+        if (spawned) {
+          sim.heldItem = spawned; sim.heldAngle = 0; sim.heldTimer = 2.4;
+          ptr.intent = 'dragHeld'; sfx.play('grab');
+        }
+      }
+    } else if (ptr.intent === 'aimChestDrop' && sim.activeChest) {
       const cm = screenToBagCm(p.x, p.y);
       sim.searchDropX = Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, cm.x));
     } else if (ptr.intent === 'dragHeld' && sim.heldItem) {
@@ -2557,11 +3172,22 @@
   function endPointer(ev) {
     if (!ptr.active) return;
     const p = clientToRef(ev), cm = screenToBagCm(p.x, p.y);
-    if (ptr.intent === 'dragHeld' && sim.heldItem) {
+    if (ptr.intent === 'foodTapOrDrag' && ptr.pendingFoodScatter && !ptr.pendingFoodScatter.done) {
+      const scObj = ptr.pendingFoodScatter;
+      ptr.pendingFoodScatter = null;
+      scObj.done = true;
+      sim.eatFoodSpec(ITEMS[scObj.item], true);
+    } else if (ptr.intent === 'dragHeld' && sim.heldItem) {
       const inZone = isInMouthZone(cm);
-      if (inZone || ptr.crossedMouth) {
+      // Also allow dropping food directly onto Lin Yao's upper road body to eat it!
+      if (!inZone && !ptr.crossedMouth && sim.heldItem.spec.cat === 'food' && p.y < 475) {
+        const eaten = sim.heldItem;
+        eaten.state = 'Lost'; sim.heldItem = null;
+        sim.eatFoodSpec(eaten.spec, true);
+      } else if (inZone || ptr.crossedMouth) {
         const dropX = inZone ? cm.x : ptr.lastMouthX, item = sim.heldItem;
         sim.heldItem = null; sim.bag.releaseHeld(item, dropX, sim.heldAngle, ptr.carryVx);
+        if (sim.activeStation) renderStationPanel();
       } else { sim.heldItem.state = 'Lost'; sim.heldItem = null; }
     } else if (ptr.intent === 'rearrActive') {
       sim.bag.liftId = -1;
@@ -2589,7 +3215,9 @@
     else if (ev.key === 'Shift') sim.trySprint();
     else if (ev.key === 'q' || ev.key === 'Q') sim.trySupply();
     else if (ev.key === 'e' || ev.key === 'E') {
-      if (sim.activeChest) { sim.leaveChest(); sfx.play('scuff'); }
+      if (sim.activeStation) sim.leaveStation();
+      else if (sim.activeChest) { sim.leaveChest(); sfx.play('scuff'); }
+      else if (sim.approachStation) sim.requestDockStation(sim.approachStation);
       else if (sim.approachChest) sim.requestOpenChest(sim.approachChest);
     } else if ((ev.key === 'r' || ev.key === 'R') && sim.heldItem) {
       const sp = sim.heldItem.spec;
@@ -2601,9 +3229,186 @@
   // 7. GARAGE, DESIGNER LAB, UPGRADES, ECHO LOCKER & SETTLEMENT UI
   // =========================================================================
   const elGarage = document.getElementById('garageScreen'), elSettle = document.getElementById('settleScreen');
+  const elStation = document.getElementById('stationOverlay'), elStTitle = document.getElementById('stTitle'), elStSub = document.getElementById('stSub');
+  const elStTabs = document.getElementById('stTabs'), elStMatBar = document.getElementById('stBagMatBar'), elStList = document.getElementById('stList');
   const elModal = document.getElementById('modalBackdrop'), elModalTitle = document.getElementById('modalTitle'), elModalBody = document.getElementById('modalBody');
   const elToast = document.getElementById('toast'), elResume = document.getElementById('resumeOverlay'), elResumeNum = document.getElementById('resumeNum');
   let toastTid = null, resumeSec = 0;
+
+  function openStationOverlay() {
+    elStation.hidden = false;
+    renderStationPanel();
+  }
+  function hideStationOverlay() {
+    elStation.hidden = true;
+  }
+
+  document.getElementById('btnLeaveStation').onclick = () => { if (sim.activeStation) sim.leaveStation(); };
+  document.getElementById('tabAuctionBuy').onclick = () => {
+    if (!sim.activeStation) return;
+    sfx.play('click'); sim.auctionTab = 'buy'; renderStationPanel();
+  };
+  document.getElementById('tabAuctionSell').onclick = () => {
+    if (!sim.activeStation) return;
+    sfx.play('click'); sim.auctionTab = 'sell'; renderStationPanel();
+  };
+
+  function summarizeBagMaterials() {
+    const counts = {};
+    for (const it of sim.bag.items) {
+      if (sim.bag.isSim(it)) counts[it.id] = (counts[it.id] || 0) + 1;
+    }
+    const keys = Object.keys(counts);
+    if (!keys.length) return '当前下方背包为空 · 在路上把木料/皮布/草药/废料拖入背包即可制作或挂拍';
+    return '🎒 包内现有：' + keys.map(k => `${ITEMS[k].short}×${counts[k]}`).join(' · ');
+  }
+
+  function updateAuctionTimersInPlace() {
+    if (elStation.hidden || !sim.activeStation || sim.activeStation.kind !== 'auction' || sim.auctionTab !== 'buy') return;
+    const nodes = elStList.querySelectorAll('[data-lot-timer]');
+    nodes.forEach(el => {
+      const lid = Number(el.getAttribute('data-lot-timer'));
+      const lot = sim.auctionLots.find(l => l.lotId === lid);
+      if (lot && lot.status === 'open') {
+        el.textContent = `${lot.timer.toFixed(1)}s 落槌`;
+      }
+    });
+  }
+
+  function renderStationPanel() {
+    const st = sim.activeStation;
+    if (!st) { elStation.hidden = true; return; }
+    elStMatBar.textContent = summarizeBagMaterials();
+    elStList.innerHTML = '';
+
+    if (st.kind === 'craft') {
+      elStTabs.hidden = true;
+      elStation.style.borderColor = '#f29f4b';
+      elStTitle.textContent = `🔨 ${st.title}（图纸 ${profile.unlockedRecipes.length}/${RECIPES.length}）`;
+      elStSub.textContent = '营火驱雾（黑雾暂停）· 消耗包内素材打造精品/装备，成品直接掉进下方背包！';
+
+      RECIPES.forEach(rec => {
+        const unlocked = hasRecipe(rec.id);
+        const canMake = unlocked && sim.canCraftRecipe(rec);
+        const outSp = ITEMS[rec.outId];
+        const row = document.createElement('div');
+        row.className = 'st-row';
+        row.style.opacity = unlocked ? '1' : '0.58';
+
+        const reqHtml = rec.reqs.map(rq => {
+          const have = sim.bag.countAnyOf(rq.ids);
+          const ok = have >= rq.count;
+          return `<span style="color:${ok ? '#6ee7b7' : '#fca5a5'}">${rq.label}(${have}/${rq.count})</span>`;
+        }).join(' + ');
+
+        row.innerHTML = `
+          <div>
+            <h5>${unlocked ? '📜' : '🔒'} ${rec.name} <span class="pill-tag" style="background:rgba(242,125,33,0.22);color:#ffd166;">拍价~${Math.round(outSp.baseCoin*1.45)}🪙</span></h5>
+            <p>配方：${reqHtml}<br>${unlocked ? rec.desc : '未获图纸（在路肩拾取金圈【📜图纸】、打怪或在拍卖点竞拍解锁）'}</p>
+          </div>
+        `;
+        const actDiv = document.createElement('div'); actDiv.className = 'st-acts';
+        const btn = document.createElement('button');
+        btn.className = 'btn-craft btn-mini';
+        btn.disabled = !canMake;
+        btn.textContent = !unlocked ? '缺图纸' : (canMake ? '🔨 按图制作' : '包内缺料');
+        btn.onclick = () => sim.craftRecipeAtStation(rec.id);
+        actDiv.appendChild(btn);
+        row.appendChild(actDiv);
+        elStList.appendChild(row);
+      });
+    } else {
+      // Live Auction Trading Post (⚖️ 竞拍他人货 & 📣 出售自己货)
+      elStTabs.hidden = false;
+      elStation.style.borderColor = '#6fd9c5';
+      elStTitle.textContent = `⚖️ ${st.title} · 钱包 🪙 ${profile.coins}`;
+      elStSub.textContent = '营地灯光驱雾（倒计时暂停）· 拍下他人好货掉入下方背包，或挂拍自己包内精品换币！';
+
+      const activeBagItems = sim.bag.items.filter(it => sim.bag.isSim(it));
+      const tBuy = document.getElementById('tabAuctionBuy'), tSell = document.getElementById('tabAuctionSell');
+      tBuy.className = 'st-tab' + (sim.auctionTab === 'buy' ? ' active' : '');
+      tSell.className = 'st-tab' + (sim.auctionTab === 'sell' ? ' active' : '');
+      tBuy.textContent = `🔨 竞拍他人货 (${sim.auctionLots.filter(l => l.status === 'open').length})`;
+      tSell.textContent = `📣 出售自己货 (包内 ${activeBagItems.length} 件)`;
+
+      if (sim.auctionTab === 'buy') {
+        sim.auctionLots.forEach(lot => {
+          const sp = ITEMS[lot.itemId];
+          const row = document.createElement('div');
+          row.className = 'st-row';
+          const titleExtra = (lot.itemId === 'BlueprintScroll' && lot.bpRecipe) ? `【${lot.bpRecipe.name}】` : '';
+          const statusColor = lot.status === 'won' ? '#58d6a3' : (lot.status === 'lost' ? '#9bb2bc' : (lot.leader === 'player' ? '#ffd166' : '#ff9b85'));
+          const statusTxt = lot.status === 'won'
+            ? `✓ 已以 ${lot.curBid}🪙 竞拍成交入包！`
+            : (lot.status === 'lost'
+              ? `已被 ${lot.leaderName} 拍走`
+              : `当前叫价 ${lot.curBid}🪙 · 领先: ${lot.leaderName}`);
+
+          row.innerHTML = `
+            <div>
+              <h5>${sp.name}${titleExtra} <span class="pill-tag" style="background:rgba(111,217,197,0.16);color:#8ef0dc;">卖家:${lot.seller.split('·')[1]}</span></h5>
+              <p><b style="color:${statusColor}">${statusTxt}</b>
+              ${lot.status === 'open' ? ` · <span style="color:#ffd166" data-lot-timer="${lot.lotId}">${lot.timer.toFixed(1)}s 落槌</span>` : ''}</p>
+            </div>
+          `;
+          const actDiv = document.createElement('div'); actDiv.className = 'st-acts';
+          if (lot.status === 'open') {
+            const nextBid = lot.leader === 'player' ? lot.curBid : lot.curBid + 5;
+            const bBid = document.createElement('button');
+            bBid.className = 'btn-craft btn-mini';
+            bBid.style.background = lot.leader === 'player' ? '#2e7d5b' : 'var(--jacket-orange)';
+            bBid.disabled = lot.leader === 'player';
+            bBid.textContent = lot.leader === 'player' ? '✓ 你正领先' : `➕ 出价 ${nextBid}🪙`;
+            bBid.onclick = () => sim.bidOnAuctionLot(lot.lotId, false);
+            actDiv.appendChild(bBid);
+
+            const bBuy = document.createElement('button');
+            bBuy.className = 'btn-craft btn-mini';
+            bBuy.style.background = '#1f6f8b';
+            bBuy.textContent = `⚡ 秒拍 ${lot.buyout}🪙`;
+            bBuy.onclick = () => sim.bidOnAuctionLot(lot.lotId, true);
+            actDiv.appendChild(bBuy);
+          } else {
+            const tag = document.createElement('span');
+            tag.style.fontSize = '11.5px'; tag.style.fontWeight = '700';
+            tag.style.color = lot.status === 'won' ? 'var(--safe-green)' : 'var(--txt-muted)';
+            tag.textContent = lot.status === 'won' ? '已入包✓' : '已截拍';
+            actDiv.appendChild(tag);
+          }
+          row.appendChild(actDiv);
+          elStList.appendChild(row);
+        });
+      } else {
+        if (!activeBagItems.length) {
+          elStList.innerHTML = '<div style="padding:18px;text-align:center;color:var(--txt-muted);font-size:12px;">下方背包暂无可售物资。沿途收集素材并在制作站打造成手作精品，挂拍可赚双倍营地币！</div>';
+        } else {
+          activeBagItems.slice().reverse().forEach(it => {
+            const minQ = sim.computeSellQuote(it), maxQ = Math.round(minQ * 1.32);
+            const row = document.createElement('div');
+            row.className = 'st-row';
+            const badge = it.spec.crafted
+              ? '<span class="pill-tag" style="background:rgba(242,125,33,0.28);color:#ffd166;">🔥图纸手作溢价</span>'
+              : (it.spec.core ? '<span class="pill-tag" style="background:rgba(232,76,61,0.25);color:#ff9b93;">核心件</span>' : '');
+            row.innerHTML = `
+              <div>
+                <h5>${it.spec.name} (${it.spec.w}×${it.spec.h}cm) ${badge}</h5>
+                <p>预计旅人竞拍成交价：<b style="color:#ffd166">${minQ} ~ ${maxQ} 🪙</b>（售出立即腾空背包体积）</p>
+              </div>
+            `;
+            const actDiv = document.createElement('div'); actDiv.className = 'st-acts';
+            const bSell = document.createElement('button');
+            bSell.className = 'btn-craft btn-mini';
+            bSell.style.background = '#d97724';
+            bSell.textContent = '📣 挂拍出售';
+            bSell.onclick = () => sim.auctionOwnBagItem(it.instanceId);
+            actDiv.appendChild(bSell);
+            row.appendChild(actDiv);
+            elStList.appendChild(row);
+          });
+        }
+      }
+    }
+  }
 
   function showToast(msg, ms = 2500) {
     elToast.textContent = msg; elToast.hidden = false;
@@ -2619,8 +3424,8 @@
     if (profile.hasRedTaillight) parts.push('红尾灯');
     if (profile.hasRadioCoil) parts.push('线圈');
     document.getElementById('garInvBar').textContent =
-      `库存：废料 ${profile.scrap} | 齿轮 ${profile.gears} | 药品 ${profile.medPacks}` +
-      (parts.length ? ` | 实物: ${parts.join('·')}` : '') + (profile.rescuedPassenger ? ' | 🏅故乡路牌' : '');
+      `库存：废料 ${profile.scrap} | 齿轮 ${profile.gears} | 药品 ${profile.medPacks} | 🪙 ${profile.coins} | 📜图纸 ${profile.unlockedRecipes.length}/${RECIPES.length}` +
+      (parts.length ? ` | 实物:${parts.join('·')}` : '') + (profile.rescuedPassenger ? ' | 🏅故乡路牌' : '');
 
     const chapRoot = document.getElementById('chapTabs'); chapRoot.innerHTML = '';
     for (let c = 1; c <= 5; c++) {
@@ -2705,12 +3510,96 @@
       : (mailReady > 0 ? `有 ${mailReady} 件委托物资可立即寄出！` : '林禾 / 老周 / 陈澄 / 失联乘客');
   }
 
+  function openMarketAndBlueprintsModal() {
+    elModal.hidden = false;
+    elModalTitle.textContent = `🪙 流浪集市兑换 & 图纸手册（持有 ${profile.coins} 🪙）`;
+    elModalBody.innerHTML = '';
+
+    const nextV = getNextCraftTarget(), coreId = VEHICLES[nextV].core;
+    const locked = getLockedRecipes();
+    const goods = [
+      { title:'采购废料整箱（+15 废料）', desc:'用拍卖赚到的营地币直接补齐造车与改装废料', cost:24, can: profile.coins >= 24, buy: () => { profile.coins -= 24; profile.scrap += 15; } },
+      { title:'采购精工齿轮（+1 齿轮）', desc:'高精密传动齿轮，可用于造电瓶车/三轮/面包车与永久改装', cost:26, can: profile.coins >= 26, buy: () => { profile.coins -= 26; profile.gears += 1; } },
+      { title: locked.length ? `购买未解锁图纸【${locked[0].name}】` : '全部 6 张制作图纸已集齐✓', desc: locked.length ? locked[0].desc : '可在公路营火制作站随时打造全部手作精品与行者装备', cost:32, can: locked.length > 0 && profile.coins >= 32, buy: () => { profile.coins -= 32; unlockBlueprint(locked[0].id); } }
+    ];
+    if (coreId && !ownsCore(coreId)) {
+      const sp = ITEMS[coreId], cCost = Math.round(sp.baseCoin * 1.15);
+      goods.push({
+        title:`集市直购核心件【${sp.name}】`,
+        desc:`造【${VEHICLES[nextV].name}】所需核心部件，旅人寄售直达车库`,
+        cost: cCost,
+        can: profile.coins >= cCost,
+        buy: () => {
+          profile.coins -= cCost;
+          if (coreId === 'Chain') profile.hasChain = true;
+          if (coreId === 'Motor') profile.hasMotor = true;
+          if (coreId === 'RearAxle') profile.hasRearAxle = true;
+          if (coreId === 'Engine') profile.hasEngine = true;
+        }
+      });
+    }
+
+    goods.forEach(g => {
+      const div = document.createElement('div'); div.className = 'modal-item';
+      div.innerHTML = `<div><h4>${g.title}</h4><p>${g.desc}</p></div>`;
+      const b = document.createElement('button'); b.className = 'btn-craft';
+      b.disabled = !g.can;
+      b.textContent = `${g.cost} 🪙 兑换`;
+      b.onclick = () => { g.buy(); saveProfile(); sfx.play('coin'); refreshGarage(); openMarketAndBlueprintsModal(); };
+      div.appendChild(b); elModalBody.appendChild(div);
+    });
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:12px;font-weight:800;color:var(--cyan-hint);margin-top:4px;';
+    head.textContent = `📜 已掌握制作图纸 (${profile.unlockedRecipes.length}/${RECIPES.length})：`;
+    elModalBody.appendChild(head);
+    RECIPES.forEach(r => {
+      const ok = hasRecipe(r.id);
+      const d = document.createElement('div'); d.className = 'modal-item';
+      d.style.opacity = ok ? '1' : '0.55';
+      d.innerHTML = `<div><h4>${ok ? '📜' : '🔒'} ${r.name}</h4><p>${r.desc}</p></div>`;
+      elModalBody.appendChild(d);
+    });
+  }
+
   function openDesignerLabModal() {
-    elModal.hidden = false; elModalTitle.textContent = '🧪 策划原型验证台（战斗/物理实测与跳测）';
+    elModal.hidden = false; elModalTitle.textContent = '🧪 策划原型验证台（边境制作 / 拍卖 / 战斗跳测）';
     elModalBody.innerHTML = '';
     const actions = [
       {
-        title: '实测开箱遭遇战：直面 Lv.3 重甲守箱卫（点弱点暴击 ×2）',
+        title: '🔨 实测边境之旅制作站点：按图纸把包内散料合成精品/战靴',
+        desc: '预装木料、皮布、浆果、齿轮并解锁行者战靴与八音盒图纸，直接停靠 142m 营火制作站！点击制作可实时观看下方物理背包消耗原料并落入成品！',
+        btn: '实测制作站',
+        run: () => {
+          elModal.hidden = true; elGarage.hidden = true;
+          if (!hasRecipe('bp_boots')) profile.unlockedRecipes.push('bp_boots');
+          if (!hasRecipe('bp_music')) profile.unlockedRecipes.push('bp_music');
+          sim.startRun(1);
+          sim.bag.spawn('LabC:W1', 'WoodBranch', -9, 3, 0, 'Contact');
+          sim.bag.spawn('LabC:F1', 'FiberCloth', 2, 3, 0, 'Contact');
+          sim.bag.spawn('LabC:B1', 'WildBerry', -9, 8.5, 0, 'Contact');
+          sim.bag.spawn('LabC:G1', 'Gear', 2, 9.5, 0, 'Contact');
+          for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+          sim.enterStationNow(sim.stations[0]);
+        }
+      },
+      {
+        title: '⚖️ 实测流浪者拍卖驿站：竞拍他人稀有物资 + 挂拍自己手作精品',
+        desc: '携带 90🪙 营地币与刚打造好的【八音盒精品 + 行者战靴 + 熟食罐】，直接进入 272m 拍卖驿站体验双向竞价与卖货腾包！',
+        btn: '实测拍卖点',
+        run: () => {
+          elModal.hidden = true; elGarage.hidden = true;
+          profile.coins = Math.max(profile.coins, 90);
+          sim.startRun(1);
+          sim.bag.spawn('LabA:M1', 'EchoMusicBox', -7, 4.2, 0, 'Contact');
+          sim.bag.spawn('LabA:B1', 'WalkerBoots', 3.5, 3.8, 0, 'Contact');
+          sim.bag.spawn('LabA:R1', 'RoastRation', -7, 11.5, 0, 'Contact');
+          for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+          sim.enterStationNow(sim.stations[1]);
+        }
+      },
+      {
+        title: '⚔ 实测开箱遭遇战：直面 Lv.3 重甲守箱卫（点弱点暴击 ×2）',
         desc: '直接切入 200m 开箱遭遇战！点击怪物身上的【弱点×2】准星或底部攻击键击败怪物，体验额外爆货与自动翻层入包。',
         btn: '实测开箱战',
         run: () => {
@@ -2744,7 +3633,8 @@
         btn: '全解锁体验',
         run: () => {
           Object.assign(profile, {
-            scrap: 180, gears: 12, medPacks: 5,
+            scrap: 180, gears: 12, medPacks: 5, coins: 160,
+            unlockedRecipes: RECIPES.map(r => r.id),
             bicycleCrafted: true, ebikeCrafted: true, trikeCrafted: true, vanCrafted: true,
             hasRedTaillight: true, hasRadioCoil: true,
             unlockedChapter: 5, echoUnlocked: true
@@ -2910,6 +3800,7 @@
     }
   }
 
+  document.getElementById('btnOpenMarketGarage').onclick = () => { sfx.play('click'); openMarketAndBlueprintsModal(); };
   document.getElementById('btnOpenLab').onclick = () => { sfx.play('click'); openDesignerLabModal(); };
   document.getElementById('btnOpenSettingsGarage').onclick = () => { sfx.play('click'); openSettingsModal(); };
   document.getElementById('btnOpenUpgrades').onclick = () => { sfx.play('click'); confirmUpgKey = null; openUpgradesModal(); };
@@ -2993,6 +3884,53 @@
       sim.activeMonster.hp = 3; sim.activeMonster.weakPhase = 0.45;
       floatTexts.length = 0;
       pushFloatText('🎯弱点暴击 -2!', REF_W * 0.5 + 18, 282, '#ffd166');
+    } else if (mode === 'roadfood') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      sim.dist = 112; sim.fog = 5.8; sim.energy = 82; sim.radioTimer = 0;
+      sim.approachStation = sim.stations[0];
+      sim.scatters.forEach(s => { if (s.dist < 145) s.done = true; });
+      // Ensure showcase shows crisp food, material, and blueprint bubbles simultaneously on both shoulders!
+      sim.scatters.push({ id:801, dist:116, side:-1, item:'WildBerry', done:false, tutorial:false });
+      sim.scatters.push({ id:802, dist:118, side:1,  item:'WoodBranch', done:false, tutorial:false });
+      sim.scatters.push({ id:803, dist:127, side:-1, item:'RoadJerky', done:false, tutorial:false });
+      sim.scatters.push({ id:804, dist:128, side:1,  item:'BlueprintScroll', done:false, tutorial:false });
+      sim.scatters.push({ id:805, dist:137, side:-1, item:'FiberCloth', done:false, tutorial:false });
+      sim.scatters.push({ id:806, dist:138, side:1,  item:'HerbLeaf', done:false, tutorial:false });
+      sim.scatters.sort((a, b) => a.dist - b.dist);
+      sim.bag.spawn('Demo:W1', 'WoodBranch', -8, 2.5, 0, 'Contact');
+      sim.bag.spawn('Demo:F1', 'FiberCloth', 2, 2.6, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      pushFloatText('🍎直接吃 肉干 +34体力!', REF_W * 0.5, 348, '#58d6a3');
+    } else if (mode === 'craft') {
+      profile = defaultProfile();
+      profile.unlockedRecipes = ['bp_ration', 'bp_carving', 'bp_boots', 'bp_guard'];
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      sim.dist = 142; sim.fog = 5.6;
+      sim.bag.spawn('DemoC:W1', 'WoodBranch', -9, 2.5, 0, 'Contact');
+      sim.bag.spawn('DemoC:F1', 'FiberCloth', 1.5, 2.6, 0, 'Contact');
+      sim.bag.spawn('DemoC:B1', 'WildBerry', -10, 7.8, 0, 'Contact');
+      sim.bag.spawn('DemoC:R1', 'RoastRation', 1.5, 8.8, 0, 'Contact');
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      sim.enterStationNow(sim.stations[0]);
+      elToast.hidden = true;
+    } else if (mode === 'auction') {
+      profile = defaultProfile(); profile.coins = 86;
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      sim.dist = 272; sim.fog = 6.1;
+      sim.bag.spawn('DemoA:M1', 'EchoMusicBox', -8.5, 4.2, 0, 'Contact');
+      sim.bag.spawn('DemoA:B1', 'WalkerBoots', 2.2, 3.8, 0, 'Contact');
+      sim.bag.spawn('DemoA:G1', 'Gear', -8.5, 11.8, 0.2, 'Contact');
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      sim.enterStationNow(sim.stations[1]);
+      sim.auctionLots[0].leader = 'player';
+      sim.auctionLots[0].leaderName = '你(林遥)';
+      sim.auctionLots[0].curBid = 34;
+      sim.auctionLots[0].timer = 2.8;
+      renderStationPanel();
+      elToast.hidden = true;
     }
     renderFrame();
   };
