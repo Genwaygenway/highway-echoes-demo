@@ -6454,7 +6454,7 @@
 
     if (!vehHasDurability(curV.id)) {
       durBox.style.borderColor = 'rgba(111, 217, 197, 0.20)';
-      durTxt.innerHTML = `🥾 <b>徒步行装无磨损（永不报废）</b> · 2级起用钢管+轮胎+核心件装配车辆，可将百米耗体从 12❤️ 降至 9→4❤️！`;
+      durTxt.innerHTML = `🥾 <b>徒步行装无磨损（每趟自带面包+28❤️ & 苹果+22❤️）</b> · 2级起装配车辆可将百米耗体从 8❤️ 降至 5.8→2.6❤️！`;
       durBarBg.hidden = true;
       btnRep.hidden = true;
       startRunBtn.textContent = `发动上路 · 进入${selChap.name.split('·')[1].trim()}`;
@@ -6521,8 +6521,8 @@
     loRoot.innerHTML = '';
     [
       { key:'loadoutRepairKit', stock:'repairKits', lbl:'🧰修理包' },
-      { key:'loadoutRation',    stock:'rations',    lbl:'🍱口粮+30' },
-      { key:'loadoutApple',     stock:'apples',     lbl:'🍎苹果+12' }
+      { key:'loadoutRation',    stock:'rations',    lbl:'🍱口粮+45' },
+      { key:'loadoutApple',     stock:'apples',     lbl:'🍎苹果+22' }
     ].forEach(item => {
       const cnt = profile[item.stock] || 0;
       if (cnt <= 0 && profile[item.key]) profile[item.key] = false;
