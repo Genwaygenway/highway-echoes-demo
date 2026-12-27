@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V3.1 突出体力核心·背包点吃恢复·轻松关卡版)</title>
+<title>末路回声 · Highway Echoes (V3.2 武器侧挂砍树凿石·衣服加体力上限·三合一·传送带拍卖·五区关卡地图)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -259,6 +259,61 @@
     padding: 6px 7px; border-radius: 7px; background: var(--bg-card);
     border: 1px solid rgba(255,255,255,0.10); font-size: 11px; cursor: pointer;
   }
+
+  /* V3.2 PRO: Level Map Node Strip, Dual Quest Board, 3-in-1 Merge Slots & Rolling Dual Conveyor Belt */
+  .map-route-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    margin: 5px 0 4px; padding: 5px 7px; border-radius: 8px;
+    background: rgba(7, 20, 26, 0.92); border: 1px solid rgba(111, 217, 197, 0.28);
+    font-size: 9.8px; color: #bfeef5; overflow-x: auto; white-space: nowrap;
+  }
+  .map-node-pill {
+    padding: 2px 5px; border-radius: 5px; background: rgba(25, 58, 70, 0.9);
+    border: 1px solid rgba(255,255,255,0.12); font-weight: 700;
+  }
+  .quest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
+  .quest-card {
+    background: rgba(9, 25, 32, 0.92); border: 1px solid rgba(226, 164, 76, 0.36);
+    border-radius: 8px; padding: 6px 8px; font-size: 10.4px; line-height: 1.35;
+  }
+  .quest-card.sub { border-color: rgba(110, 231, 183, 0.42); }
+  .gear-prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 5px; }
+  .gear-prep-box {
+    background: rgba(10, 27, 34, 0.92); border: 1.5px solid rgba(245, 158, 11, 0.45);
+    border-radius: 9px; padding: 6px 8px; font-size: 10.5px; line-height: 1.35;
+  }
+  .gear-prep-box.cloth { border-color: rgba(56, 189, 248, 0.48); }
+  .merge3-tray {
+    background: linear-gradient(90deg, rgba(16, 48, 56, 0.95), rgba(22, 38, 48, 0.95));
+    border: 1.5px dashed #6fd9c5; border-radius: 10px; padding: 7px 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 7px;
+  }
+  .merge3-slots { display: flex; align-items: center; gap: 5px; }
+  .m3-slot {
+    width: 56px; height: 40px; border-radius: 7px; background: rgba(7, 18, 23, 0.92);
+    border: 1.5px solid rgba(111, 217, 197, 0.4); display: flex; align-items: center;
+    justify-content: center; font-size: 10px; font-weight: 800; color: #9ef5e4; text-align: center;
+  }
+  .belt-track {
+    position: relative; border-radius: 10px; padding: 7px 8px;
+    background: repeating-linear-gradient(90deg, rgba(15,34,42,0.96) 0px, rgba(15,34,42,0.96) 22px, rgba(24,50,62,0.96) 22px, rgba(24,50,62,0.96) 44px);
+    border: 1.8px solid #38bdf8; overflow: hidden;
+  }
+  .belt-track.outbound {
+    border-color: #f59e0b; border-style: dashed;
+    background: repeating-linear-gradient(90deg, rgba(36,24,12,0.94) 0px, rgba(36,24,12,0.94) 22px, rgba(52,35,16,0.94) 22px, rgba(52,35,16,0.94) 44px);
+  }
+  .belt-track.outbound.drag-over {
+    border-color: #4ade80; background: rgba(20, 72, 46, 0.95); box-shadow: 0 0 18px rgba(74, 222, 128, 0.45);
+  }
+  .belt-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 5px; }
+  .belt-lot {
+    background: rgba(9, 22, 29, 0.95); border: 1.4px solid rgba(125, 211, 252, 0.45);
+    border-radius: 8px; padding: 6px 6px; font-size: 10px; line-height: 1.32;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+  }
+  .belt-lot.unowned { border-color: #fbbf24; box-shadow: inset 0 0 8px rgba(251, 191, 36, 0.16); }
+
 </style>
 </head>
 <body>
@@ -287,12 +342,27 @@
     </div>
 
     <div class="card">
-      <div class="row-between" style="margin-bottom:5px;">
-        <div class="sec-head" style="margin:0;">公路章节（400m / 850m / 1350m 三座驿站 → 单向返程匝道回家）</div>
+      <div class="row-between" style="margin-bottom:4px;">
+        <div class="sec-head" style="margin:0;color:#ffe082;">🗺️ 五区生态关卡地图（每张地图独立产出食物/林木/矿石 · Y型双岔节点）</div>
         <div id="garChapBadge" style="font-size:11px; color:var(--cyan-hint); font-weight:700;"></div>
       </div>
       <div class="tabs-5" id="chapTabs"></div>
+      <div class="map-route-strip" id="garMapRouteStrip"></div>
       <div class="veh-stats" id="garChapDesc" style="color:var(--txt-bright);"></div>
+
+      <div class="row-between" style="margin-top:6px;">
+        <div style="font-size:11px;font-weight:800;color:#7ef7b8;">📜 双槽动态图纸悬赏（完成即永久解锁图纸 · 每次任务不同）</div>
+        <button class="chip-btn" id="btnRerollQuest" style="border-color:#ffd166;color:#ffe082;">🔄 免费换单(1)</button>
+      </div>
+      <div class="quest-grid" id="garQuestGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="row-between" style="margin-bottom:3px;">
+        <div class="sec-head" style="margin:0;color:#fbbf24;">⚔️ 背包旁武器挂架 &amp; 👕 随身衣服（自由选择携不携带 · 零占包内空间）</div>
+        <button class="chip-btn" id="btnOpenForgeQuick" style="border-color:#6fd9c5;color:#9ef5e4;">🔨 锻造武器/做衣服</button>
+      </div>
+      <div class="gear-prep-grid" id="garGearPrepGrid"></div>
     </div>
 
     <div class="card">
@@ -498,7 +568,108 @@
     WalkerBoots:   { id:'WalkerBoots',   name:'行者铆钉靴', short:'行者靴',   cat:'crafted', crafted:true, w:10, h:7, mass:0.48, fric:0.50, circle:false, core:false, comm:false, temp:false, scrap:11, gear:0, med:0, baseCoin:60, fill:'#3b5968', acc:'#f6ad55' },
     HerbSalve:     { id:'HerbSalve',     name:'浓缩草药膏', short:'草药膏+32', cat:'food', crafted:true, eatEnergy:32, eatHeal:2, w:7, h:6, mass:0.26, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:3, gear:0, med:2, baseCoin:56, fill:'#237a5b', acc:'#c6f6d5' },
     PackGuard:     { id:'PackGuard',     name:'榫卯包框箍', short:'加固木框', cat:'crafted', crafted:true, w:11, h:6, mass:0.52, fric:0.48, circle:false, core:false, comm:false, temp:false, scrap:12, gear:0, med:0, baseCoin:58, fill:'#78492a', acc:'#76e4c4' },
-    EchoMusicBox:  { id:'EchoMusicBox',  name:'公路八音电台',short:'八音盒精品',cat:'crafted', crafted:true, w:10, h:8, mass:0.65, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:18, gear:1, med:0, baseCoin:96, fill:'#543878', acc:'#ffd166' }
+    EchoMusicBox:  { id:'EchoMusicBox',  name:'公路八音电台',short:'八音盒精品',cat:'crafted', crafted:true, w:10, h:8, mass:0.65, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:18, gear:1, med:0, baseCoin:96, fill:'#543878', acc:'#ffd166' },
+
+    // === V3.2 PRO: Tree/Rock/Monster Harvest Materials, 3-in-1 T2/T3 Rations & Parts, Weapons & Clothing ===
+    FlintStone:    { id:'FlintStone',    name:'燧石矿块',   short:'燧石',     cat:'mat', w:8,  h:5, mass:0.35, fric:0.48, circle:false, core:false, comm:false, temp:false, flint:1, scrap:2, gear:0, med:0, baseCoin:10, fill:'#52606d', acc:'#fcd34d' },
+    FurPelt:       { id:'FurPelt',       name:'耐寒兽毛皮', short:'毛皮',     cat:'mat', w:9,  h:5, mass:0.24, fric:0.50, circle:false, core:false, comm:false, temp:false, fur:1,   scrap:2, gear:0, med:0, baseCoin:12, fill:'#7c4d2b', acc:'#fde68a' },
+    GlowShroom:    { id:'GlowShroom',    name:'荧光甜菇',   short:'甜菇+24',  cat:'food', eatEnergy:24, eatHeal:0, w:7, h:7, mass:0.15, fric:0.30, circle:true, core:false, comm:false, temp:false, shroom:1, scrap:0, gear:0, med:0, baseCoin:10, fill:'#0284c7', acc:'#a5f3fc' },
+    SaltFish:      { id:'SaltFish',      name:'冰港沙丁鱼', short:'鲜鱼+32',  cat:'food', eatEnergy:32, eatHeal:0, w:10,h:4, mass:0.22, fric:0.45, circle:false, core:false, comm:false, temp:false, fish:1,   scrap:0, gear:0, med:0, baseCoin:12, fill:'#2563eb', acc:'#e0f2fe' },
+    FruitPreserve: { id:'FruitPreserve', name:'果脯口粮(3合1)', short:'果脯+52', cat:'food', crafted:true, eatEnergy:52, eatHeal:0, w:8, h:5, mass:0.20, fric:0.48, circle:false, core:false, comm:false, temp:false, ration:1, scrap:0, gear:0, med:0, baseCoin:36, fill:'#c2410c', acc:'#fde047' },
+    ShroomSteak:   { id:'ShroomSteak',   name:'炭烤菌排(3合1)', short:'菌排+58', cat:'food', crafted:true, eatEnergy:58, eatHeal:0, w:8, h:5, mass:0.22, fric:0.48, circle:false, core:false, comm:false, temp:false, ration:1, scrap:0, gear:0, med:0, baseCoin:38, fill:'#0369a1', acc:'#7dd3fc' },
+    BerryBrick:    { id:'BerryBrick',    name:'压缩莓果砖(3合1)',short:'莓砖+62',cat:'food', crafted:true, eatEnergy:62, eatHeal:0, w:8, h:5, mass:0.22, fric:0.48, circle:false, core:false, comm:false, temp:false, ration:1, scrap:0, gear:0, med:0, baseCoin:38, fill:'#15803d', acc:'#bbf7d0' },
+    HoneyJamJar:   { id:'HoneyJamJar',   name:'蜜酿果酱罐(T3)', short:'果酱+100',cat:'food', crafted:true, eatEnergy:100,eatHeal:1, w:9, h:6, mass:0.36, fric:0.48, circle:false, core:false, comm:false, temp:false, ration:2, scrap:0, gear:0, med:0, baseCoin:135,fill:'#b45309', acc:'#fef08a' },
+    WoodPlank:     { id:'WoodPlank',     name:'精刨木板(3合1)', short:'精刨木板',cat:'part', crafted:true, w:11, h:4, mass:0.55, fric:0.46, circle:false, core:false, comm:false, temp:false, plank:1, pipe:1, scrap:6, gear:0, med:0, baseCoin:36, fill:'#854d0e', acc:'#fde047' },
+    FineCanvas:    { id:'FineCanvas',    name:'粗纺帆布(3合1)', short:'粗纺帆布',cat:'part', crafted:true, w:9,  h:5, mass:0.32, fric:0.50, circle:false, core:false, comm:false, temp:false, canvas:1, scrap:5, gear:0, med:0, baseCoin:36, fill:'#475569', acc:'#e2e8f0' },
+    TannedFur:     { id:'TannedFur',     name:'精鞣毛皮(3合1)', short:'精鞣毛皮',cat:'part', crafted:true, w:9,  h:5, mass:0.35, fric:0.50, circle:false, core:false, comm:false, temp:false, tannedFur:1, scrap:6, gear:0, med:0, baseCoin:40, fill:'#9a3412', acc:'#fed7aa' },
+    AlloyPlate:    { id:'AlloyPlate',    name:'轻质合金板(T3)', short:'合金板',  cat:'part', crafted:true, w:13, h:4, mass:0.85, fric:0.46, circle:false, core:false, comm:false, temp:false, alloy:1, pipe:2, scrap:15, gear:1, med:0, baseCoin:135,fill:'#334155', acc:'#38bdf8' },
+
+    // Physical Weapon & Clothing Items (can roll on Conveyor Belt or sit in Backpack when spare!)
+    Wep_StoneAxe:    { id:'Wep_StoneAxe',    name:'石斧(砍树专精)',     short:'🪓石斧',   cat:'weapon', wepId:'StoneAxe',    crafted:true, w:11, h:5, mass:0.75, fric:0.46, circle:false, baseCoin:36,  fill:'#78350f', acc:'#fcd34d' },
+    Wep_FlintPick:   { id:'Wep_FlintPick',   name:'燧石镐(砍石专精)',   short:'⛏️燧石镐', cat:'weapon', wepId:'FlintPick',   crafted:true, w:11, h:5, mass:0.80, fric:0.46, circle:false, baseCoin:36,  fill:'#374151', acc:'#93c5fd' },
+    Wep_ScrapBlade:  { id:'Wep_ScrapBlade',  name:'废铁砍刀(战怪爆皮)', short:'🗡️废铁刀', cat:'weapon', wepId:'ScrapBlade',  crafted:true, w:12, h:4, mass:0.65, fric:0.46, circle:false, baseCoin:36,  fill:'#7f1d1d', acc:'#fca5a5' },
+    Wep_IronAxe:     { id:'Wep_IronAxe',     name:'精铁手斧(T2耐磨)',   short:'🪓铁手斧', cat:'weapon', wepId:'IronAxe',     crafted:true, w:12, h:5, mass:0.90, fric:0.46, circle:false, baseCoin:72,  fill:'#1e3a8a', acc:'#fde047' },
+    Wep_SteelPick:   { id:'Wep_SteelPick',   name:'钢钎矿镐(T2破甲)',   short:'⛏️钢矿镐', cat:'weapon', wepId:'SteelPick',   crafted:true, w:12, h:5, mass:0.95, fric:0.46, circle:false, baseCoin:72,  fill:'#0f766e', acc:'#67e8f9' },
+    Wep_SpringBlade: { id:'Wep_SpringBlade', name:'弹簧开山刀(T2连斩)', short:'🗡️弹簧刀', cat:'weapon', wepId:'SpringBlade', crafted:true, w:13, h:4, mass:0.80, fric:0.46, circle:false, baseCoin:72,  fill:'#991b1b', acc:'#fde047' },
+    Wep_AlloyAxe:    { id:'Wep_AlloyAxe',    name:'合金消防斧(T3神武)', short:'🪓合金斧', cat:'weapon', wepId:'AlloyAxe',    crafted:true, w:13, h:5, mass:1.05, fric:0.46, circle:false, baseCoin:145, fill:'#581c87', acc:'#f0abfc' },
+
+    Cloth_Shirt:     { id:'Cloth_Shirt',     name:'粗纺行旅衫(+20❤️)',  short:'👕行旅衫+20', cat:'clothing', clothId:'CanvasShirt', crafted:true, w:9,  h:5, mass:0.30, fric:0.50, circle:false, baseCoin:36,  fill:'#065f46', acc:'#a7f3d0' },
+    Cloth_Jacket:    { id:'Cloth_Jacket',    name:'工装防风夹克(+40❤️)',short:'🧥夹克+40',   cat:'clothing', clothId:'WindJacket',  crafted:true, w:10, h:6, mass:0.45, fric:0.50, circle:false, baseCoin:72,  fill:'#0369a1', acc:'#7dd3fc' },
+    Cloth_Polar:     { id:'Cloth_Polar',     name:'极地远征防寒服(+65❤️)',short:'🥼极地服+65',cat:'clothing', clothId:'PolarCoat',   crafted:true, w:11, h:6, mass:0.60, fric:0.50, circle:false, baseCoin:145, fill:'#5b21b6', acc:'#ddd6fe' }
+  };
+
+  // === V3.2 PRO: Weapon Side-Holster Specs (Durability, Tree/Rock/Monster Soft-Counter Matrix) ===
+  const WEAPONS = {
+    StoneAxe:    { id:'StoneAxe',    itemId:'Wep_StoneAxe',    icon:'🪓', name:'石斧',       tier:1, maxDur:18, treeCost:3, rockCost:8, mobCost:4, mobDmg:2, spec:'tree', tag:'🌲砍树×2',   bpId:'bp_wep_stoneaxe' },
+    FlintPick:   { id:'FlintPick',   itemId:'Wep_FlintPick',   icon:'⛏️', name:'燧石镐',     tier:1, maxDur:18, treeCost:8, rockCost:3, mobCost:4, mobDmg:2, spec:'rock', tag:'🪨碎石×2',   bpId:'bp_wep_flintpick', armorBreak:true },
+    ScrapBlade:  { id:'ScrapBlade',  itemId:'Wep_ScrapBlade',  icon:'🗡️', name:'废铁砍刀',   tier:1, maxDur:18, treeCost:4, rockCost:8, mobCost:3, mobDmg:2, spec:'mob',  tag:'👾杀怪爆皮', bpId:'bp_wep_scrapblade', peltDrop:true },
+    IronAxe:     { id:'IronAxe',     itemId:'Wep_IronAxe',     icon:'🪓', name:'精铁手斧',   tier:2, maxDur:30, treeCost:3, rockCost:7, mobCost:3, mobDmg:3, spec:'tree', tag:'🌲铁斧高产', bpId:'bp_wep_ironaxe' },
+    SteelPick:   { id:'SteelPick',   itemId:'Wep_SteelPick',   icon:'⛏️', name:'钢钎矿镐',   tier:2, maxDur:30, treeCost:7, rockCost:3, mobCost:3, mobDmg:3, spec:'rock', tag:'🪨破甲碎矿', bpId:'bp_wep_steelpick', armorBreak:true },
+    SpringBlade: { id:'SpringBlade', itemId:'Wep_SpringBlade', icon:'🗡️', name:'弹簧开山刀', tier:2, maxDur:30, treeCost:3, rockCost:7, mobCost:3, mobDmg:4, spec:'mob',  tag:'👾极速爆皮', bpId:'bp_wep_springblade', peltDrop:true },
+    AlloyAxe:    { id:'AlloyAxe',    itemId:'Wep_AlloyAxe',    icon:'🪓', name:'合金消防斧', tier:3, maxDur:48, treeCost:3, rockCost:5, mobCost:3, mobDmg:5, spec:'tree', tag:'⚡全能神斧', bpId:'bp_wep_alloyaxe', armorBreak:true, peltDrop:true }
+  };
+
+  // === V3.2 PRO: Clothing Max-Stamina & Durability Specs (Non-Lethal Break Clamp) ===
+  const CLOTHES = {
+    CanvasShirt: { id:'CanvasShirt', itemId:'Cloth_Shirt',  icon:'👕', name:'粗纺行旅衫',     tier:1, bonusHeart:20, maxDur:45,  wear100m:2.0, hitWear:6, mitigate:0.25, bpId:'bp_cloth_shirt',  desc:'体力上限+20(100→120) · 撞障减伤25%' },
+    WindJacket:  { id:'WindJacket',  itemId:'Cloth_Jacket', icon:'🧥', name:'工装防风夹克',   tier:2, bonusHeart:40, maxDur:75,  wear100m:1.5, hitWear:5, mitigate:0.40, bpId:'bp_cloth_jacket', desc:'体力上限+40(100→140) · 耐磨抗风' },
+    PolarCoat:   { id:'PolarCoat',   itemId:'Cloth_Polar',  icon:'🥼', name:'极地远征防寒服', tier:3, bonusHeart:65, maxDur:110, wear100m:1.0, hitWear:4, mitigate:0.55, bpId:'bp_cloth_polar',  desc:'体力上限+65(100→165) · 免冻港极寒耗体' }
+  };
+
+  // === V3.2 PRO: The Trail Style 3-in-1 Homogeneous Synthesis Chains (3x Same Low -> 1x High) ===
+  const THREE_IN_ONE_CHAINS = [
+    { id:'m3_apple',  bpId:'bp_m3_apple',  starter:true,  inId:'Apple',         outId:'FruitPreserve', name:'3×红苹果 → 果脯口粮(+52❤️)', desc:'省65%背包空间，圆变扁盒彻底止滚！' },
+    { id:'m3_wood',   bpId:'bp_m3_wood',   starter:true,  inId:'WoodBranch',    outId:'WoodPlank',     name:'3×木料 → 精刨木板(造车/造斧)', desc:'砍树原木3合1，等同车架钢管且可锻造T2武器' },
+    { id:'m3_rubber', bpId:'bp_m3_rubber', starter:true,  inId:'Rubber1',       outId:'Tire',          name:'3×橡胶片(或胶块) → 硫化轮胎', desc:'造自行车/电瓶车核心轮组' },
+    { id:'m3_scrap',  bpId:'bp_m3_scrap',  starter:true,  inId:'Scrap3',        outId:'SteelPipe',     name:'3×废料/铁片 → 精炼钢管',     desc:'造车与锻造T2精铁手斧/钢钎矿镐主力金属' },
+    { id:'m3_flint',  bpId:'bp_m3_flint',  starter:true,  inId:'FlintStone',    outId:'SteelPipe',     name:'3×燧石矿 → 精炼钢锭/管',     desc:'砍石产出的燧石矿3合1提炼金属构件' },
+    { id:'m3_fiber',  bpId:'bp_m3_fiber',  starter:false, inId:'FiberCloth',    outId:'FineCanvas',    name:'3×麻皮布 → 粗纺帆布(做夹克)', desc:'砍树伴生麻布3合1，用于裁制+40上限防风夹克' },
+    { id:'m3_shroom', bpId:'bp_m3_shroom', starter:false, inId:'GlowShroom',    outId:'ShroomSteak',   name:'3×荧光甜菇 → 炭烤菌排(+58❤️)',desc:'二图菌隧高能压缩口粮，传送带抢手货' },
+    { id:'m3_berry',  bpId:'bp_m3_berry',  starter:false, inId:'WildBerry',     outId:'BerryBrick',    name:'3×野浆果 → 压缩莓果砖(+62❤️)',desc:'三图倒雨货场抗颠簸方砖口粮' },
+    { id:'m3_copper', bpId:'bp_m3_copper', starter:false, inId:'Copper2',       outId:'WireHarness',   name:'3×紫铜线 → 绝缘线束',        desc:'电瓶车/三轮车/面包车电气总成' },
+    { id:'m3_fur',    bpId:'bp_m3_fur',    starter:false, inId:'FurPelt',       outId:'TannedFur',     name:'3×耐寒毛皮 → 精鞣毛皮',      desc:'战刃杀怪毛皮3合1，裁制+65上限极地防寒服' },
+    { id:'m3_jam',    bpId:'bp_m3_jam',    starter:false, inId:'FruitPreserve', outId:'HoneyJamJar',   name:'3×果脯口粮 → 蜜酿果酱罐(+100❤️)', desc:'T3九合一顶级秘制罐头，一口满血，拍价135🪙！' },
+    { id:'m3_alloy',  bpId:'bp_m3_alloy',  starter:false, inId:'SteelPipe',     outId:'AlloyPlate',    name:'3×钢管/锭 → 轻质合金板(T3)',  desc:'T3九合一顶级装甲板，锻造合金神斧与极地服！' }
+  ];
+
+  // === V3.2 PRO: Weapon & Clothing Forge Recipes (Materials -> Weapons & Stamina-Cap Clothes!) ===
+  const GEAR_RECIPES = [
+    { id:'forge_stoneaxe',   bpId:'bp_wep_stoneaxe',   starter:true,  kind:'weapon', wepId:'StoneAxe',    outId:'Wep_StoneAxe',   name:'🪓 石斧 (耐久18 · 砍树双倍)',
+      reqs:[{ label:'木料×1', ids:['WoodBranch','WoodPlank'], n:1, garKey:'woods' }, { label:'燧石或废料×1', ids:['FlintStone','Scrap3','Scrap6'], n:1, garKey:'flintsOrScrap' }],
+      desc:'挂在背包旁不占包格！1刀砍树爆原木+麻皮布(做衣服原料)' },
+    { id:'forge_flintpick',  bpId:'bp_wep_flintpick',  starter:true,  kind:'weapon', wepId:'FlintPick',   outId:'Wep_FlintPick',  name:'⛏️ 燧石镐 (耐久18 · 砍石破甲)',
+      reqs:[{ label:'木料×1', ids:['WoodBranch','WoodPlank'], n:1, garKey:'woods' }, { label:'燧石或废料×1', ids:['FlintStone','Scrap6','Scrap3'], n:1, garKey:'flintsOrScrap' }],
+      desc:'1击震碎路旁矿岩爆燧石+铜铁矿，打重甲守箱卫×1.5倍破盾！' },
+    { id:'forge_scrapblade', bpId:'bp_wep_scrapblade', starter:true,  kind:'weapon', wepId:'ScrapBlade',  outId:'Wep_ScrapBlade', name:'🗡️ 废铁砍刀 (耐久18 · 杀怪爆毛皮)',
+      reqs:[{ label:'废料件×1', ids:['Scrap3','Scrap6','Scrap12'], n:1, garKey:'scraps' }, { label:'橡胶或皮布×1', ids:['Rubber1','Rubber2','FiberCloth'], n:1, garKey:'rubbersOrCloth' }],
+      desc:'极速连斩拦路怪与守卫，击杀必额外掉落【耐寒毛皮+炭烤肉干】！' },
+    { id:'forge_shirt',      bpId:'bp_cloth_shirt',    starter:true,  kind:'clothing', clothId:'CanvasShirt', outId:'Cloth_Shirt', name:'👕 粗纺行旅衫 (+20❤️上限 · 耐久45)',
+      reqs:[{ label:'麻皮布×1', ids:['FiberCloth','FineCanvas'], n:1, garKey:'cloths' }, { label:'木料或橡胶×1', ids:['WoodBranch','Rubber1','Rubber2'], n:1, garKey:'woodsOrRubber' }],
+      desc:'穿上立即将体力上限扩充 +20 (100→120)，并减免25%撞障扣体！' },
+    { id:'forge_ironaxe',    bpId:'bp_wep_ironaxe',    starter:false, kind:'weapon', wepId:'IronAxe',     outId:'Wep_IronAxe',    name:'🪓 精铁手斧 (耐久30 · T2高耐磨)',
+      reqs:[{ label:'精刨木板或木料×1', ids:['WoodPlank','WoodBranch'], n:1, garKey:'planksOrWood' }, { label:'钢管/锭×1', ids:['SteelPipe','Scrap6'], n:1, garKey:'pipes' }],
+      desc:'双倍耐用度，砍树仅扣3耐久，一刀爆丰厚木材与麻布！' },
+    { id:'forge_steelpick',  bpId:'bp_wep_steelpick',  starter:false, kind:'weapon', wepId:'SteelPick',   outId:'Wep_SteelPick',  name:'⛏️ 钢钎矿镐 (耐久30 · T2碎岩破甲)',
+      reqs:[{ label:'钢管/锭×1', ids:['SteelPipe'], n:1, garKey:'pipes' }, { label:'燧石或铜线×1', ids:['FlintStone','Copper2'], n:1, garKey:'coppersOrFlint' }],
+      desc:'深图矿脉克星，凿石额外高爆齿轮与紫铜矿！' },
+    { id:'forge_jacket',     bpId:'bp_cloth_jacket',   starter:false, kind:'clothing', clothId:'WindJacket', outId:'Cloth_Jacket', name:'🧥 工装防风夹克 (+40❤️上限 · 耐久75)',
+      reqs:[{ label:'粗纺帆布或皮布×2', ids:['FineCanvas','FiberCloth'], n:1, garKey:'canvasesOrCloth' }, { label:'绑带或橡胶×1', ids:['StrapRoll','Rubber2','Rubber1'], n:1, garKey:'rubbers' }],
+      desc:'体力上限大幅提升 +40 (100→140)，等级更高磨损更慢(1.5/100m)！' },
+    { id:'forge_alloyaxe',   bpId:'bp_wep_alloyaxe',   starter:false, kind:'weapon', wepId:'AlloyAxe',    outId:'Wep_AlloyAxe',   name:'🪓 合金消防斧 (耐久48 · T3全能神武)',
+      reqs:[{ label:'轻质合金板或钢管×2', ids:['AlloyPlate','SteelPipe'], n:1, garKey:'alloysOrPipes' }, { label:'齿轮×1', ids:['Gear'], n:1, garKey:'gears' }],
+      desc:'48超高耐久！通吃砍树、碎岩与秒杀首领怪并掉落毛皮！' },
+    { id:'forge_polar',      bpId:'bp_cloth_polar',    starter:false, kind:'clothing', clothId:'PolarCoat', outId:'Cloth_Polar',  name:'🥼 极地远征防寒服 (+65❤️上限 · 耐久110)',
+      reqs:[{ label:'精鞣毛皮或毛皮×2', ids:['TannedFur','FurPelt'], n:1, garKey:'furs' }, { label:'钢管或合金板×1', ids:['AlloyPlate','SteelPipe'], n:1, garKey:'pipes' }],
+      desc:'终极防寒服！体力上限暴涨 +65 (最高达200)，仅1.0/100m极低磨损！' }
+  ];
+
+  // === V3.2 PRO: 5 Distinct Biome Level Maps (Unique Food, Trees, Rocks & Industrial Specialties) ===
+  const BIOME_MAPS = {
+    1: { id:1, code:'Map 01', name:'果园断线外环', food:'Apple',      foodLbl:'🍎红苹果(+22)', treeLbl:'🌲果林松树(原木+麻布)', rockLbl:'🪨路基燧石簇(燧石+铁)', mat:'Rubber2', matLbl:'废胎胶块/松木', route:'🏠车库 → 150m Y双岔(左果林/右燧石) → 260m 🔥篝火台 → 400/850/1350m 传送带驿站' },
+    2: { id:2, code:'Map 02', name:'荧光停电菌隧', food:'GlowShroom', foodLbl:'🍄荧光甜菇(+24)',treeLbl:'🌲幽暗古藤木(藤木+麻布)',rockLbl:'🪨紫铜萤石脉(紫铜+燧石)',mat:'Copper2', matLbl:'紫铜线/萤石矿', route:'🏠车库 → 150m Y双岔(左甜菇藤/右紫铜矿) → 260m 🔥篝火台 → 660m 电机黑箱 → 驿站' },
+    3: { id:3, code:'Map 03', name:'倒雨废铁货场', food:'WildBerry',  foodLbl:'🫐雨林浆果(+24)',treeLbl:'🌲雨林铁木(硬木+纤维)',  rockLbl:'🪨冲压锈铁岩(精铁+齿轮)',mat:'StrapRoll',matLbl:'锈铁片/尼龙带', route:'🏠车库 → 150m Y双岔(左浆果林/右废铁岩) → 260m 🔥篝火台 → 995m 货台 → 驿站' },
+    4: { id:4, code:'Map 04', name:'盐碱追车风坡', food:'RoadJerky',  foodLbl:'🥩风干肉条(+38)',treeLbl:'🌲戈壁胡杨木(胡杨+麻皮)',rockLbl:'🪨岩盐铝晶矿(铝材+燧石)',mat:'Scrap12', matLbl:'岩盐铝/机油件', route:'🏠车库 → 150m Y双岔(左肉干林/右铝晶岩) → 965m 逆行拖车扫道 → 发动机黑箱' },
+    5: { id:5, code:'Map 05', name:'冻港归途收费站',food:'SaltFish',  foodLbl:'🐟冰港沙丁鱼(+32)',treeLbl:'🌲冰封冷杉木(冷杉+厚麻)',rockLbl:'🪨极寒钛晶岩(轴承齿轮)',mat:'Gear',    matLbl:'精密齿轮/信标', route:'🏠车库 → 150m Y双岔(左冰鱼杉/右钛晶矿) → 伙伴灯号引路 → 1165m 面包车接人重逢' }
   };
 
   // GDD V2.3 Sec 13 & 13A: Character Level 1..7 Experience Table & Auto-Unlocked Mold Blueprints!
@@ -1152,8 +1323,8 @@
   // =========================================================================
   // 4. PROFILE, ONE-TAP CHEST OPENING, TIERED MONSTER COMBAT & DENSE SCATTERS
   // =========================================================================
-  const SAVE_KEY = 'HighwayEchoes_Profile_V30';
-  const SNAP_KEY = 'HighwayEchoes_RunSnap_V30';
+  const SAVE_KEY = 'HighwayEchoes_Profile_V32';
+  const SNAP_KEY = 'HighwayEchoes_RunSnap_V32';
 
   function defaultProfile() {
     return {
@@ -1190,7 +1361,26 @@
       upgGuardrail: false, upgMirror: false, upgFirstAid: false,
       echoUnlocked: false, mailedSister: false, mailedZhou: false, mailedNurse: false, rescuedPassenger: false,
       endingReached: false, totalRuns: 0, totalExtractions: 0,
-      leftHand: false, autoAbort: false, expandHotzone: false, soundOn: true
+      leftHand: false, autoAbort: false, expandHotzone: false, soundOn: true,
+
+      // === V3.2 PRO: Weapon Side-Holster, Clothing Stamina-Cap Slot, Harvest Stocks & Dual Dynamic Quests ===
+      woods: 2, flints: 2, cloths: 2, furs: 0, planks: 0, canvases: 0, alloys: 0,
+      ownedWeapons: [{ uid: 1, wepId: 'StoneAxe', dur: 18 }], // Starts with 1 craft-ready / starter Stone Axe to test optional carry & chopping immediately!
+      nextGearUid: 10,
+      carryWeaponOn: true,
+      equippedWeaponUid: 1,
+      ownedClothes: [], // [{ uid, clothId, dur }]
+      wearClothOn: true,
+      equippedClothUid: 0,
+      unlockedBlueprintsV32: [
+        'bp_m3_apple', 'bp_m3_wood', 'bp_m3_rubber', 'bp_m3_scrap', 'bp_m3_flint',
+        'bp_wep_stoneaxe', 'bp_wep_flintpick', 'bp_wep_scrapblade', 'bp_cloth_shirt'
+      ],
+      questMainIdx: 0,
+      questSub: null,
+      lastQuestTpl: '',
+      freeRerollLeft: 1,
+      rerollPaidCount: 0
     };
   }
   let profile = (() => {
@@ -1225,6 +1415,134 @@
   })();
   function saveProfile() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); } catch {} }
   function clearRunSnap() { try { localStorage.removeItem(SNAP_KEY); } catch {} }
+
+  // === V3.2 PRO: Blueprints, Dual-Slot Dynamic Quests (80% Anti-Repeat), Weapon Holster & Clothing Helpers ===
+  const MAINLINE_QUESTS = [
+    { idx:0, kind:'chopOrMerge', need:2, title:'砍树/三合一实践 (0/2)', desc:'挂石斧砍树或完成三合一累计 2 次并回家', rewardBp:'bp_wep_ironaxe', rewardVehLv:2, rewardLbl:'解锁【精铁手斧+自行车】图纸' },
+    { idx:1, kind:'mineOrPart',  need:2, title:'凿石/收集金属构件 (0/2)', desc:'砍石头或带回钢管/轮胎/线束累计 2 件', rewardBp:'bp_cloth_jacket', rewardVehLv:4, rewardLbl:'解锁【工装防风夹克(+40❤️)+电瓶车】图纸' },
+    { idx:2, kind:'conveyorOrMerge', need:2, title:'三合一或传送带成交 (0/2)', desc:'完成三合一合成或传送带售货累计 2 次', rewardBp:'bp_wep_steelpick', rewardVehLv:6, rewardLbl:'解锁【钢钎矿镐+货运三轮】图纸' },
+    { idx:3, kind:'huntOrDeep',  need:2, title:'战怪狩猎/深图远征 (0/2)', desc:'击败怪物或砍树凿石累计 2 次并回家', rewardBp:'bp_cloth_polar', rewardVehLv:7, rewardLbl:'解锁【极地防寒服(+65❤️)+面包车】图纸' }
+  ];
+
+  const ALL_LOCKABLE_BPS = [
+    { bpId:'bp_m3_fiber',  name:'粗纺帆布(3麻合1)' },
+    { bpId:'bp_cloth_jacket', name:'工装防风夹克(+40❤️上限)' },
+    { bpId:'bp_wep_ironaxe',  name:'精铁手斧(30耐久)' },
+    { bpId:'bp_m3_shroom', name:'炭烤菌排(3甜菇合1)' },
+    { bpId:'bp_wep_steelpick',name:'钢钎矿镐(30耐久)' },
+    { bpId:'bp_m3_copper', name:'绝缘线束(3铜合1)' },
+    { bpId:'bp_m3_fur',    name:'精鞣毛皮(3毛皮合1)' },
+    { bpId:'bp_m3_berry',  name:'压缩莓果砖(3浆果合1)' },
+    { bpId:'bp_m3_jam',    name:'蜜酿果酱罐(+100❤️满血)' },
+    { bpId:'bp_wep_alloyaxe', name:'合金消防斧(48耐久)' },
+    { bpId:'bp_cloth_polar',  name:'极地远征防寒服(+65❤️上限)' },
+    { bpId:'bp_m3_alloy',  name:'轻质合金板(T3总成)' }
+  ];
+
+  function hasBpV32(bpId) {
+    if (!bpId) return true;
+    if (!Array.isArray(profile.unlockedBlueprintsV32)) profile.unlockedBlueprintsV32 = [];
+    return profile.unlockedBlueprintsV32.includes(bpId);
+  }
+  function unlockBpV32(bpId) {
+    if (!Array.isArray(profile.unlockedBlueprintsV32)) profile.unlockedBlueprintsV32 = [];
+    if (bpId && !profile.unlockedBlueprintsV32.includes(bpId)) {
+      profile.unlockedBlueprintsV32.push(bpId);
+      const found = ALL_LOCKABLE_BPS.find(x => x.bpId === bpId);
+      return found ? found.name : bpId;
+    }
+    const nextLocked = ALL_LOCKABLE_BPS.find(x => !profile.unlockedBlueprintsV32.includes(x.bpId));
+    if (nextLocked) {
+      profile.unlockedBlueprintsV32.push(nextLocked.bpId);
+      return nextLocked.name;
+    }
+    profile.coins = (profile.coins || 0) + 25;
+    return '全图纸已集齐(折算+25🪙)';
+  }
+
+  function pickNextRewardBp() {
+    const next = ALL_LOCKABLE_BPS.find(x => !hasBpV32(x.bpId));
+    return next ? next : { bpId: '', name: '悬赏赏金 +28🪙' };
+  }
+
+  function rollDynamicSubQuest(forceFirstApple = false) {
+    const chap = Math.min(profile.unlockedChapter || 1, Math.max(1, profile.selectedChapter || 1));
+    const bm = BIOME_MAPS[chap] || BIOME_MAPS[1];
+    const rw = pickNextRewardBp();
+    if (forceFirstApple || (!profile.questSub && (profile.totalExtractions || 0) === 0)) {
+      profile.questSub = {
+        tpl: 'collect_food',
+        itemId: 'Apple',
+        need: 3,
+        title: '🍎 收集并带回 3 个红苹果',
+        rewardBp: rw.bpId,
+        rewardName: rw.name,
+        coins: 18
+      };
+      profile.lastQuestTpl = 'collect_food';
+      return profile.questSub;
+    }
+    const templates = [
+      { tpl:'collect_food', itemId: bm.food, need: 3, title: `🍎 带回 3 份${ITEMS[bm.food].name}` },
+      { tpl:'harvest_tree_rock', itemId: '', need: 3, title: '🪓 挂武器砍树/砍石累计 3 次' },
+      { tpl:'merge_3in1', itemId: '', need: 2, title: '♻️ 制作台完成 2 次三合一或制装' },
+      { tpl:'conveyor_sell', itemId: '', need: 2, title: '⚖️ 拖拽 2 件物资上传送带出售' },
+      { tpl:'slay_monster', itemId: '', need: 2, title: '🗡️ 击败 2 只拦路怪/守箱怪' }
+    ];
+    let pool = templates;
+    if (profile.lastQuestTpl && Math.random() < 0.80) {
+      pool = templates.filter(t => t.tpl !== profile.lastQuestTpl);
+    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    profile.lastQuestTpl = chosen.tpl;
+    profile.questSub = {
+      tpl: chosen.tpl,
+      itemId: chosen.itemId,
+      need: chosen.need,
+      title: chosen.title,
+      rewardBp: rw.bpId,
+      rewardName: rw.name,
+      coins: 20
+    };
+    saveProfile();
+    return profile.questSub;
+  }
+
+  function ensureProfileV32Fields() {
+    ['woods','flints','cloths','furs','planks','canvases','alloys'].forEach(k => {
+      if (typeof profile[k] !== 'number') profile[k] = (k === 'woods' || k === 'flints' || k === 'cloths') ? 2 : 0;
+    });
+    if (!Array.isArray(profile.ownedWeapons)) profile.ownedWeapons = [{ uid: 1, wepId: 'StoneAxe', dur: 18 }];
+    if (!Array.isArray(profile.ownedClothes)) profile.ownedClothes = [];
+    if (typeof profile.nextGearUid !== 'number') profile.nextGearUid = 20;
+    if (typeof profile.carryWeaponOn !== 'boolean') profile.carryWeaponOn = true;
+    if (typeof profile.wearClothOn !== 'boolean') profile.wearClothOn = true;
+    if (!Array.isArray(profile.unlockedBlueprintsV32)) {
+      profile.unlockedBlueprintsV32 = ['bp_m3_apple','bp_m3_wood','bp_m3_rubber','bp_m3_scrap','bp_m3_flint','bp_wep_stoneaxe','bp_wep_flintpick','bp_wep_scrapblade','bp_cloth_shirt'];
+    }
+    if (typeof profile.questMainIdx !== 'number') profile.questMainIdx = 0;
+    if (typeof profile.freeRerollLeft !== 'number') profile.freeRerollLeft = 1;
+    if (!profile.questSub) rollDynamicSubQuest((profile.totalExtractions || 0) === 0);
+  }
+  ensureProfileV32Fields();
+
+  function getEquippedGarageWeapon() {
+    if (!profile.carryWeaponOn) return null;
+    const found = (profile.ownedWeapons || []).find(w => w.uid === profile.equippedWeaponUid && w.dur > 0);
+    if (found) return found;
+    const any = (profile.ownedWeapons || []).find(w => w.dur > 0);
+    if (any) { profile.equippedWeaponUid = any.uid; return any; }
+    return null;
+  }
+  function getEquippedGarageCloth() {
+    if (!profile.wearClothOn) return null;
+    const found = (profile.ownedClothes || []).find(c => c.uid === profile.equippedClothUid && c.dur > 0);
+    if (found) return found;
+    const any = (profile.ownedClothes || []).find(c => c.dur > 0);
+    if (any) { profile.equippedClothUid = any.uid; return any; }
+    return null;
+  }
+
 
   // GDD V2.3 Sec 13A: Character Level & Mold / Vehicle Blueprint Helpers
   function getCharLevel(expOverride = null) {
@@ -1753,8 +2071,26 @@
       this.scrappedMidRunVeh = '';
       this.scrappedAtDist = 0;
 
-      const visorEndurance = hasVisorCardEquipped('Endurance') ? 10 : 0;
-      const startMaxE = 100 + VEH_UPG_MAX_HEART[this.vehLv] + visorEndurance;
+      ensureProfileV32Fields();
+      const eqWep = getEquippedGarageWeapon();
+      this.holsterWep = eqWep ? { uid: eqWep.uid, wepId: eqWep.wepId, dur: eqWep.dur, maxDur: WEAPONS[eqWep.wepId].maxDur, purchasedThisStop: false } : null;
+      const eqCloth = getEquippedGarageCloth();
+      this.wornCloth = eqCloth ? { uid: eqCloth.uid, clothId: eqCloth.clothId, dur: eqCloth.dur, maxDur: CLOTHES[eqCloth.clothId].maxDur, bonusHeart: CLOTHES[eqCloth.clothId].bonusHeart } : null;
+      this.treesChoppedRun = 0;
+      this.rocksMinedRun = 0;
+      this.merged3CountRun = 0;
+      this.conveyorSoldRun = 0;
+      this.questShieldId = -1;
+      this.questShieldTimer = 0;
+      this.mergeTrayIds = [];
+      this.outboundBeltLots = [];
+      this.beltScrollPx = 0;
+      this.yForkSign = null;
+      this.resourceNodes = [];
+
+      const visorEndurance = hasVisorCardEquipped('Endurance') ? 15 : 0;
+      const clothBonus = this.wornCloth ? this.wornCloth.bonusHeart : 0;
+      const startMaxE = 100 + VEH_UPG_MAX_HEART[this.vehLv] + visorEndurance + clothBonus;
       this.chapter = customChap || Math.min(profile.unlockedChapter, Math.max(1, profile.selectedChapter));
       this.running = true; this.settlingExit = false; this.outcome = 'Running'; this.report = null;
       this.tick = 0; this.dist = 0; this.fog = 6.5; this.energy = startMaxE; this.maxEnergy = startMaxE; this.slowTimer = 0;
@@ -1883,10 +2219,46 @@
 
       // GDD V2.3 Relay Stations are at 400m (Craft + 200m Ramp), 850m (Craft + Auction + 350m Ramp), 1350m (Craft + Auction + 500m Ramp)!
       // Plus optional mid-segment roadside camp bays at 285m & 720m so players can also stop mid-segment if desired.
+      const bm = BIOME_MAPS[chap] || BIOME_MAPS[1];
+      // Ensure Biome-distinct food & quest-guaranteed apples/foods spawn generously!
+      const qSub = profile.questSub;
+      const questFoodId = (qSub && qSub.tpl === 'collect_food' && qSub.itemId) ? qSub.itemId : bm.food;
+      this.scatters.forEach((sc, idx) => {
+        if (ITEMS[sc.item] && ITEMS[sc.item].cat === 'food' && idx % 2 === 0) sc.item = bm.food;
+      });
+      // Guarantee >=4 quest target foods in first 400m so 3-item collection quests are 100% achievable!
+      [42, 106, 192, 302].forEach((qd, qi) => {
+        this.scatters.push({ id: scId++, dist: qd, side: qi % 2 === 0 ? -1 : 1, item: questFoodId, done: false, tutorial: false });
+      });
+      this.scatters.sort((a, b) => a.dist - b.dist);
+
+      // V3.2 PRO: Roadside 3D Choppable Trees & Mineable Rocks + Y-Fork Branch Nodes (150m, 580m, 1010m)!
+      this.yForks = [
+        { dist: 150, resolved: false, choice: 0, leftLbl: '⬅ 左岔：🌲林果食材道', rightLbl: '➡ 右岔：🪨矿岩守箱道' },
+        { dist: 580, resolved: false, choice: 0, leftLbl: '⬅ 左岔：🌲古木麻布道', rightLbl: '➡ 右岔：🪨富矿晶核道' },
+        { dist: 1010,resolved: false, choice: 0, leftLbl: '⬅ 左岔：🌲秘林补给道', rightLbl: '➡ 右岔：🪨重矿精铁道' }
+      ];
+      this.resourceNodes = [
+        { id:1,  kind:'tree', dist:48,   side:-1, hp:1, maxHp:1, done:false, hitFlash:0, title:'果林枯松' },
+        { id:2,  kind:'rock', dist:96,   side:1,  hp:1, maxHp:1, done:false, hitFlash:0, title:'燧石岩簇' },
+        { id:3,  kind:'tree', dist:174,  side:-1, hp:1, maxHp:1, done:false, hitFlash:0, title:'茂盛麻皮树' },
+        { id:4,  kind:'rock', dist:182,  side:1,  hp:1, maxHp:1, done:false, hitFlash:0, title:'富铁燧石岩' },
+        { id:5,  kind:'tree', dist:286,  side:-1, hp:1, maxHp:1, done:false, hitFlash:0, title:'路旁老松木' },
+        { id:6,  kind:'rock', dist:356,  side:1,  hp:1, maxHp:1, done:false, hitFlash:0, title:'裸露铜铁矿' },
+        { id:7,  kind:'tree', dist:492,  side:-1, hp:1, maxHp:1, done:false, hitFlash:0, title:'菌隧古藤树' },
+        { id:8,  kind:'rock', dist:538,  side:1,  hp:1, maxHp:1, done:false, hitFlash:0, title:'紫铜矿晶簇' },
+        { id:9,  kind:'tree', dist:635,  side:-1, hp:1, maxHp:1, done:false, hitFlash:0, title:'硬质铁桦木' },
+        { id:10, kind:'rock', dist:725,  side:1,  hp:1, maxHp:1, done:false, hitFlash:0, title:'精铁矿石堆' },
+        { id:11, kind:'tree', dist:942,  side:-1, hp:1, maxHp:1, done:false, hitFlash:0, title:'高寒冷杉木' },
+        { id:12, kind:'rock', dist:1120, side:1,  hp:1, maxHp:1, done:false, hitFlash:0, title:'钛金晶核岩' }
+      ];
+
+      // 260m Roadside Campfire 3-in-1 Workbench + 400m / 850m / 1350m Full Relay Stations (All with 3-in-1, Weapon/Cloth Forge & Conveyor Belt Auction!)
       this.stations = [
-        { id:1, dist:400,  side:-1, lane:0, kind:'relay', rampM:200, expGain:100, hasAuction:false, title:'400m 第一驿站', passed:false },
-        { id:2, dist:850,  side:-1, lane:0, kind:'relay', rampM:350, expGain:220, hasAuction:true,  title:'850m 第二驿站', passed:false },
-        { id:3, dist:1350, side:-1, lane:0, kind:'relay', rampM:500, expGain:360, hasAuction:true,  title:'1350m 终点驿站', passed:false }
+        { id:99, dist:260,  side:-1, lane:0, kind:'campfire', rampM:0,   expGain:0,   hasAuction:false, title:'260m 路边篝火三合一台', passed:false },
+        { id:1,  dist:400,  side:-1, lane:0, kind:'relay',    rampM:200, expGain:120, hasAuction:true,  title:'400m 第一驿站(三合一/制装/传送带)', passed:false },
+        { id:2,  dist:850,  side:-1, lane:0, kind:'relay',    rampM:350, expGain:240, hasAuction:true,  title:'850m 第二驿站(三合一/制装/传送带)', passed:false },
+        { id:3,  dist:1350, side:-1, lane:0, kind:'relay',    rampM:500, expGain:380, hasAuction:true,  title:'1350m 终点驿站(三合一/制装/传送带)', passed:false }
       ];
 
       // GDD V2.3 Sec 08 & 22 Chests (80m TutorialBlue/BlueSupply, 200m FirstBikeToolbox/YellowToolbox, 320m RedRescue, 470m Blue, 560m Dual, 660m BlackMachine...)
@@ -2370,7 +2742,7 @@
       return true;
     },
 
-    // V3.1 Core Interaction: One-Tap Direct Food Eating right inside the 2D Physics Backpack!
+    // V3.1 + V3.2 Core Interaction: One-Tap Direct Food Eating inside 2D Backpack + 0.8s Amber Shield on Quest-Critical Foods!
     eatBagFoodById(instanceId) {
       if (!this.running || this.repackActive) return false;
       const it = this.bag.items.find(x => x.instanceId === instanceId && this.bag.isSim(x) && x.spec.cat === 'food');
@@ -2379,11 +2751,180 @@
         showToast(`❤️ 当前体力已满，【${it.spec.name}】留在包内备用，掉体力或归零时点击即可恢复！`, 2200);
         return false;
       }
+      const qs = profile.questSub;
+      if (!this.exhaustedWaitingFood && qs && qs.tpl === 'collect_food' && qs.itemId === it.id) {
+        const cnt = this.bag.countType(it.id);
+        if (cnt <= qs.need && (this.questShieldId !== it.instanceId || this.questShieldTimer <= 0)) {
+          this.questShieldId = it.instanceId;
+          this.questShieldTimer = 1.2;
+          sfx.play('click');
+          const p0 = bagCmToScreen(it.x, it.y);
+          pushFloatText(`🛡 任务目标(${cnt}/${qs.need})! 再点一次吃掉`, p0.x, p0.y - 22, '#fbbf24');
+          showToast(`🛡【${it.spec.name}】是当前图纸悬赏目标(${cnt}/${qs.need})！1.2秒内再点一次可强制吃掉救急`, 2200);
+          return false;
+        }
+      }
+      this.questShieldId = -1; this.questShieldTimer = 0;
       const p = bagCmToScreen(it.x, it.y);
       const sp = it.spec;
       this.bag.removeByInstanceId(it.instanceId);
       this.bag.wakeAll();
       return this.eatFoodSpec(sp, false, p.x, p.y);
+    },
+
+    // === V3.2 PRO: Clothing Non-Lethal Durability Wear & Cap-Clamp State Machine ===
+    applyClothingWear(amt, isHit = false) {
+      if (!this.wornCloth || amt <= 0) return;
+      this.wornCloth.dur = Math.max(0, this.wornCloth.dur - amt);
+      if (this.wornCloth.dur <= 0.01) {
+        const brokenName = CLOTHES[this.wornCloth.clothId].name;
+        const lostBonus = this.wornCloth.bonusHeart;
+        const brokenUid = this.wornCloth.uid;
+        this.wornCloth = null;
+        profile.ownedClothes = (profile.ownedClothes || []).filter(c => c.uid !== brokenUid);
+        saveProfile();
+        // Cap-Clamp Non-Lethal Rule: ONLY clamp overflow above new MaxE, NEVER subtract from low HP!
+        this.maxEnergy = Math.max(100, this.maxEnergy - lostBonus);
+        this.energy = Math.min(this.energy, this.maxEnergy);
+        sfx.play('clink');
+        pushFloatText(`👕 ${brokenName}磨损破损! 上限回落至${this.maxEnergy}(当前体力保留!)`, REF_W * 0.5, 265, '#38bdf8');
+        showToast(`👕【${brokenName}】耐久耗尽破损！体力上限回落至 ${this.maxEnergy}（非致死保护：当前剩余体力一滴不扣）！`, 3000);
+      }
+    },
+
+    equipClothMidRun(clothId, dur = null, fromBagInstanceId = -1) {
+      const cs = CLOTHES[clothId];
+      if (!cs) return false;
+      // If currently wearing clothes, fold old clothes into garage storage safely
+      if (this.wornCloth) {
+        this.maxEnergy = Math.max(100, this.maxEnergy - this.wornCloth.bonusHeart);
+        this.energy = Math.min(this.energy, this.maxEnergy);
+        const existing = (profile.ownedClothes || []).find(c => c.uid === this.wornCloth.uid);
+        if (existing) existing.dur = Math.max(1, Math.round(this.wornCloth.dur));
+      }
+      if (fromBagInstanceId >= 0) this.bag.removeByInstanceId(fromBagInstanceId);
+      const uid = profile.nextGearUid++;
+      const useDur = dur !== null ? dur : cs.maxDur;
+      profile.ownedClothes.push({ uid, clothId, dur: useDur });
+      profile.equippedClothUid = uid;
+      profile.wearClothOn = true;
+      saveProfile();
+      // Mid-run equip raises MaxE cap ONLY (anti-toggle-heal exploit lock!)
+      this.wornCloth = { uid, clothId, dur: useDur, maxDur: cs.maxDur, bonusHeart: cs.bonusHeart };
+      this.maxEnergy += cs.bonusHeart;
+      sfx.play('craft');
+      pushFloatText(`👕 穿上${cs.name}! 体力上限扩至 ${this.maxEnergy}❤️!`, REF_W * 0.5, 310, '#38bdf8');
+      if (this.activeStation) renderStationPanel();
+      return true;
+    },
+
+    toggleHolsterCarryInRun() {
+      if (this.holsterWep) {
+        // Unequip weapon into backpack (if station/space) or store safely to vehicle rack/warehouse -> switch to Empty Holster Light-Travel (-6% drain)!
+        const w = this.holsterWep;
+        const ex = (profile.ownedWeapons || []).find(x => x.uid === w.uid);
+        if (ex) ex.dur = Math.max(1, Math.round(w.dur));
+        else profile.ownedWeapons.push({ uid: w.uid, wepId: w.wepId, dur: Math.max(1, Math.round(w.dur)) });
+        profile.carryWeaponOn = false;
+        this.holsterWep = null;
+        saveProfile();
+        sfx.play('click');
+        pushFloatText('🍃 已卸下侧挂武器 → 激活【轻装风标 · 耗体-6%】!', 395, 495, '#6ee7b7');
+        showToast('🍃 已将武器收起，切换为【空挂架轻装态（百米耗体降低 6%）】！随时可再点挂架重新挂载！', 2400);
+      } else {
+        // Check backpack for weapon item first, otherwise mount from ownedWeapons
+        const bagWep = this.bag.items.find(it => this.bag.isSim(it) && it.spec.cat === 'weapon' && it.spec.wepId);
+        if (bagWep) {
+          const ws = WEAPONS[bagWep.spec.wepId];
+          const uid = profile.nextGearUid++;
+          const d = bagWep.gearDur || ws.maxDur;
+          this.bag.removeByInstanceId(bagWep.instanceId);
+          profile.ownedWeapons.push({ uid, wepId: ws.id, dur: d });
+          profile.equippedWeaponUid = uid;
+          profile.carryWeaponOn = true;
+          this.holsterWep = { uid, wepId: ws.id, dur: d, maxDur: ws.maxDur, purchasedThisStop: !!bagWep.purchasedThisStop };
+          saveProfile();
+          sfx.play('craft');
+          pushFloatText(`${ws.icon} 已挂载 ${ws.name} 到背包旁挂架!`, 395, 495, '#fbbf24');
+        } else {
+          profile.carryWeaponOn = true;
+          const gw = getEquippedGarageWeapon();
+          if (gw) {
+            this.holsterWep = { uid: gw.uid, wepId: gw.wepId, dur: gw.dur, maxDur: WEAPONS[gw.wepId].maxDur, purchasedThisStop: false };
+            saveProfile();
+            sfx.play('craft');
+            pushFloatText(`${WEAPONS[gw.wepId].icon} 重新挂载 ${WEAPONS[gw.wepId].name}!`, 395, 495, '#fbbf24');
+          } else {
+            profile.carryWeaponOn = false;
+            showToast('背包与随车挂架暂无可用武器！可在驿站/车库工作台用木材+燧石/废料锻造，或在传送带购买！', 2600);
+          }
+        }
+      }
+      if (this.activeStation) renderStationPanel();
+    },
+
+    damageHolsterWeapon(cost, actionLbl = '') {
+      if (!this.holsterWep) return;
+      this.holsterWep.dur = Math.max(0, this.holsterWep.dur - cost);
+      const ex = (profile.ownedWeapons || []).find(x => x.uid === this.holsterWep.uid);
+      if (ex) ex.dur = Math.round(this.holsterWep.dur);
+      if (this.holsterWep.dur <= 0) {
+        const ws = WEAPONS[this.holsterWep.wepId];
+        profile.ownedWeapons = (profile.ownedWeapons || []).filter(x => x.uid !== this.holsterWep.uid);
+        this.holsterWep = null;
+        saveProfile();
+        sfx.play('clink');
+        pushFloatText(`💥 ${ws.name}耐久耗尽崩刃! 自动切回轻装态`, 380, 480, '#ff7668');
+        showToast(`💥【${ws.name}】耐久已耗尽报废！可在驿站用刚采到的木材/矿石锻造新武器！`, 2800);
+      } else {
+        saveProfile();
+      }
+    },
+
+    // === V3.2 PRO: Chop Roadside Trees 🌲 & Mine Roadside Rocks 🪨 with Side-Holster Weapon! ===
+    harvestResourceNode(node, sx = null, sy = null) {
+      if (!node || node.done || !this.running || this.activeChest || this.activeStation) return false;
+      if (!this.holsterWep) {
+        sfx.play('click');
+        showToast(`🍃 当前为【空挂架轻装态(-6%耗体)】未携带武器！点击右侧【背包旁挂架】挂载斧/镐即可${node.kind === 'tree' ? '砍树爆原木+麻布' : '砍石爆燧石+铜铁矿'}！`, 2700);
+        return false;
+      }
+      const ws = WEAPONS[this.holsterWep.wepId];
+      const isTree = node.kind === 'tree';
+      const durCost = isTree ? ws.treeCost : ws.rockCost;
+      const isSpec = (isTree && ws.spec === 'tree') || (!isTree && ws.spec === 'rock');
+
+      node.done = true;
+      node.hitFlash = 0.2;
+      const p = projectRoad(node.side * 1.56, Math.max(0.6, node.dist - this.dist), 0.7);
+      const fx = sx ?? p.x, fy = sy ?? p.y;
+      pushSlashArc(fx, fy, isSpec ? 2 : 0, isSpec);
+      sfx.play(isSpec ? 'crit' : 'melee');
+
+      const drops = [];
+      if (isTree) {
+        this.treesChoppedRun = (this.treesChoppedRun || 0) + 1;
+        drops.push('WoodBranch', 'FiberCloth');
+        if (isSpec) drops.push('WoodBranch'); // Axe specialist bonus!
+      } else {
+        this.rocksMinedRun = (this.rocksMinedRun || 0) + 1;
+        const chapMetal = this.chapter >= 2 ? 'Copper2' : 'Scrap6';
+        drops.push('FlintStone', chapMetal);
+        if (isSpec) drops.push(this.chapter >= 3 ? 'Gear' : 'FlintStone'); // Pickaxe specialist bonus!
+      }
+
+      drops.forEach((itemId, idx) => {
+        this.bag.dropRewardIntoBag(`Harv:${node.id}:${idx}:${this.tick}`, itemId, (idx - (drops.length - 1) * 0.5) * 6.5);
+      });
+
+      const dropNames = drops.map(k => ITEMS[k].short).join('+');
+      pushFloatText(
+        `${ws.icon}${isTree ? '砍树' : '凿石'}${isSpec ? '专精!' : '(逆克制耗耐久)'} +${dropNames} (-${durCost}耐久)`,
+        Math.max(110, Math.min(REF_W - 110, fx)), Math.max(155, fy - 24),
+        isSpec ? '#4ade80' : '#fbbf24'
+      );
+      this.damageHolsterWeapon(durCost, isTree ? '砍树' : '砍石');
+      return true;
     },
 
     requestDockStation(st) {
@@ -2529,162 +3070,298 @@
       return true;
     },
 
-    // GDD V2.3 Sec 14: Player Consignment Lots at 850m & 1350m Relay Stations (Won goods ship to Home Inbox!)
-    generateAuctionLots(st) {
-      const charLv = getCharLevel();
-      const lot1Item = (charLv < 4 && (profile.rubber || 0) < 4) ? 'Rubber2' : 'Tire';
-      const lot2Item = (charLv >= 3 && (profile.harnesses || 0) < 2) ? 'WireHarness' : 'SteelPipe';
-      const lot3Item = (profile.repairKits || 0) === 0 ? 'RepairKit' : 'CompressedRation';
-
-      const makeLot = (idx, itemId, disc) => {
-        const sp = ITEMS[itemId];
-        const base = Math.max(8, Math.round((sp.baseCoin || 18) * disc));
-        const seller = AUCTION_NPCS[(st.id + idx) % AUCTION_NPCS.length];
-        const rival = AUCTION_NPCS[(st.id + idx + 2) % AUCTION_NPCS.length];
-        return {
-          lotId: idx + 1,
-          seller,
-          rival,
-          itemId,
-          curBid: base,
-          buyout: Math.round(base * 1.65) + 4,
-          rivalMax: Math.round(base * 1.32),
-          frozenByPlayer: 0,
-          leader: 'rival',
-          leaderName: rival.split('·')[1],
-          timer: 12.0 + idx * 3.0,
-          extendCount: 0,
-          rivalWait: 1.5,
-          status: 'open' // 'open' | 'won' | 'lost'
-        };
-      };
-
-      this.auctionLots = [
-        makeLot(0, lot1Item, 0.85),
-        makeLot(1, lot2Item, 0.88),
-        makeLot(2, lot3Item, 0.82)
-      ];
-    },
-
-    tickAuction(dt) {
-      if (!this.activeStation || !this.activeStation.hasAuction || frozenForShot) return;
-      let structuralChange = false;
-      for (const lot of this.auctionLots) {
-        if (lot.status !== 'open') continue;
-        lot.timer -= dt;
-        if (lot.leader === 'player' && lot.curBid < lot.rivalMax) {
-          lot.rivalWait -= dt;
-          if (lot.rivalWait <= 0) {
-            // Sec 14: 被超价立即释放冻结金额!
-            if (lot.frozenByPlayer > 0) {
-              profile.coins += lot.frozenByPlayer;
-              lot.frozenByPlayer = 0;
-              saveProfile();
-            }
-            lot.curBid += 3;
-            lot.leader = 'rival';
-            lot.leaderName = lot.rival.split('·')[1];
-            if (lot.timer < 5.0 && lot.extendCount < 3) { lot.timer += 5.0; lot.extendCount++; }
-            lot.rivalWait = 1.6;
-            sfx.play('click');
-            structuralChange = true;
-          }
-        }
-        if (lot.timer <= 0) {
-          lot.timer = 0;
-          if (lot.leader === 'player') {
-            this.completeLotWin(lot, lot.curBid, true);
-          } else {
-            lot.status = 'lost';
-          }
-          structuralChange = true;
-        }
+    // === V3.2 PRO: 3-in-1 Synthesis (3x Same Low -> 1x High), Weapon/Clothing Forge & Dual-Track Rolling Conveyor Belt ===
+    getAvailable3In1InBag() {
+      const counts = {};
+      for (const it of this.bag.items) {
+        if (this.bag.isSim(it)) counts[it.id] = (counts[it.id] || 0) + 1;
       }
-      if (structuralChange) renderStationPanel();
-      else updateAuctionTimersInPlace();
+      return THREE_IN_ONE_CHAINS.map(ch => ({
+        chain: ch,
+        unlocked: ch.starter || hasBpV32(ch.bpId),
+        have: counts[ch.inId] || 0,
+        canMerge: (ch.starter || hasBpV32(ch.bpId)) && (counts[ch.inId] || 0) >= 3 && this.energy > 1.05
+      }));
     },
 
-    bidOnAuctionLot(lotId, isBuyout = false) {
-      const lot = this.auctionLots.find(l => l.lotId === lotId && l.status === 'open');
-      if (!lot) return;
-      const targetPrice = isBuyout ? lot.buyout : (lot.leader === 'player' ? lot.curBid + 1 : lot.curBid + 3);
-      const extraNeed = Math.max(0, targetPrice - (lot.frozenByPlayer || 0)); // Sec 14: 自己加价只补差额
-      if (profile.coins < extraNeed) {
-        showToast(`🪙 公路币不足（还差 ${extraNeed - profile.coins}🪙）！可切到【卖库存/预约上架】换币！`);
-        return;
+    addBagItemToMergeTray(instanceId) {
+      if (!this.activeStation) return false;
+      const it = this.bag.items.find(x => x.instanceId === instanceId && this.bag.isSim(x));
+      if (!it) return false;
+      const ch = THREE_IN_ONE_CHAINS.find(c => c.inId === it.id);
+      if (!ch) {
+        showToast(`【${it.spec.name}】不是基础三合一原料（可切到【传送带拍卖】拖上带出售）！`, 2200);
+        return false;
       }
-      profile.coins -= extraNeed;
-      lot.frozenByPlayer = (lot.frozenByPlayer || 0) + extraNeed;
-      saveProfile();
-
-      if (isBuyout) {
-        this.completeLotWin(lot, targetPrice, true);
-      } else {
-        lot.curBid = targetPrice;
-        lot.leader = 'player';
-        lot.leaderName = '你(已冻结出价)';
-        lot.rivalWait = 1.35;
-        // Sec 14: 最后 5 秒出现新高价时顺延 5 秒，最多 3 次
-        if (lot.timer < 5.0 && lot.extendCount < 3) { lot.timer += 5.0; lot.extendCount++; }
-        sfx.play('click');
+      if (!ch.starter && !hasBpV32(ch.bpId)) {
+        showToast(`🔒 尚未通过悬赏任务解锁【${ch.name}】三合一图纸！`, 2300);
+        return false;
       }
-      renderStationPanel();
-    },
-
-    completeLotWin(lot, finalPrice, alreadyFrozen = false) {
-      if (!alreadyFrozen) {
-        if (profile.coins < finalPrice) { lot.status = 'lost'; return; }
-        profile.coins -= finalPrice;
+      if (this.mergeTrayIds.length > 0) {
+        const first = this.bag.items.find(x => x.instanceId === this.mergeTrayIds[0]);
+        if (!first || first.id !== it.id) this.mergeTrayIds = [];
       }
-      lot.frozenByPlayer = 0;
-      lot.curBid = finalPrice;
-      lot.status = 'won';
-      lot.leader = 'player';
-      lot.leaderName = '已寄往家中收件箱✓';
-      // Sec 14 & 19: 中标的货物进家中收件箱，途中买来的口粮和修理包本局不能隔空使用!
-      profile.homeInbox.push({ itemId: lot.itemId, count: 1, fromSeller: lot.seller });
-      saveProfile();
-      sfx.play('coin');
-      showToast(`📬 竞拍成交！花费 ${finalPrice}🪙 拍得【${ITEMS[lot.itemId].name}】，已送入【家中车库收件箱】（到家取货）！`, 2800);
-      pushFloatText(`📬 拍得 ${ITEMS[lot.itemId].short} → 已寄回家!`, REF_W * 0.5, 492, '#58d6a3');
-    },
-
-    computeSellQuote(it) {
-      const base = it.spec.baseCoin || 12;
-      const mult = it.spec.crafted ? 1.25 : 1.0;
-      return Math.max(5, Math.round(base * mult));
-    },
-
-    // Sec 14: Sell Home Warehouse Stock immediately (5% ceil fee!)
-    sellHomeWarehouseStock(stockKey, itemLabel, grossPrice) {
-      if ((profile[stockKey] || 0) <= 0) return false;
-      profile[stockKey]--;
-      const fee = Math.max(1, Math.ceil(grossPrice * 0.05));
-      const net = Math.max(1, grossPrice - fee);
-      profile.coins += net;
-      this.auctionEarnedRun += net;
-      saveProfile();
-      sfx.play('coin');
-      showToast(`🪙 家中现货【${itemLabel}】成交 ${grossPrice}🪙（扣5%手续费${fee}🪙），净收 +${net}🪙！`, 2500);
+      if (!this.mergeTrayIds.includes(it.instanceId)) this.mergeTrayIds.push(it.instanceId);
+      sfx.play('grab');
+      if (this.mergeTrayIds.length >= 3) {
+        return this.execute3In1Merge(ch.id);
+      }
       renderStationPanel();
       return true;
     },
 
-    // Sec 14: "出售本趟货：直接从背包拖到‘回家后上架’，货物留在包里并贴上价签。仅生成预约。成功回家并核对实物后才开拍。"
-    toggleConsignBagItem(instanceId) {
-      const it = this.bag.items.find(x => x.instanceId === instanceId && this.bag.isSim(x));
-      if (!it || it.spec.core || it.spec.comm) return false;
-      if (it.consignedCoins > 0) {
-        it.consignedCoins = 0;
-        sfx.play('click');
-        showToast(`已取下【${it.spec.name}】的预约价签`);
+    execute3In1Merge(chainId) {
+      const ch = THREE_IN_ONE_CHAINS.find(c => c.id === chainId);
+      if (!ch) return false;
+      if (!ch.starter && !hasBpV32(ch.bpId)) { showToast('🔒 需先完成动态悬赏任务解锁该三合一图纸！'); return false; }
+      if (this.energy <= 1.05) { showToast('⚠ 体力不足 1❤️，请先点击背包里的食物补体力！'); return false; }
+      const matching = this.bag.items.filter(x => this.bag.isSim(x) && x.id === ch.inId);
+      if (matching.length < 3) { showToast(`背包内【${ITEMS[ch.inId].name}】不足 3 个（当前 ${matching.length}/3）！`); return false; }
+
+      for (let k = 0; k < 3; k++) this.bag.removeByInstanceId(matching[k].instanceId);
+      this.mergeTrayIds = [];
+      this.energy = Math.max(0.2, Math.round((this.energy - 1.0) * 100) / 100);
+      const spawned = this.bag.dropRewardIntoBag(`M3:${this.tick}:${this.merged3CountRun}:${ch.outId}`, ch.outId, 0);
+      if (spawned) spawned.purchasedThisStop = false;
+      this.bag.wakeAll();
+      this.merged3CountRun = (this.merged3CountRun || 0) + 1;
+      this.craftedCountRun++;
+      sfx.play('craft');
+      pushFloatText(`♻️ 三合一成功! 3×${ITEMS[ch.inId].short} → ${ITEMS[ch.outId].short} (省65%空间!)`, REF_W * 0.5, 488, '#4ade80');
+      renderStationPanel();
+      return true;
+    },
+
+    canForgeGearInStation(rec) {
+      if (!rec || (!rec.starter && !hasBpV32(rec.bpId))) return false;
+      if (this.energy <= 1.05) return false;
+      return rec.reqs.every(rq => this.bag.countAnyOf(rq.ids) >= rq.n);
+    },
+
+    forgeGearAtStation(recId) {
+      const rec = GEAR_RECIPES.find(r => r.id === recId);
+      if (!rec || !this.canForgeGearInStation(rec)) return false;
+      rec.reqs.forEach(rq => { for (let k = 0; k < rq.n; k++) this.bag.consumeAnyOf(rq.ids); });
+      this.energy = Math.max(0.2, Math.round((this.energy - 1.0) * 100) / 100);
+      this.merged3CountRun = (this.merged3CountRun || 0) + 1;
+      this.craftedCountRun++;
+
+      if (rec.kind === 'weapon') {
+        const ws = WEAPONS[rec.wepId];
+        const uid = profile.nextGearUid++;
+        profile.ownedWeapons.push({ uid, wepId: ws.id, dur: ws.maxDur });
+        if (!this.holsterWep) {
+          profile.equippedWeaponUid = uid;
+          profile.carryWeaponOn = true;
+          this.holsterWep = { uid, wepId: ws.id, dur: ws.maxDur, maxDur: ws.maxDur, purchasedThisStop: false };
+          saveProfile();
+          sfx.play('craft');
+          showToast(`${ws.icon} 锻造成功！【${ws.name}】已直接挂到背包右侧武器挂架（零占背包空间）！`, 2600);
+          pushFloatText(`${ws.icon} 新武器挂入背包旁挂架: ${ws.name}!`, 380, 495, '#fbbf24');
+        } else {
+          const spItem = this.bag.dropRewardIntoBag(`ForgeWep:${uid}`, rec.outId, 0);
+          if (spItem) spItem.gearDur = ws.maxDur;
+          saveProfile();
+          sfx.play('craft');
+          showToast(`${ws.icon} 锻造出【${ws.name}】已放入背包（可替换挂架武器或拖上传送带卖高价）！`, 2600);
+        }
       } else {
-        const gross = this.computeSellQuote(it);
-        const fee = Math.max(1, Math.ceil(gross * 0.05));
-        it.consignedCoins = Math.max(1, gross - fee);
-        sfx.play('coin');
-        showToast(`🏷 已给包内【${it.spec.name}】贴上预约价签（平安带过家门线即售出净得 +${it.consignedCoins}🪙，掉落或用掉自动取消）！`, 2900);
+        this.equipClothMidRun(rec.clothId);
+        showToast(`👕 裁制并穿戴【${CLOTHES[rec.clothId].name}】！体力上限已提升至 ${this.maxEnergy}❤️！`, 2600);
       }
+      renderStationPanel();
+      return true;
+    },
+
+    // === V3.2 PRO: Dual-Track Rolling Conveyor Belt Auction (18s Dutch Glide + 5s Bid Lock + Unowned Blueprint Spot Buy!) ===
+    generateAuctionLots(st) {
+      // Offer high-value items including UNOWNED-BLUEPRINT Weapons, Stamina-Cap Jackets, Repair Kits & Cross-Map Parts!
+      const candidates = [
+        { itemId:'Wep_IronAxe',   bpId:'bp_wep_ironaxe',  badge:'🪓T2砍树神斧' },
+        { itemId:'Cloth_Jacket',  bpId:'bp_cloth_jacket', badge:'🧥+40❤️体力上限' },
+        { itemId:'Wep_SteelPick', bpId:'bp_wep_steelpick',badge:'⛏️T2碎矿破甲' },
+        { itemId:'RepairKit',     bpId:'',                badge:'🧰修车+30耐久' },
+        { itemId:'FruitPreserve', bpId:'bp_m3_apple',     badge:'🍱扁盒止滚+52❤️' },
+        { itemId:'Cloth_Polar',   bpId:'bp_cloth_polar',  badge:'🥼+65❤️极地神装' },
+        { itemId:'SteelPipe',     bpId:'bp_m3_scrap',     badge:'🔩跨图造车钢件' },
+        { itemId:'WireHarness',   bpId:'bp_m3_copper',    badge:'🔌二图绝缘线束' }
+      ];
+      // Prioritize at least 2 unowned-blueprint items so players can immediately buy things they lack blueprints for!
+      const unowned = candidates.filter(c => c.bpId && !hasBpV32(c.bpId));
+      const others = candidates.filter(c => !unowned.includes(c));
+      const picked = [...unowned.slice(0, 2), ...others].slice(0, 3);
+
+      this.auctionLots = picked.map((c, idx) => {
+        const sp = ITEMS[c.itemId];
+        const rawP = sp.baseCoin || 36;
+        const seller = AUCTION_NPCS[(st.id + idx) % AUCTION_NPCS.length];
+        return {
+          lotId: idx + 1,
+          seller,
+          itemId: c.itemId,
+          bpId: c.bpId,
+          unownedBp: !!(c.bpId && !hasBpV32(c.bpId)),
+          badge: c.badge,
+          rawPrice: rawP,
+          curPrice: rawP,
+          buyout: Math.round(rawP * 1.25),
+          beltElapsed: idx * 3.2, // 0..18s rolling across top belt
+          bidLocked: false,
+          lockTimer: 5.0,
+          leader: 'none',
+          status: 'open'
+        };
+      });
+      if (!this.outboundBeltLots) this.outboundBeltLots = [];
+    },
+
+    // Drag from 2D Physics Backpack (or Weapon Side-Holster) onto the Outbound Conveyor Belt!
+    dropBagItemOntoConveyor(instanceId, fromHolster = false) {
+      if (!this.activeStation || !this.activeStation.hasAuction) return false;
+      let itemId = '', rawP = 12, gearDurRatio = 1.0, itemName = '';
+      if (fromHolster) {
+        if (!this.holsterWep) return false;
+        if (this.holsterWep.purchasedThisStop) {
+          showToast('🛡【商队封签】本站刚从传送带买下的装备可立即使用，禁止在同一站点倒卖刷币（回家入库后次局解封）！', 2800);
+          return false;
+        }
+        const ws = WEAPONS[this.holsterWep.wepId];
+        itemId = ws.itemId;
+        itemName = ws.name;
+        gearDurRatio = this.holsterWep.dur / Math.max(1, ws.maxDur);
+        rawP = Math.ceil((ITEMS[itemId].baseCoin || 36) * (0.35 + 0.65 * gearDurRatio));
+        profile.ownedWeapons = (profile.ownedWeapons || []).filter(w => w.uid !== this.holsterWep.uid);
+        this.holsterWep = null;
+        saveProfile();
+      } else {
+        const it = this.bag.items.find(x => x.instanceId === instanceId && this.bag.isSim(x));
+        if (!it) return false;
+        if (it.spec.core || it.spec.comm) {
+          showToast('⚠ 整车唯一核心件与回声信物不可挂上传送带出售！', 2300);
+          return false;
+        }
+        if (it.purchasedThisStop) {
+          showToast('🛡【商队封签】本站刚从上轨买下的物资可立即点吃/修车/三合一，禁止同站倒卖刷币！', 2800);
+          return false;
+        }
+        itemId = it.id;
+        itemName = it.spec.name;
+        rawP = it.spec.baseCoin || 12;
+        this.bag.removeByInstanceId(it.instanceId);
+        this.bag.wakeAll();
+      }
+
+      const outId = (this.tick || 1) * 10 + (this.outboundBeltLots.length + 1);
+      const willSellAt = 2.2 + Math.random() * 2.6; // Rival traveler grabs it on the rolling belt in ~2.5-4.8s!
+      const hammerGross = Math.max(6, Math.round(rawP * (0.92 + Math.random() * 0.22)));
+      const buyer = AUCTION_NPCS[outId % AUCTION_NPCS.length].split('·')[1];
+      this.outboundBeltLots.unshift({
+        outId, itemId, itemName, rawP,
+        elapsed: 0, sellAt: willSellAt, hammerGross, buyer,
+        status: 'rolling' // 'rolling' | 'sold' | 'salvaged'
+      });
+      this.stationTab = 'buy';
+      sfx.play('grab');
+      pushFloatText(`⬆ ${itemName} 已拖上传送带滚向其他玩家(腾出背包)!`, REF_W * 0.5, 475, '#fbbf24');
+      renderStationPanel();
+      return true;
+    },
+
+    tickAuction(dt) {
+      if (!this.activeStation || !this.activeStation.hasAuction || frozenForShot) return;
+      this.beltScrollPx = ((this.beltScrollPx || 0) + dt * 36) % 44;
+      let changed = false;
+
+      // 1. Inbound Belt: 18s Dutch price glide (0-6s 100%, 6-12s 88%, 12-18s 76%)
+      for (const lot of (this.auctionLots || [])) {
+        if (lot.status !== 'open') continue;
+        lot.beltElapsed += dt;
+        const mult = lot.beltElapsed < 6 ? 1.00 : (lot.beltElapsed < 12 ? 0.88 : 0.76);
+        const newP = Math.max(5, Math.round(lot.rawPrice * mult));
+        if (newP !== lot.curPrice) { lot.curPrice = newP; changed = true; }
+        if (lot.beltElapsed >= 18.0) {
+          // Loop fresh lot onto belt from parallel highway traveler!
+          lot.beltElapsed = 0;
+          lot.curPrice = lot.rawPrice;
+          changed = true;
+        }
+      }
+
+      // 2. Outbound Belt: Player's dragged items rolling to parallel travelers!
+      for (const ob of (this.outboundBeltLots || [])) {
+        if (ob.status !== 'rolling') continue;
+        ob.elapsed += dt;
+        if (ob.elapsed >= ob.sellAt) {
+          ob.status = 'sold';
+          const tax = Math.max(1, Math.ceil(ob.hammerGross * 0.05));
+          const net = Math.max(1, ob.hammerGross - tax);
+          ob.netCoins = net;
+          profile.coins += net;
+          this.auctionEarnedRun += net;
+          this.conveyorSoldRun = (this.conveyorSoldRun || 0) + 1;
+          saveProfile();
+          sfx.play('coin');
+          pushFloatText(`🪙 传送带成交! ${ob.buyer}买走${ob.itemName} +${net}🪙!`, REF_W * 0.5, 468, '#4ade80');
+          changed = true;
+        }
+      }
+      if (changed && this.stationTab === 'buy') renderStationPanel();
+      else updateAuctionTimersInPlace();
+    },
+
+    // Buy item on Inbound Conveyor Belt -> Immediate Equip (Weapon/Clothing) or Drop directly into 2D Backpack (with PurchasedThisStop seal)!
+    buyConveyorLotNow(lotId, useBuyout = false) {
+      const lot = (this.auctionLots || []).find(l => l.lotId === lotId && l.status === 'open');
+      if (!lot) return false;
+      const price = useBuyout ? lot.buyout : lot.curPrice;
+      if (profile.coins < price) {
+        showToast(`🪙 公路币不足（需 ${price}🪙，当前 ${profile.coins}🪙）！把下方背包里多余的物资拖到下轨传送带上即可卖钱！`, 2600);
+        return false;
+      }
+      profile.coins -= price;
+      lot.status = 'won';
+      const sp = ITEMS[lot.itemId];
+      saveProfile();
+      sfx.play('coin');
+
+      if (sp.cat === 'weapon' && sp.wepId) {
+        const ws = WEAPONS[sp.wepId];
+        const uid = profile.nextGearUid++;
+        profile.ownedWeapons.push({ uid, wepId: ws.id, dur: ws.maxDur });
+        if (!this.holsterWep) {
+          profile.equippedWeaponUid = uid; profile.carryWeaponOn = true;
+          this.holsterWep = { uid, wepId: ws.id, dur: ws.maxDur, maxDur: ws.maxDur, purchasedThisStop: true };
+          showToast(`⚡ 传送带抢购成功！虽未获图纸，【${ws.name}】现货已直接挂载到背包旁武器挂架！`, 2800);
+        } else {
+          const bIt = this.bag.dropRewardIntoBag(`ConvBuy:${lot.lotId}:${this.tick}`, lot.itemId, 0);
+          if (bIt) { bIt.purchasedThisStop = true; bIt.gearDur = ws.maxDur; }
+          showToast(`⚡ 已购入【${ws.name}】放入下方物理背包（点右侧挂架可切换挂载）！`, 2600);
+        }
+      } else if (sp.cat === 'clothing' && sp.clothId) {
+        this.equipClothMidRun(sp.clothId);
+        showToast(`⚡ 传送带抢购成功！【${CLOTHES[sp.clothId].name}】已直接穿上，体力上限立即提升至 ${this.maxEnergy}❤️！`, 2800);
+      } else {
+        const bIt = this.bag.dropRewardIntoBag(`ConvBuy:${lot.lotId}:${this.tick}`, lot.itemId, 0);
+        if (bIt) bIt.purchasedThisStop = true;
+        this.bag.wakeAll();
+        showToast(`⚡ 传送带抢购【${sp.name}】已直接落入下方物理背包，现在就能直接点吃/修车/装车（附商队封签防同站转卖）！`, 2800);
+      }
+      saveProfile();
+      renderStationPanel();
+      return true;
+    },
+
+    salvageOutboundNow(outId) {
+      const ob = (this.outboundBeltLots || []).find(x => x.outId === outId && x.status === 'rolling');
+      if (!ob) return false;
+      ob.status = 'salvaged';
+      const net = Math.max(3, Math.floor(ob.rawP * 0.55));
+      ob.netCoins = net;
+      profile.coins += net;
+      this.conveyorSoldRun = (this.conveyorSoldRun || 0) + 1;
+      saveProfile();
+      sfx.play('coin');
+      pushFloatText(`♻️ 末端保底回收 +${net}🪙!`, REF_W * 0.5, 470, '#fde047');
       renderStationPanel();
       return true;
     },
@@ -2773,7 +3450,9 @@
       this.comboResetTimer = 1.4;
       const isFinisher = cIdx === 2;
       const bladeBonus = this.cardCount('BladeEdge');
-      const dmg = (isFinisher ? 2 : 1) + bladeBonus;
+      const wepSpec = this.holsterWep ? WEAPONS[this.holsterWep.wepId] : null;
+      const wepBonus = wepSpec ? Math.max(1, wepSpec.mobDmg - 1) : 0;
+      const dmg = (isFinisher ? 2 : 1) + bladeBonus + wepBonus;
       this.shootCd = 0.16;
       en.hp = Math.max(0, en.hp - dmg);
       en.hitFlash = 0.15;
@@ -2793,7 +3472,12 @@
         profile.coins += 6 * en.level;
         saveProfile();
         sfx.play('coin');
-        pushFloatText(`击倒 Lv.${en.level} 拦路怪! +${6*en.level}🪙 ❤️+${healAmt}`, p.x, p.y - 48, '#58d6a3');
+        if (wepSpec) {
+          this.bag.dropRewardIntoBag(`MobPelt:${en.id}:${this.tick}`, 'FurPelt', -4);
+          if (wepSpec.peltDrop) this.bag.dropRewardIntoBag(`MobJerky:${en.id}:${this.tick}`, 'RoadJerky', 5);
+          this.damageHolsterWeapon(wepSpec.mobCost, '战怪');
+        }
+        pushFloatText(`击倒 Lv.${en.level} 怪! +${6*en.level}🪙${wepSpec ? ' +毛皮' : ''} ❤️+${healAmt}`, p.x, p.y - 48, '#58d6a3');
       }
       return true;
     },
@@ -2837,7 +3521,10 @@
         const isCrit = isWeakOrCounter || isCounterWindow || isComboFinisher;
 
         const bladeBonus = this.cardCount('BladeEdge');
-        dmg = ((isCounterWindow && isComboFinisher) ? 3 : (isCrit ? 2 : 1)) + bladeBonus;
+        const wepSpec = this.holsterWep ? WEAPONS[this.holsterWep.wepId] : null;
+        const armorBonus = (wepSpec && wepSpec.armorBreak && m.level >= 3) ? 2 : 0;
+        const wepDmg = wepSpec ? Math.max(1, wepSpec.mobDmg - 1) + armorBonus : 0;
+        dmg = ((isCounterWindow && isComboFinisher) ? 3 : (isCrit ? 2 : 1)) + bladeBonus + wepDmg;
         this.shootCd = 0.15;
         pushSlashArc(cx, cy, cIdx, isCrit || bladeBonus > 0);
 
@@ -2892,8 +3579,11 @@
             });
           });
         }
-        if (m.level >= 2 && getLockedRecipes().length > 0) {
-          unlockBlueprint();
+        if (this.holsterWep) {
+          const ws = WEAPONS[this.holsterWep.wepId];
+          this.bag.dropRewardIntoBag(`ArenaPelt:${this.tick}`, 'FurPelt', -3);
+          if (ws.peltDrop) this.bag.dropRewardIntoBag(`ArenaMeat:${this.tick}`, 'RoadJerky', 5);
+          this.damageHolsterWeapon(ws.mobCost, '战怪');
         }
       }
     },
@@ -3108,12 +3798,21 @@
           this.beginSettle(this.reachedRelayM || Math.round(this.dist));
         }
       } else {
-        if (!this.relay400Done && this.dist >= 400) {
-          this.enterStationNow(this.stations[0]);
-        } else if (this.seg2 && !this.relay850Done && this.dist >= 850) {
-          this.enterStationNow(this.stations[1]);
-        } else if (this.seg3 && !this.relay1350Done && this.dist >= 1350) {
-          this.enterStationNow(this.stations[2]);
+        const stCamp = this.stations.find(s => s.kind === 'campfire');
+        if (stCamp && !stCamp.passed && this.queuedStationId === stCamp.id && this.dist >= stCamp.dist) {
+          this.enterStationNow(stCamp);
+        } else if (stCamp && !stCamp.passed && this.dist > stCamp.dist + 4) {
+          stCamp.passed = true;
+        }
+        const st400 = this.stations.find(s => s.dist === 400);
+        const st850 = this.stations.find(s => s.dist === 850);
+        const st1350 = this.stations.find(s => s.dist === 1350);
+        if (st400 && !this.relay400Done && this.dist >= 400) {
+          this.enterStationNow(st400);
+        } else if (this.seg2 && st850 && !this.relay850Done && this.dist >= 850) {
+          this.enterStationNow(st850);
+        } else if (this.seg3 && st1350 && !this.relay1350Done && this.dist >= 1350) {
+          this.enterStationNow(st1350);
         }
       }
 
@@ -3153,7 +3852,30 @@
       this.fog = Math.min(10.0, this.fog + dm / 28.0 + (sprinting ? 0.85 * dt : 0));
 
       // GDD V2.3 Sec 07, 15, 16 & 24: Exact Mileage Heart Drain + Split-Step Vehicle Durability Breakdown!
-      const swiftSave = Math.max(0.45, 1 - 0.20 * this.cardCount('SwiftStride')) * (this.walkerBootsOn ? 0.70 : 1.0);
+      const holsterMult = this.holsterWep ? 1.04 : 0.94; // 空挂架不带武器享 -6% 轻装省体，挂武器+4%负重
+      const coldPenalty = (this.chapter === 5 && (!this.wornCloth || this.wornCloth.clothId !== 'PolarCoat')) ? 1.12 : 1.0;
+      const swiftSave = Math.max(0.45, 1 - 0.20 * this.cardCount('SwiftStride')) * (this.walkerBootsOn ? 0.70 : 1.0) * holsterMult * coldPenalty;
+      if (this.wornCloth && dm > 0) this.applyClothingWear((CLOTHES[this.wornCloth.clothId].wear100m / 100) * dm, false);
+      if (this.questShieldTimer > 0) this.questShieldTimer = Math.max(0, this.questShieldTimer - dt);
+      if (!this.onReturnRamp && this.yForks) {
+        for (const yf of this.yForks) {
+          if (!yf.resolved && this.dist >= yf.dist) {
+            yf.resolved = true;
+            yf.choice = this.lane <= 0 ? -1 : 1;
+            if (yf.choice < 0) {
+              const bm = BIOME_MAPS[this.chapter] || BIOME_MAPS[1];
+              this.scatters.push({ id: 8000 + Math.round(yf.dist), dist: yf.dist + 22, side: -1, item: bm.food, done: false, tutorial: false });
+              this.resourceNodes.push({ id: 800 + Math.round(yf.dist), kind: 'tree', dist: yf.dist + 34, side: -1, hp: 1, maxHp: 1, done: false, hitFlash: 0, title: '支线丰茂林木' });
+              pushFloatText('🌲 驶入左岔：生态林果道（林木与食材富集）!', REF_W * 0.5, 226, '#6ee7b7');
+            } else {
+              this.resourceNodes.push({ id: 850 + Math.round(yf.dist), kind: 'rock', dist: yf.dist + 26, side: 1, hp: 1, maxHp: 1, done: false, hitFlash: 0, title: '支线高纯矿岩' });
+              this.scatters.push({ id: 8500 + Math.round(yf.dist), dist: yf.dist + 40, side: 1, item: 'FlintStone', done: false, tutorial: false });
+              pushFloatText('🪨 驶入右岔：工坊矿岩道（矿石与金属富集）!', REF_W * 0.5, 226, '#fcd34d');
+            }
+            this.scatters.sort((a, b) => a.dist - b.dist);
+          }
+        }
+      }
       if (this.hasVehDur && dm > 0) {
         const effWear100 = Math.max(0.05, getVehEffRoadWear100m(this.veh.id, this.vehLv)) * Math.max(0.45, 1 - 0.25 * this.cardCount('IronAegis'));
         const maxRideM = (this.vehDur * 100) / effWear100;
@@ -3444,6 +4166,10 @@
           this.hp = Math.max(0, this.hp - 1);
           pushFloatText(`💔 撞击受伤! 生命 ${this.hp}/3 (无敌保护2.2s)`, REF_W * 0.5, 335, '#ff4d6d');
         }
+        if (this.wornCloth) {
+          const cs = CLOTHES[this.wornCloth.clothId];
+          this.applyClothingWear(cs.hitWear, true);
+        }
         if (this.hasVehDur) {
           const hw = (this.veh.hitWear || 4) * (this.vehWearMult || 1.0);
           this.applyVehicleWear(hw, true);
@@ -3512,6 +4238,67 @@
         notes.push(`🔩 车辆到家耐久：【${this.veh.name}】剩余耐久 ${Math.round(endDur)}/${this.vehMaxDur}。`);
       }
 
+      // 4B. Persist Side-Holster Weapon & Worn Clothing Durability + Settle Dual-Slot Dynamic Blueprint Quests!
+      if (this.holsterWep) {
+        const exW = (profile.ownedWeapons || []).find(w => w.uid === this.holsterWep.uid);
+        if (exW) exW.dur = Math.max(1, Math.round(this.holsterWep.dur));
+        notes.push(`⚔️ 侧挂武器保留：【${WEAPONS[this.holsterWep.wepId].name}】剩余耐久 ${Math.round(this.holsterWep.dur)}/${this.holsterWep.maxDur}。`);
+      }
+      if (this.wornCloth) {
+        const exC = (profile.ownedClothes || []).find(c => c.uid === this.wornCloth.uid);
+        if (exC) exC.dur = Math.max(1, Math.round(this.wornCloth.dur));
+        notes.push(`👕 在身衣服保留：【${CLOTHES[this.wornCloth.clothId].name}】(+${this.wornCloth.bonusHeart}❤️上限) 剩余耐久 ${Math.round(this.wornCloth.dur)}/${this.wornCloth.maxDur}。`);
+      }
+
+      // Check Slot 1 Mainline Blueprint Quest
+      const mq = MAINLINE_QUESTS[Math.min(MAINLINE_QUESTS.length - 1, profile.questMainIdx || 0)];
+      if (mq) {
+        let mProg = 0;
+        if (mq.kind === 'chopOrMerge') mProg = (this.treesChoppedRun || 0) + (this.rocksMinedRun || 0) + (this.merged3CountRun || 0);
+        else if (mq.kind === 'mineOrPart') mProg = (this.rocksMinedRun || 0) + retained.filter(x => x.spec.cat === 'part').length;
+        else if (mq.kind === 'conveyorOrMerge') mProg = (this.conveyorSoldRun || 0) + (this.merged3CountRun || 0);
+        else mProg = (this.monstersSlain || 0) + (this.treesChoppedRun || 0) + (this.rocksMinedRun || 0);
+        if (mProg >= mq.need && (profile.questMainIdx || 0) < MAINLINE_QUESTS.length) {
+          const bpName = unlockBpV32(mq.rewardBp);
+          if (mq.rewardVehLv && profile.charExp < CHAR_LEVEL_EXP[mq.rewardVehLv]) {
+            profile.charExp = CHAR_LEVEL_EXP[mq.rewardVehLv];
+          }
+          profile.questMainIdx = (profile.questMainIdx || 0) + 1;
+          notes.push(`📜【主线图纸任务达成】${mq.title} → 永久解锁【${bpName}】及对应整车蓝图权限！`);
+        }
+      }
+
+      // Check Slot 2 Dynamic Blueprint Quest (e.g. Collect 3 Apples -> Consumes quest apples on Home Gate & rolls a NEW different quest!)
+      const sq = profile.questSub;
+      if (sq) {
+        let sOk = false;
+        if (sq.tpl === 'collect_food') {
+          const matchCnt = retained.filter(x => x.id === sq.itemId).length;
+          if (matchCnt >= sq.need) sOk = true;
+        } else if (sq.tpl === 'harvest_tree_rock') {
+          sOk = ((this.treesChoppedRun || 0) + (this.rocksMinedRun || 0)) >= sq.need;
+        } else if (sq.tpl === 'merge_3in1') {
+          sOk = (this.merged3CountRun || 0) >= sq.need;
+        } else if (sq.tpl === 'conveyor_sell') {
+          sOk = (this.conveyorSoldRun || 0) >= sq.need;
+        } else if (sq.tpl === 'slay_monster') {
+          sOk = (this.monstersSlain || 0) >= sq.need;
+        }
+        if (sOk) {
+          const unlockedName = unlockBpV32(sq.rewardBp);
+          profile.coins += (sq.coins || 18);
+          notes.push(`🎯【动态悬赏任务完成】${sq.title} → 永久点亮新图纸【${unlockedName}】并获赏金 +${sq.coins || 18}🪙！`);
+          rollDynamicSubQuest(false);
+          notes.push(`🔄 悬赏板已刷新下一趟新任务：【${profile.questSub.title}】！`);
+        }
+      }
+      profile.freeRerollLeft = 1;
+      profile.rerollPaidCount = 0;
+      if (this.chapter >= profile.unlockedChapter && profile.unlockedChapter < 5 && exitM >= 400) {
+        profile.unlockedChapter = Math.min(5, profile.unlockedChapter + 1);
+        notes.push(`🗺️ 关卡地图解锁新生态区域：【${BIOME_MAPS[profile.unlockedChapter].code} · ${BIOME_MAPS[profile.unlockedChapter].name}】！`);
+      }
+
       // 5. Retain Physical Cargo & Fulfill "回家后上架" Consignment Orders (Sec 11, 14 & 17)!
       for (const it of retained) {
         if (it.consignedCoins > 0) {
@@ -3527,6 +4314,21 @@
         totG += it.spec.gear || 0;
         totM += it.spec.med || 0;
         totApples += it.spec.apple || 0;
+        if (it.id === 'WoodBranch') profile.woods = (profile.woods || 0) + 1;
+        if (it.id === 'FlintStone') profile.flints = (profile.flints || 0) + 1;
+        if (it.id === 'FiberCloth') profile.cloths = (profile.cloths || 0) + 1;
+        if (it.id === 'FurPelt') profile.furs = (profile.furs || 0) + 1;
+        if (it.id === 'WoodPlank') profile.planks = (profile.planks || 0) + 1;
+        if (it.id === 'FineCanvas') profile.canvases = (profile.canvases || 0) + 1;
+        if (it.id === 'AlloyPlate') profile.alloys = (profile.alloys || 0) + 1;
+        if (it.spec.cat === 'weapon' && it.spec.wepId) {
+          profile.ownedWeapons.push({ uid: profile.nextGearUid++, wepId: it.spec.wepId, dur: it.gearDur || WEAPONS[it.spec.wepId].maxDur });
+          notes.push(`⚔️ 带回武器【${it.spec.name}】存入车库武器架！`);
+        }
+        if (it.spec.cat === 'clothing' && it.spec.clothId) {
+          profile.ownedClothes.push({ uid: profile.nextGearUid++, clothId: it.spec.clothId, dur: CLOTHES[it.spec.clothId].maxDur });
+          notes.push(`👕 带回服装【${it.spec.name}】存入车库衣柜！`);
+        }
         totPipes += it.spec.pipe || 0;
         totTires += it.spec.tire || 0;
         totHarnesses += it.spec.harness || 0;
@@ -3697,6 +4499,19 @@
         this.directStrikeRoadEnemy(best);
         return;
       }
+      // Check nearest roadside Tree or Rock within 34m!
+      if (!this.onReturnRamp && this.resourceNodes) {
+        let bestNode = null, nd = 1e9;
+        for (const rn of this.resourceNodes) {
+          if (rn.done) continue;
+          const ah = rn.dist - this.dist;
+          if (ah >= -1.0 && ah <= 34 && ah < nd) { nd = ah; bestNode = rn; }
+        }
+        if (bestNode) {
+          this.harvestResourceNode(bestNode);
+          return;
+        }
+      }
       if (this.trailer) {
         for (const sw of this.trailer.sweeps) {
           if (sw.done || sw.sirenHp <= 0) continue;
@@ -3725,7 +4540,9 @@
       this.energy -= 6.0; this.sprintTimer = 2.0; this.sprintCd = 7.0; sfx.play('scuff');
     },
     countEdiblesInBag() {
-      return this.bag.countAnyOf(['CannedFood', 'CompressedRation', 'Bread', 'Apple', 'SupplyBottle', 'HerbSalve', 'RoastRation', 'RoadJerky', 'WildBerry']);
+      let n = 0;
+      for (const it of this.bag.items) if (this.bag.isSim(it) && it.spec.cat === 'food') n++;
+      return n;
     },
     trySupply() {
       if (!this.running || this.repackActive) return false;
@@ -3740,11 +4557,10 @@
         : (missing >= 24
           ? ['Bread', 'WildBerry', 'Apple', 'CompressedRation', 'CannedFood', 'SupplyBottle', 'HerbSalve', 'RoadJerky', 'RoastRation']
           : ['SupplyBottle', 'Apple', 'WildBerry', 'Bread', 'CompressedRation', 'CannedFood', 'HerbSalve', 'RoadJerky', 'RoastRation']);
-      for (const id of order) {
-        const found = this.bag.items.find(x => this.bag.isSim(x) && x.id === id);
-        if (found) {
-          return this.eatBagFoodById(found.instanceId);
-        }
+      const anyFoods = this.bag.items.filter(x => this.bag.isSim(x) && x.spec.cat === 'food');
+      if (anyFoods.length > 0) {
+        anyFoods.sort((a, b) => Math.abs((a.spec.eatEnergy || 20) - missing) - Math.abs((b.spec.eatEnergy || 20) - missing));
+        return this.eatBagFoodById(anyFoods[0].instanceId);
       }
       showToast('🎒 背包里暂无可食用的食物！注意拾取路两边的苹果、面包或搜蓝色补给箱！', 2200);
       return false;
@@ -3777,9 +4593,10 @@
   const ctx = canvas.getContext('2d');
   const BAG_FLOOR_Y = 674, HORIZON_Y = 186, PLAYER_Y = 456, ROAD_BOT_Y = 716;
 
-  function getBagScale() { return Math.max(2.75, Math.min(6.15, 214 / Math.max(34, sim.bag.baseInnerW || 34))); }
-  function bagCmToScreen(xCm, yCm) { const sc = getBagScale(); return { x: REF_W * 0.5 + xCm * sc, y: BAG_FLOOR_Y - yCm * sc }; }
-  function screenToBagCm(sx, sy) { const sc = getBagScale(); return { x: (sx - REF_W * 0.5) / sc, y: (BAG_FLOOR_Y - sy) / sc }; }
+  const BAG_CENTER_X = 212;
+  function getBagScale() { return Math.max(2.52, Math.min(5.25, 196 / Math.max(34, sim.bag.baseInnerW || 34))); }
+  function bagCmToScreen(xCm, yCm) { const sc = getBagScale(); return { x: BAG_CENTER_X + xCm * sc, y: BAG_FLOOR_Y - yCm * sc }; }
+  function screenToBagCm(sx, sy) { const sc = getBagScale(); return { x: (sx - BAG_CENTER_X) / sc, y: (BAG_FLOOR_Y - sy) / sc }; }
   function projectRoad(laneFloat, zMeters, heightMeters = 0) {
     const zClamped = Math.max(-6.5, zMeters), persp = 11.0 / (11.0 + zClamped);
     const yGround = HORIZON_Y + (PLAYER_Y - HORIZON_Y) * persp;
@@ -3791,6 +4608,7 @@
   let scatterHandles = [], chestClickBoxes = [], stationClickBoxes = [], enemyClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
   let chestDoneBtnRect = null, chestSlotRects = [], attrCardRects = [], homeRetreatRect = null, quickRepairRect = null, heartEatDropRect = null;
   let monsterBodyRect = null, monsterWeakCircle = null, electricBtnRect = null, ammoBurstBtnRect = null;
+  let resourceNodeClickBoxes = [], weaponHolsterRect = null, holsterToggleRect = null, clothSlotRect = null;
   let strapArmed = false;
   const gearPauseRect = { x: 446, y: 7, w: 34, h: 32 };
   const ptr = {
@@ -4074,7 +4892,20 @@
     chestClickBoxes = [];
     stationClickBoxes = [];
     enemyClickBoxes = [];
+    resourceNodeClickBoxes = [];
     const drawList = [];
+    if (!sim.onReturnRamp && sim.resourceNodes) {
+      for (const rn of sim.resourceNodes) {
+        const rz = rn.dist - sim.dist;
+        if (!rn.done && rz >= -1.0 && rz <= 64) drawList.push({ rz, kind:'resNode', obj:rn });
+      }
+    }
+    if (!sim.onReturnRamp && sim.yForks) {
+      for (const yf of sim.yForks) {
+        const rz = yf.dist - sim.dist;
+        if (!yf.resolved && rz >= 0 && rz <= 68) drawList.push({ rz, kind:'yFork', obj:yf });
+      }
+    }
     if (!sim.onReturnRamp) {
       for (const st of sim.stations) {
         const rz = st.dist - sim.dist;
@@ -4091,7 +4922,63 @@
 
     for (const item of drawList) {
       const rz = item.rz;
-      if (item.kind === 'station') {
+      if (item.kind === 'yFork') {
+        const yf = item.obj;
+        const pL = projectRoad(-1.55, Math.max(0.5, rz), 2.8), pR = projectRoad(1.55, Math.max(0.5, rz), 2.8);
+        const s = pL.scale;
+        const maxSideW = Math.max(68, (pR.x - pL.x) - 10);
+        const bw = Math.min(136, maxSideW, Math.max(76, 138 * s)), bh = Math.max(17, 27 * s);
+        roundRect(ctx, pL.x - bw*0.5, pL.y - bh*0.5, bw, bh, 6*s);
+        ctx.fillStyle = sim.lane <= 0 ? 'rgba(20, 83, 45, 0.96)' : 'rgba(15, 42, 34, 0.88)'; ctx.fill();
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = Math.max(1.2, 2.2*s); ctx.stroke();
+        ctx.fillStyle = '#bbf7d0'; ctx.font = `bold ${Math.max(8.5, Math.round(10.6*s))}px sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(yf.leftLbl, pL.x, pL.y + 0.5, bw - 8);
+
+        roundRect(ctx, pR.x - bw*0.5, pR.y - bh*0.5, bw, bh, 6*s);
+        ctx.fillStyle = sim.lane > 0 ? 'rgba(120, 53, 15, 0.96)' : 'rgba(48, 28, 14, 0.88)'; ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(1.2, 2.2*s); ctx.stroke();
+        ctx.fillStyle = '#fef08a'; ctx.fillText(yf.rightLbl, pR.x, pR.y + 0.5, bw - 8);
+      } else if (item.kind === 'resNode') {
+        const rn = item.obj, isTree = rn.kind === 'tree';
+        const p = projectRoad(rn.side * 1.56, Math.max(0.3, rz), 0), s = p.scale;
+        if (isTree) {
+          // 3D Pine/Forest Tree on Left/Right Shoulder
+          ctx.fillStyle = '#5c3a21';
+          ctx.fillRect(p.x - 5*s, p.y - 26*s, 10*s, 26*s);
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath(); ctx.moveTo(p.x, p.y - 68*s); ctx.lineTo(p.x - 24*s, p.y - 22*s); ctx.lineTo(p.x + 24*s, p.y - 22*s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath(); ctx.moveTo(p.x, p.y - 82*s); ctx.lineTo(p.x - 18*s, p.y - 44*s); ctx.lineTo(p.x + 18*s, p.y - 44*s); ctx.closePath(); ctx.fill();
+        } else {
+          // 3D Faceted Mineral Rock Cluster on Shoulder
+          ctx.fillStyle = '#475569';
+          ctx.beginPath();
+          ctx.moveTo(p.x - 24*s, p.y); ctx.lineTo(p.x - 18*s, p.y - 34*s); ctx.lineTo(p.x + 4*s, p.y - 44*s);
+          ctx.lineTo(p.x + 24*s, p.y - 24*s); ctx.lineTo(p.x + 22*s, p.y); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#fcd34d'; ctx.lineWidth = Math.max(1.2, 2.0*s); ctx.stroke();
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(p.x - 3*s, p.y - 22*s, Math.max(2, 5*s), 0, Math.PI*2); ctx.fill();
+        }
+        if (!sim.activeChest && !sim.activeMonster && !sim.activeStation && rz > 0 && rz <= 38) {
+          const bw = 104, bh = 28;
+          const bx = Math.max(8, Math.min(REF_W - bw - 8, p.x - bw * 0.5)), by = p.y - (isTree ? 86 : 52) * s - 28;
+          resourceNodeClickBoxes.push({ node: rn, x: bx - 10, y: by - 8, w: bw + 20, h: bh + 62 * s + 16 });
+          const armed = !!sim.holsterWep;
+          const ws = armed ? WEAPONS[sim.holsterWep.wepId] : null;
+          const specMatch = ws && ((isTree && ws.spec === 'tree') || (!isTree && ws.spec === 'rock'));
+          roundRect(ctx, bx, by, bw, bh, 8);
+          ctx.fillStyle = armed ? (specMatch ? 'rgba(20, 83, 45, 0.95)' : 'rgba(68, 42, 14, 0.95)') : 'rgba(18, 38, 46, 0.88)';
+          ctx.fill();
+          ctx.strokeStyle = armed ? (specMatch ? '#4ade80' : '#fbbf24') : '#64748b';
+          ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = armed ? '#ffffff' : '#94a3b8';
+          ctx.font = 'bold 10.2px sans-serif'; ctx.textAlign = 'center';
+          const lbl = armed
+            ? `${ws.icon}点此${isTree ? '砍树' : '砍石'}${specMatch ? '(×2)' : ''}`
+            : `🍃未挂武(${isTree ? '树' : '石'})`;
+          ctx.fillText(lbl, bx + bw * 0.5, by + 14);
+        }
+      } else if (item.kind === 'station') {
         const st = item.obj, hasAuc = !!st.hasAuction;
         const pBay = projectRoad(st.side * 1.48, Math.max(0.3, rz), 0);
         const s = pBay.scale, w = 82 * s, h = 56 * s;
@@ -4121,7 +5008,8 @@
           ctx.lineWidth = 1.7; ctx.stroke();
           ctx.fillStyle = hasAuc ? '#9ef5e4' : '#ffd699';
           ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(hasAuc ? `🏁 ${st.dist}m驿站·制作/拍卖` : `🏁 ${st.dist}m驿站·制作/返程`, bx + bw*0.5, by + 14);
+          stationClickBoxes.push({ station: st, x: bx - 10, y: by - 8, w: bw + 20, h: bh + h + 16 });
+          ctx.fillText(st.kind === 'campfire' ? '🔥 点此停靠篝火三合一台' : `🏁 ${st.dist}m驿站·三合一/传送带`, bx + bw*0.5, by + 14);
         }
       } else if (item.kind === 'chest') {
         const ch = item.obj, p = projectRoad(ch.lane, Math.max(0.2, rz), 0);
@@ -4436,8 +5324,19 @@
     ctx.fillStyle = 'rgba(11, 30, 37, 0.94)'; ctx.fillRect(0, 0, REF_W, 44);
     ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f1f6f8';
-    const segTitle = sim.onReturnRamp ? '🏠返程匝道' : (sim.seg3 ? '第三段' : (sim.seg2 ? '第二段' : '第一段'));
-    ctx.fillText(`${CHAPTERS[sim.chapter].tab}·${segTitle}`, 12, 22);
+    const bmTop = BIOME_MAPS[sim.chapter] || BIOME_MAPS[1];
+    const qsTop = profile.questSub;
+    let qProgTxt = '';
+    if (qsTop) {
+      let qp = 0;
+      if (qsTop.tpl === 'collect_food') qp = sim.bag.countType(qsTop.itemId);
+      else if (qsTop.tpl === 'harvest_tree_rock') qp = (sim.treesChoppedRun || 0) + (sim.rocksMinedRun || 0);
+      else if (qsTop.tpl === 'merge_3in1') qp = sim.merged3CountRun || 0;
+      else if (qsTop.tpl === 'conveyor_sell') qp = sim.conveyorSoldRun || 0;
+      else qp = sim.monstersSlain || 0;
+      qProgTxt = ` · 📜${ Math.min(qsTop.need, qp) }/${qsTop.need}`;
+    }
+    ctx.fillText(`${bmTop.code}${qProgTxt}`, 10, 22);
 
     const hpHearts = '♥'.repeat(Math.max(0, sim.hp)) + '♡'.repeat(Math.max(0, 3 - sim.hp));
     const shield = sim.armor > 0 ? ` 🛡${sim.armor}` : '';
@@ -4496,7 +5395,9 @@
       ctx.textAlign = 'left';
       ctx.fillStyle = healGlow ? '#a7f3d0' : (heartDanger ? '#ffffff' : '#ffe3ec');
       ctx.font = 'bold 16.5px sans-serif';
-      ctx.fillText(`❤️ 体力 ${dispE} / ${maxE}`, 136, 63);
+      const clothTag = sim.wornCloth ? ` (+${sim.wornCloth.bonusHeart}👕)` : '';
+      ctx.font = sim.wornCloth ? 'bold 14.5px sans-serif' : 'bold 16px sans-serif';
+      ctx.fillText(`❤️ 体力 ${dispE}/${maxE}${clothTag}`, 130, 63, 158);
 
       // Top-Right Status / Bag Food Action Callout Pill (or Fog H when Chest/Monster panel covers sub-strip)
       const inOverlayCard = !!(sim.activeChest || sim.activeMonster);
@@ -4564,6 +5465,20 @@
         roundRect(ctx, barX + 3, barY + 1.5, Math.max(4, fillW - 6), 4, 2);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
         ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(8, 16, 22, 0.58)';
+      ctx.lineWidth = 1.2;
+      if (sim.wornCloth && maxE > 100) {
+        const clothStartRatio = Math.max(0, (maxE - sim.wornCloth.bonusHeart) / maxE);
+        const cx0 = barX + clothStartRatio * barW;
+        if (curRatio > clothStartRatio) {
+          const cw = Math.max(4, (curRatio - clothStartRatio) * barW);
+          roundRect(ctx, cx0, barY, cw, barH, 5);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx0, barY - 1); ctx.lineTo(cx0, barY + barH + 1); ctx.stroke();
       }
       ctx.strokeStyle = 'rgba(8, 16, 22, 0.58)';
       ctx.lineWidth = 1.2;
@@ -5143,7 +6058,7 @@
     const sc = getBagScale();
     const innerWPx = sim.bag.baseInnerW * sc, baseHPx = sim.bag.baseWallH * sc, bonusHPx = sim.bag.bonusWallH * sc;
     const effHPx = baseHPx + bonusHPx, wtPx = Math.max(6, sim.bag.wallThick * sc);
-    const bagLeftPx = REF_W * 0.5 - innerWPx * 0.5, bagTopPx = BAG_FLOOR_Y - effHPx;
+    const bagLeftPx = BAG_CENTER_X - innerWPx * 0.5, bagTopPx = BAG_FLOOR_Y - effHPx;
 
     ctx.fillStyle = 'rgba(8, 21, 27, 0.84)';
     ctx.fillRect(bagLeftPx, bagTopPx, innerWPx, effHPx);
@@ -5170,7 +6085,7 @@
       ctx.fillRect(bagLeftPx + innerWPx, bagTopPx, wtPx, bonusHPx);
     }
 
-    const balMidPx = REF_W * 0.5 - (sim.bag.partitionCm * 0.5 * sc);
+    const balMidPx = BAG_CENTER_X - (sim.bag.partitionCm * 0.5 * sc);
     const balX = balMidPx + sim.bag.balanceNorm * ((innerWPx - sim.bag.partitionCm * sc) * 0.42);
     ctx.fillStyle = '#6fd9c5';
     ctx.beginPath(); ctx.moveTo(balX, BAG_FLOOR_Y + wtPx + 1); ctx.lineTo(balX - 6, BAG_FLOOR_Y + wtPx + 8); ctx.lineTo(balX + 6, BAG_FLOOR_Y + wtPx + 8); ctx.closePath(); ctx.fill();
@@ -5372,6 +6287,107 @@
       ctx.restore();
     }
 
+    // === V3.2 PRO: Left Clothing Stamina-Cap Card & Right Backpack-Side Weapon Holster ("背包旁边是挂武器的地方 · 可自行选择携不携带") ===
+    clothSlotRect = { x: 8, y: 526, w: 78, h: 148 };
+    roundRect(ctx, clothSlotRect.x, clothSlotRect.y, clothSlotRect.w, clothSlotRect.h, 10);
+    ctx.fillStyle = sim.wornCloth ? 'rgba(12, 46, 66, 0.94)' : 'rgba(12, 26, 34, 0.86)';
+    ctx.fill();
+    ctx.strokeStyle = sim.wornCloth ? '#38bdf8' : 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = sim.wornCloth ? 1.8 : 1.2; ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('👕 在身衣服', clothSlotRect.x + 39, clothSlotRect.y + 15);
+    if (sim.wornCloth) {
+      const cs = CLOTHES[sim.wornCloth.clothId];
+      ctx.font = '20px sans-serif'; ctx.fillStyle = '#fff';
+      ctx.fillText(cs.icon, clothSlotRect.x + 39, clothSlotRect.y + 42);
+      ctx.font = 'bold 9.6px sans-serif'; ctx.fillStyle = '#f1f6f8';
+      ctx.fillText(cs.name.slice(0, 5), clothSlotRect.x + 39, clothSlotRect.y + 64);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText(`上限+${cs.bonusHeart}❤️`, clothSlotRect.x + 39, clothSlotRect.y + 82);
+      const cdPct = Math.max(0, Math.min(1, sim.wornCloth.dur / Math.max(1, cs.maxDur)));
+      roundRect(ctx, clothSlotRect.x + 8, clothSlotRect.y + 94, 62, 7, 3.5);
+      ctx.fillStyle = '#07151d'; ctx.fill();
+      roundRect(ctx, clothSlotRect.x + 8, clothSlotRect.y + 94, Math.max(4, 62 * cdPct), 7, 3.5);
+      ctx.fillStyle = cdPct < 0.25 ? '#ef4444' : '#38bdf8'; ctx.fill();
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 9.2px sans-serif';
+      ctx.fillText(`耐久 ${Math.ceil(sim.wornCloth.dur)}/${cs.maxDur}`, clothSlotRect.x + 39, clothSlotRect.y + 114);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '8.8px sans-serif';
+      ctx.fillText('不占包内空间', clothSlotRect.x + 39, clothSlotRect.y + 133);
+    } else {
+      ctx.font = '18px sans-serif'; ctx.fillStyle = '#64748b';
+      ctx.fillText('👕', clothSlotRect.x + 39, clothSlotRect.y + 46);
+      ctx.font = 'bold 9.5px sans-serif'; ctx.fillStyle = '#94a3b8';
+      ctx.fillText('当前便装', clothSlotRect.x + 39, clothSlotRect.y + 72);
+      ctx.font = '8.8px sans-serif'; ctx.fillStyle = '#6fd9c5';
+      ctx.fillText('工作台/传送带', clothSlotRect.x + 39, clothSlotRect.y + 96);
+      ctx.fillText('做衣服加❤️上限', clothSlotRect.x + 39, clothSlotRect.y + 112);
+    }
+
+    weaponHolsterRect = { x: 342, y: 508, w: 140, h: 166 };
+    holsterToggleRect = { x: 349, y: 641, w: 126, h: 26 };
+    roundRect(ctx, weaponHolsterRect.x, weaponHolsterRect.y, weaponHolsterRect.w, weaponHolsterRect.h, 11);
+    ctx.fillStyle = sim.holsterWep ? 'rgba(42, 26, 12, 0.95)' : 'rgba(12, 42, 44, 0.92)';
+    ctx.fill();
+    ctx.strokeStyle = sim.holsterWep ? '#f59e0b' : '#4ade80';
+    ctx.lineWidth = 2.1; ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = sim.holsterWep ? '#fbbf24' : '#6ee7b7';
+    ctx.font = 'bold 10.6px sans-serif';
+    ctx.fillText('⚔️ 背包旁武器挂架', weaponHolsterRect.x + 70, weaponHolsterRect.y + 15);
+
+    if (sim.holsterWep) {
+      const ws = WEAPONS[sim.holsterWep.wepId];
+      ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText(`${ws.icon} ${ws.name}`, weaponHolsterRect.x + 70, weaponHolsterRect.y + 38);
+      ctx.font = 'bold 9.8px sans-serif'; ctx.fillStyle = '#86efac';
+      ctx.fillText(`${ws.tag} · 零占包格`, weaponHolsterRect.x + 70, weaponHolsterRect.y + 56);
+
+      const wdPct = Math.max(0, Math.min(1, sim.holsterWep.dur / Math.max(1, ws.maxDur)));
+      roundRect(ctx, weaponHolsterRect.x + 12, weaponHolsterRect.y + 68, 116, 9, 4.5);
+      ctx.fillStyle = '#140c04'; ctx.fill();
+      roundRect(ctx, weaponHolsterRect.x + 12, weaponHolsterRect.y + 68, Math.max(6, 116 * wdPct), 9, 4.5);
+      ctx.fillStyle = wdPct <= 0.25 ? '#ef4444' : '#f59e0b'; ctx.fill();
+
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(`耐久 ${Math.ceil(sim.holsterWep.dur)} / ${ws.maxDur}`, weaponHolsterRect.x + 70, weaponHolsterRect.y + 90);
+      ctx.fillStyle = '#fed7aa'; ctx.font = '9.2px sans-serif';
+      ctx.fillText(sim.activeStation && sim.stationTab === 'buy' ? '⬆ 可拖上传送带出售!' : '点树/石/怪或此处挥砍', weaponHolsterRect.x + 70, weaponHolsterRect.y + 111);
+
+      roundRect(ctx, holsterToggleRect.x, holsterToggleRect.y, holsterToggleRect.w, holsterToggleRect.h, 7);
+      ctx.fillStyle = '#1e3a44'; ctx.fill();
+      ctx.strokeStyle = '#6fd9c5'; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = '#9ef5e4'; ctx.font = 'bold 9.6px sans-serif';
+      ctx.fillText('🍃 卸下切轻装(-6%耗)', holsterToggleRect.x + 63, holsterToggleRect.y + 13);
+    } else {
+      ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#6ee7b7';
+      ctx.fillText('🍃 空架 · 轻装态', weaponHolsterRect.x + 70, weaponHolsterRect.y + 44);
+      ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#bbf7d0';
+      ctx.fillText('全程耗体 -6% (×0.94)', weaponHolsterRect.x + 70, weaponHolsterRect.y + 66);
+      ctx.font = '9.2px sans-serif'; ctx.fillStyle = '#94a3b8';
+      ctx.fillText('自主选择不带武器', weaponHolsterRect.x + 70, weaponHolsterRect.y + 88);
+      ctx.fillText('省体力专心跑商护送', weaponHolsterRect.x + 70, weaponHolsterRect.y + 104);
+
+      roundRect(ctx, holsterToggleRect.x, holsterToggleRect.y, holsterToggleRect.w, holsterToggleRect.h, 7);
+      ctx.fillStyle = '#b45309'; ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('⚔️ 点击挂载武器', holsterToggleRect.x + 63, holsterToggleRect.y + 13);
+    }
+
+    // Visual Drag Ghost when dragging a Bag Item or Side-Holster Weapon upward into the Station Workbench / Conveyor Belt!
+    if (sim.activeStation && ptr.active && (ptr.intent === 'rearrActive' || ptr.intent === 'dragHolsterWep') && ptr.curY < 515) {
+      ctx.save();
+      roundRect(ctx, ptr.curX - 58, Math.max(478, ptr.curY - 16), 116, 28, 8);
+      ctx.fillStyle = sim.stationTab === 'buy' ? 'rgba(245, 158, 11, 0.96)' : 'rgba(16, 185, 129, 0.96)';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = '#051b11'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(sim.stationTab === 'buy' ? '⬆ 松手放上传送带卖!' : '⬆ 松手投入三合一槽!', ptr.curX, Math.max(492, ptr.curY - 2));
+      ctx.restore();
+    }
+
     strapBtnRect = null;
     if (sim.bag.strapsBuckled) {
       strapBtnRect = { x: bagLeftPx + innerWPx - 72, y: bagTopPx - 30, w: 88, h: 26 };
@@ -5550,6 +6566,39 @@
     if (inRect(p, electricBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, 'electric'); return; }
     if (inRect(p, ammoBurstBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, 'ammoBurst'); return; }
     if (inRect(p, strapBtnRect)) { ptr.intent = 'ui'; if (sim.bag.strappedId < 0) { strapArmed = !strapArmed; sfx.play('click'); } return; }
+    if (inRect(p, holsterToggleRect)) { ptr.intent = 'ui'; sim.toggleHolsterCarryInRun(); return; }
+    if (inRect(p, weaponHolsterRect)) {
+      if (sim.activeStation && sim.activeStation.hasAuction && sim.holsterWep) {
+        ptr.intent = 'dragHolsterWep';
+        return;
+      }
+      ptr.intent = 'ui';
+      if (sim.holsterWep) sim.tryShoot();
+      else sim.toggleHolsterCarryInRun();
+      return;
+    }
+    if (inRect(p, clothSlotRect)) {
+      ptr.intent = 'ui';
+      const bagCloth = sim.bag.items.find(x => sim.bag.isSim(x) && x.spec.cat === 'clothing' && x.spec.clothId);
+      if (bagCloth) {
+        sim.equipClothMidRun(bagCloth.spec.clothId, null, bagCloth.instanceId);
+      } else if (sim.wornCloth) {
+        const cs = CLOTHES[sim.wornCloth.clothId];
+        showToast(`👕 当前穿戴【${cs.name}】：体力上限 +${cs.bonusHeart}❤️，剩余耐久 ${Math.ceil(sim.wornCloth.dur)}/${cs.maxDur}（破损只截溢血不扣救命血）！`, 2600);
+      } else {
+        showToast('👕 当前便装未穿护衣！可在工作台用麻皮布/毛皮裁制衣服，或在传送带购买成品增加体力上限！', 2600);
+      }
+      return;
+    }
+    if (!sim.activeChest && !sim.activeStation && !sim.activeMonster) {
+      for (const rb of resourceNodeClickBoxes) {
+        if (inRect(p, rb)) {
+          ptr.intent = 'ui';
+          sim.harvestResourceNode(rb.node, p.x, p.y);
+          return;
+        }
+      }
+    }
 
     // V2.5 Interactive Chest Search Tray Slots (Tap to pack / Drag to exact bag spot / Direct-Eat food!)
     if (sim.activeChest && !sim.activeMonster) {
@@ -5758,7 +6807,12 @@
         ptr.crossedMouth = true;
         ptr.lastMouthX = Math.max(sim.bag.leftInnerX + 1.5, Math.min(sim.bag.rightInnerX - 1.5, cm.x));
       } else { ptr.hoverTimer = 0; ptr.flipUsed = false; }
+    } else if (ptr.intent === 'dragHolsterWep') {
+      const obZone = document.getElementById('outboundConveyorDrop');
+      if (obZone) obZone.classList.toggle('drag-over', p.y < 510);
     } else if (ptr.intent === 'rearrActive') {
+      const obZone = document.getElementById('outboundConveyorDrop');
+      if (obZone) obZone.classList.toggle('drag-over', !!(sim.activeStation && p.y < 510));
       if (!sim.isSafeRearrange()) { sim.bag.liftId = -1; ptr.intent = 'none'; return; }
       const cm = screenToBagCm(p.x, p.y);
       if (cm.x >= sim.bag.leftInnerX - 6 && cm.x <= sim.bag.rightInnerX + 6) {
@@ -5874,9 +6928,32 @@
         sim.heldItem = null; sim.bag.releaseHeld(item, dropX, sim.heldAngle, ptr.carryVx);
         if (sim.activeStation) renderStationPanel();
       } else { sim.heldItem.state = 'Lost'; sim.heldItem = null; }
+    } else if (ptr.intent === 'dragHolsterWep') {
+      const obZone = document.getElementById('outboundConveyorDrop');
+      if (obZone) obZone.classList.remove('drag-over');
+      if (sim.activeStation && sim.activeStation.hasAuction && p.y < 512) {
+        sim.dropBagItemOntoConveyor(-1, true);
+      } else if (Math.hypot(p.x - ptr.startX, p.y - ptr.startY) < 14) {
+        showToast('💡 按住右侧挂架武器向上拖入【下轨传送带】即可挂拍出售，或点下方【卸下切轻装】！', 2400);
+      }
     } else if (ptr.intent === 'rearrActive') {
+      const obZone = document.getElementById('outboundConveyorDrop');
+      if (obZone) obZone.classList.remove('drag-over');
       sim.bag.liftId = -1;
-      if ((cm.x < sim.bag.leftInnerX - 6 || cm.x > sim.bag.rightInnerX + 6) && ptr.discardTimer >= 0.30) {
+      if (sim.activeStation && p.y < 512) {
+        if (sim.stationTab === 'buy' && sim.activeStation.hasAuction) {
+          sim.dropBagItemOntoConveyor(ptr.rearrId, false);
+        } else {
+          const bIt = sim.bag.items.find(x => x.instanceId === ptr.rearrId && sim.bag.isSim(x));
+          if (bIt && bIt.spec.cat === 'weapon' && bIt.spec.wepId && !sim.holsterWep) {
+            sim.toggleHolsterCarryInRun();
+          } else if (bIt && bIt.spec.cat === 'clothing' && bIt.spec.clothId) {
+            sim.equipClothMidRun(bIt.spec.clothId, null, bIt.instanceId);
+          } else {
+            sim.addBagItemToMergeTray(ptr.rearrId);
+          }
+        }
+      } else if ((cm.x < sim.bag.leftInnerX - 6 || cm.x > sim.bag.rightInnerX + 6) && ptr.discardTimer >= 0.30) {
         const it = sim.bag.items.find(x => x.instanceId === ptr.rearrId);
         if (it) {
           if ((it.spec.core || it.id === profile.trackedItem) && ptr.confirmDiscardId !== it.instanceId) {
@@ -6069,17 +7146,13 @@
   document.getElementById('tabAuctionBuy').onclick = () => {
     if (!sim.activeStation) return;
     if (!sim.activeStation.hasAuction) {
-      showToast('⚖️ 玩家寄售拍卖行在【850m 第二驿站】与【1350m 终点驿站】开放！');
+      showToast('🔥 260m 路边篝火台专供三合一与制装；前方 400m/850m/1350m 驿站均开放【双轨传送带拍卖站】！');
       return;
     }
     sfx.play('click'); sim.stationTab = 'buy'; renderStationPanel();
   };
   document.getElementById('tabAuctionSell').onclick = () => {
     if (!sim.activeStation) return;
-    if (!sim.activeStation.hasAuction) {
-      showToast('🏷 预约上架与出售库存功能在【850m 第二驿站】与【1350m 终点驿站】开放！');
-      return;
-    }
     sfx.play('click'); sim.stationTab = 'sell'; renderStationPanel();
   };
 
@@ -6089,20 +7162,25 @@
       if (sim.bag.isSim(it)) counts[it.id] = (counts[it.id] || 0) + 1;
     }
     const keys = Object.keys(counts);
-    const u = sim.countBagUnits();
-    if (!keys.length) return '🎒 当前下方物理背包为空';
-    return `🎒 包内原料合计：废料${u.scrap} · 橡胶${u.rubber} · 铜线${u.copper} · 苹果${u.apples}  |  实物：` +
-      keys.map(k => `${ITEMS[k].short}×${counts[k]}`).join(' · ');
+    const wepTxt = sim.holsterWep ? `${WEAPONS[sim.holsterWep.wepId].icon}${WEAPONS[sim.holsterWep.wepId].name}(${Math.ceil(sim.holsterWep.dur)})` : '🍃空架轻装';
+    const clothTxt = sim.wornCloth ? `${CLOTHES[sim.wornCloth.clothId].icon}+${sim.wornCloth.bonusHeart}❤️` : '便装';
+    if (!keys.length) return `⚔️挂架:${wepTxt} · 👕衣:${clothTxt} | 🎒 当前物理背包为空`;
+    return `⚔️${wepTxt} · 👕${clothTxt} | 🎒包内：` + keys.map(k => `${ITEMS[k].short}×${counts[k]}`).join(' · ');
   }
 
   function updateAuctionTimersInPlace() {
     if (elStation.hidden || !sim.activeStation || !sim.activeStation.hasAuction || sim.stationTab !== 'buy') return;
-    const nodes = elStList.querySelectorAll('[data-lot-timer]');
+    const tracks = elStList.querySelectorAll('.belt-track');
+    tracks.forEach((tr, idx) => {
+      tr.style.backgroundPositionX = `${idx === 0 ? Math.round(sim.beltScrollPx || 0) : -Math.round(sim.beltScrollPx || 0)}px`;
+    });
+    const nodes = elStList.querySelectorAll('[data-belt-rem]');
     nodes.forEach(el => {
-      const lid = Number(el.getAttribute('data-lot-timer'));
-      const lot = sim.auctionLots.find(l => l.lotId === lid);
+      const lid = Number(el.getAttribute('data-belt-rem'));
+      const lot = (sim.auctionLots || []).find(l => l.lotId === lid);
       if (lot && lot.status === 'open') {
-        el.textContent = `${lot.timer.toFixed(1)}s 落槌`;
+        const rem = Math.max(0, 18 - lot.beltElapsed);
+        el.textContent = `滚带 ${rem.toFixed(0)}s · ${lot.curPrice}🪙`;
       }
     });
   }
@@ -6110,245 +7188,231 @@
   function renderStationPanel() {
     const st = sim.activeStation;
     if (!st) { elStation.hidden = true; return; }
-    const charLv = getCharLevel();
+    const isCampfire = st.kind === 'campfire';
     const rampM = st.rampM || 200;
     const fc = sim.computeReturnForecast(rampM);
 
-    elStation.style.borderColor = st.hasAuction ? '#6fd9c5' : '#f29f4b';
-    elStTitle.textContent = `🏁 ${st.title}（林遥 ${charLv}级 · 🪙${profile.coins}）`;
-    elStSub.textContent = `进站已冻结黑雾 H (${formatFog(sim.fog)}s) 与里程耗体（不自动补血）· 跨过 ${rampM}m 返程家门线即获 +${st.expGain} EXP`;
+    elStation.style.borderColor = st.hasAuction ? '#38bdf8' : '#f59e0b';
+    elStTitle.textContent = `${isCampfire ? '🔥' : '🏁'} ${st.title}（🪙${profile.coins}）`;
+    elStSub.textContent = `黑雾 H (${formatFog(sim.fog)}s) 与里程耗体已 100% 冻结 · 下方背包食物随时可点吃、物资可向上拖拽投递`;
 
     const btnHome = document.getElementById('btnHomeFromStation');
-    btnHome.textContent = `🏠 驶入${rampM}m返程道`;
+    btnHome.hidden = isCampfire;
+    btnHome.textContent = `🏠 走${rampM}m返程回家`;
     const btnLeave = document.getElementById('btnLeaveStation');
     btnLeave.hidden = st.dist >= 1350;
-    btnLeave.textContent = st.dist === 400 ? '➡ 远行去850m' : '➡ 远行去1350m';
+    btnLeave.textContent = isCampfire ? '🚀 继续前进' : (st.dist === 400 ? '➡ 远行去850m' : '➡ 远行去1350m');
 
-    // Exact Return Ramp Signboard Forecast (GDD V2.3 Sec 11, 18, 19 & Fig 5!)
-    const verdictCol = fc.remHeart > 10 ? '#58d6a3' : (fc.remHeart > 0 ? '#ffd166' : '#ff6b6b');
-    const verdictIcon = fc.remHeart > 10 ? '✓ 返程安全' : (fc.remHeart > 0 ? '⚠ 惊险到家' : '× 爱心不足以到家!');
-    const splitLine = (sim.hasVehDur && fc.walkM > 0.1)
-      ? `拆段预演：${sim.veh.tab}(余${Math.round(sim.vehDur)}耐久)仅能骑 <b>${fc.rideM}m</b> 即报废 + 剩余徒步 <b>${fc.walkM}m</b> → 共需 <b>${fc.needHeart.toFixed(1)}❤️</b>`
-      : `路程预演：${sim.hasVehDur ? `全程骑行 <b>${fc.rideM}m</b>（到家余耐久 ${Math.round(fc.endDur)}）` : `全程徒步 <b>${fc.walkM}m</b>`} → 需耗 <b>${fc.needHeart.toFixed(1)}❤️</b>`;
-    const remLine = fc.remHeart > 0
-      ? `当前 <b>${sim.energy.toFixed(1)}❤️</b> → 预计跨过家门线剩余 <b style="color:${verdictCol}">${fc.remHeart.toFixed(1)}❤️</b>（到家入库 +${st.expGain} EXP）`
-      : `当前 <b>${sim.energy.toFixed(1)}❤️</b> → <b style="color:#ff6b6b">还差 ${Math.abs(fc.remHeart).toFixed(1)}❤️ 将在返程途中倒下！请先吃食物或用修理包修车！</b>`;
-
-    elStForecast.style.borderColor = verdictCol;
-    elStForecast.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-        <div><b style="color:${verdictCol}">${verdictIcon}</b> · ${splitLine}</div>
-        <div id="stForecastQuickBtns" style="display:flex;gap:4px;"></div>
-      </div>
-      <div style="margin-top:2px;color:#d6edf4;">${remLine}</div>
-    `;
-    const qBtns = document.getElementById('stForecastQuickBtns');
-    if (sim.countEdiblesInBag() > 0 && sim.energy < sim.maxEnergy - 0.2) {
-      const bEat = document.createElement('button');
-      bEat.className = 'btn-craft btn-mini';
-      bEat.style.cssText = 'background:#259b63;padding:3px 7px;font-size:10.5px;';
-      bEat.textContent = `🍖 吃包内食物(${sim.countEdiblesInBag()})`;
-      bEat.onclick = () => { sim.trySupply(); renderStationPanel(); };
-      qBtns.appendChild(bEat);
-    }
-    if (sim.hasVehDur && sim.vehDur < sim.vehMaxDur - 0.5 && sim.bag.countType('RepairKit') > 0) {
-      const bRep = document.createElement('button');
-      bRep.className = 'btn-craft btn-mini';
-      bRep.style.cssText = 'background:#1f7a8c;padding:3px 7px;font-size:10.5px;';
-      bRep.disabled = sim.energy <= 1.05;
-      bRep.textContent = '🧰 用修理包+30耐久(-1❤️)';
-      bRep.onclick = () => sim.useRepairKitInRun(true);
-      qBtns.appendChild(bRep);
+    if (isCampfire) {
+      elStForecast.style.borderColor = '#f59e0b';
+      elStForecast.innerHTML = `<b style="color:#fde047">🔥 路边篝火轻便工作台</b>：把 3 个相同低级物资压成 1 个高阶物资省下 65% 空间，或用刚砍的木材/矿石锻造武器与衣服！`;
+    } else {
+      const verdictCol = fc.remHeart > 10 ? '#58d6a3' : (fc.remHeart > 0 ? '#ffd166' : '#ff6b6b');
+      const verdictIcon = fc.remHeart > 10 ? '✓ 返程安全' : (fc.remHeart > 0 ? '⚠ 压线到家' : '× 体力不足!');
+      elStForecast.style.borderColor = verdictCol;
+      elStForecast.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+          <div><b style="color:${verdictCol}">${verdictIcon}</b> · 返程匝道 ${rampM}m 预计耗 <b>${fc.needHeart.toFixed(1)}❤️</b>（当前 <b>${sim.energy.toFixed(1)}/${sim.maxEnergy}❤️</b> → 过线余 <b style="color:${verdictCol}">${fc.remHeart.toFixed(1)}❤️</b>）</div>
+          <div id="stForecastQuickBtns" style="display:flex;gap:4px;"></div>
+        </div>
+      `;
+      const qBtns = document.getElementById('stForecastQuickBtns');
+      if (qBtns && sim.hasVehDur && sim.vehDur < sim.vehMaxDur - 0.5 && sim.bag.countType('RepairKit') > 0) {
+        const bRep = document.createElement('button');
+        bRep.className = 'btn-craft btn-mini';
+        bRep.style.cssText = 'background:#1f7a8c;padding:3px 7px;font-size:10.5px;';
+        bRep.textContent = '🧰 修车+30耐久';
+        bRep.onclick = () => sim.useRepairKitInRun(true);
+        qBtns.appendChild(bRep);
+      }
     }
 
-    // 3 Tabs
     elStTabs.hidden = false;
-    if (!st.hasAuction && sim.stationTab !== 'craft') sim.stationTab = 'craft';
+    if (!st.hasAuction && sim.stationTab === 'buy') sim.stationTab = 'craft';
     const tCraft = document.getElementById('tabStationCraft');
-    const tBuy = document.getElementById('tabAuctionBuy');
     const tSell = document.getElementById('tabAuctionSell');
+    const tBuy = document.getElementById('tabAuctionBuy');
     tCraft.className = 'st-tab' + (sim.stationTab === 'craft' ? ' active' : '');
-    tBuy.className = 'st-tab' + (sim.stationTab === 'buy' ? ' active' : '');
     tSell.className = 'st-tab' + (sim.stationTab === 'sell' ? ' active' : '');
-    tCraft.textContent = `🔨 模具制作(-1❤️)`;
-    tBuy.textContent = st.hasAuction ? `⚖️ 竞拍寄售(${sim.auctionLots.filter(l => l.status === 'open').length})` : '🔒 竞拍(850m开)';
-    tSell.textContent = st.hasAuction ? '🏷 卖库存/预约上架' : '🔒 寄售(850m开)';
+    tBuy.className = 'st-tab' + (sim.stationTab === 'buy' ? ' active' : '');
+    tCraft.textContent = '♻️ 三合一合成(-1❤️)';
+    tSell.textContent = '⚔️ 做武器 / 👕做衣服';
+    tBuy.textContent = st.hasAuction ? '⚖️ 传送带拖拽拍卖' : '🔒 传送带(驿站开)';
 
     elStMatBar.textContent = summarizeBagMaterials();
     elStList.innerHTML = '';
 
     if (sim.stationTab === 'craft') {
-      const u = sim.countBagUnits();
-      MOLD_RECIPES.forEach(rec => {
-        const unlocked = charLv >= rec.reqLv;
-        const canMake = sim.canCraftMoldInStation(rec);
-        const outSp = ITEMS[rec.outId];
+      // Top Interactive 3-Slot Drag-and-Drop Synthesis Bar (边境之旅式：3个相同低级物资 → 1个高级物资!)
+      const trayItems = (sim.mergeTrayIds || []).map(id => sim.bag.items.find(x => x.instanceId === id)).filter(Boolean);
+      const trayDiv = document.createElement('div');
+      trayDiv.className = 'merge3-tray';
+      const s0 = trayItems[0] ? trayItems[0].spec.short : '拖入#1';
+      const s1 = trayItems[1] ? trayItems[1].spec.short : '拖入#2';
+      const s2 = trayItems[2] ? trayItems[2].spec.short : '拖入#3';
+      trayDiv.innerHTML = `
+        <div>
+          <div style="font-size:11px;font-weight:900;color:#9ef5e4;">♻️ 边境三合一压合槽（3 同名低级 → 1 高级 · 省65%空间）</div>
+          <div style="font-size:9.8px;color:#cbd5e1;margin-top:2px;">从下方背包向上拖入 3 个相同物品，或点击下方列表一键压合</div>
+        </div>
+        <div class="merge3-slots">
+          <div class="m3-slot">${s0}</div>
+          <div class="m3-slot">${s1}</div>
+          <div class="m3-slot">${s2}</div>
+        </div>
+      `;
+      elStList.appendChild(trayDiv);
+
+      const avail = sim.getAvailable3In1InBag();
+      avail.sort((a, b) => (b.canMerge - a.canMerge) || (b.have - a.have));
+      avail.forEach(entry => {
+        const ch = entry.chain, outSp = ITEMS[ch.outId];
+        if (entry.have === 0 && !entry.unlocked && ch.inId !== 'Apple' && ch.inId !== 'FiberCloth') return;
         const row = document.createElement('div');
         row.className = 'st-row';
-        row.style.opacity = unlocked ? '1' : '0.58';
-
-        const parts = [];
-        if (rec.scrap > 0)  parts.push(`<span style="color:${u.scrap >= rec.scrap ? '#6ee7b7' : '#fca5a5'}">废料 ${u.scrap}/${rec.scrap}</span>`);
-        if (rec.rubber > 0) parts.push(`<span style="color:${u.rubber >= rec.rubber ? '#6ee7b7' : '#fca5a5'}">橡胶 ${u.rubber}/${rec.rubber}</span>`);
-        if (rec.copper > 0) parts.push(`<span style="color:${u.copper >= rec.copper ? '#6ee7b7' : '#fca5a5'}">铜线 ${u.copper}/${rec.copper}</span>`);
-        if (rec.apples > 0) parts.push(`<span style="color:${u.apples >= rec.apples ? '#6ee7b7' : '#fca5a5'}">苹果 ${u.apples}/${rec.apples}</span>`);
-        if (rec.pipes > 0)  parts.push(`<span style="color:${u.pipes >= rec.pipes ? '#6ee7b7' : '#fca5a5'}">钢管 ${u.pipes}/${rec.pipes}</span>`);
-
-        const afterCraftFc = sim.computeReturnForecast(rampM, -1.0, 0);
-        const warnHeart = unlocked && canMake && afterCraftFc.remHeart <= 0
-          ? `<br><span style="color:#ff8585;font-weight:700;">⚠ 注意：压合扣 1❤️ 后预计返程差 ${Math.abs(afterCraftFc.remHeart).toFixed(1)}❤️（除非做修理包修车或点包内食物恢复）</span>`
-          : '';
-
+        if (entry.canMerge) row.style.borderColor = '#4ade80';
+        row.style.opacity = entry.unlocked ? '1' : '0.62';
         row.innerHTML = `
           <div>
-            <h5>${unlocked ? '🔩' : '🔒'} ${rec.name} <span class="pill-tag" style="background:rgba(111,217,197,0.16);color:#9ef5e4;">${outSp.circle ? `Ø${outSp.w}cm` : `${outSp.w}×${outSp.h}cm`}</span> <span class="pill-tag" style="background:rgba(242,125,33,0.22);color:#ffd166;">${rec.reqLv}级图纸</span></h5>
-            <p>包内配方：${parts.join(' + ')}（多出份数自动找零小包）<br>${unlocked ? rec.desc : `需林遥达到 ${rec.reqLv} 级自动解锁（当前 ${charLv} 级）`}${warnHeart}</p>
+            <h5>${entry.unlocked ? '♻️' : '🔒'} ${ch.name} <span class="pill-tag" style="background:rgba(74,222,128,0.16);color:#86efac;">包内 ${entry.have}/3</span></h5>
+            <p>${entry.unlocked ? ch.desc : '完成【双槽动态悬赏任务】即可解锁该三合一图纸（或去传送带直买成品）'}</p>
           </div>
         `;
         const actDiv = document.createElement('div'); actDiv.className = 'st-acts';
         const btn = document.createElement('button');
         btn.className = 'btn-craft btn-mini';
-        btn.disabled = !canMake;
-        btn.textContent = !unlocked ? `需${rec.reqLv}级` : (sim.energy <= 1.05 ? '≤1❤️禁用' : (canMake ? '🔨 压合(-1❤️)' : '包内缺料'));
-        btn.onclick = () => sim.craftMoldAtStation(rec.id);
+        btn.style.background = entry.canMerge ? '#16a34a' : '';
+        btn.disabled = !entry.canMerge;
+        btn.textContent = !entry.unlocked ? '任务解锁图纸' : (entry.have >= 3 ? '⚡ 3合1压合(-1❤️)' : `差${3 - entry.have}件`);
+        btn.onclick = () => sim.execute3In1Merge(ch.id);
         actDiv.appendChild(btn);
         row.appendChild(actDiv);
         elStList.appendChild(row);
       });
-    } else if (sim.stationTab === 'buy') {
-      // Sec 14: 竞拍中标货物统一进家中车库收件箱，途中不可隔空取用!
-      const note = document.createElement('div');
-      note.style.cssText = 'font-size:10.5px;color:#9ef5e4;padding:2px 4px;';
-      note.textContent = '📬 规则：出价仅冻结差额（被超立退，最后5秒出价顺延5秒）；成交拍品统一寄入【家中车库收件箱】，回家签收！';
-      elStList.appendChild(note);
-
-      sim.auctionLots.forEach(lot => {
-        const sp = ITEMS[lot.itemId];
+    } else if (sim.stationTab === 'sell') {
+      // Weapon & Clothing Forge Tab ("物资可以做武器，做衣服，衣服增加体力上限有耐久度，武器有耐久度可砍树砍石战怪")
+      GEAR_RECIPES.forEach(rec => {
+        const unlocked = rec.starter || hasBpV32(rec.bpId);
+        const canMake = sim.canForgeGearInStation(rec);
+        const reqTxts = rec.reqs.map(rq => {
+          const have = sim.bag.countAnyOf(rq.ids);
+          return `<span style="color:${have >= rq.n ? '#86efac' : '#fca5a5'}">${rq.label}(${have}/${rq.n})</span>`;
+        });
         const row = document.createElement('div');
         row.className = 'st-row';
-        const statusColor = lot.status === 'won' ? '#58d6a3' : (lot.status === 'lost' ? '#9bb2bc' : (lot.leader === 'player' ? '#ffd166' : '#ff9b85'));
-        const statusTxt = lot.status === 'won'
-          ? `✓ ${lot.curBid}🪙 成交 → 已寄往家中收件箱！`
-          : (lot.status === 'lost'
-            ? `已被 ${lot.leaderName} 拍走`
-            : `当前叫价 ${lot.curBid}🪙 · 领先: ${lot.leaderName}`);
-
+        if (canMake) row.style.borderColor = rec.kind === 'weapon' ? '#f59e0b' : '#38bdf8';
+        row.style.opacity = unlocked ? '1' : '0.62';
         row.innerHTML = `
           <div>
-            <h5>${sp.name} <span class="pill-tag" style="background:rgba(111,217,197,0.16);color:#8ef0dc;">寄售:${lot.seller.split('·')[1]}</span></h5>
-            <p><b style="color:${statusColor}">${statusTxt}</b>
-            ${lot.status === 'open' ? ` · <span style="color:#ffd166" data-lot-timer="${lot.lotId}">${lot.timer.toFixed(1)}s 落槌</span>` : ''}</p>
+            <h5>${unlocked ? '' : '🔒 '}${rec.name}</h5>
+            <p>包内材料：${reqTxts.join(' + ')}<br>${unlocked ? rec.desc : '通过【双槽悬赏任务】解锁图纸（未解锁前可在右侧【传送带拍卖】买其他玩家的现货！）'}</p>
           </div>
         `;
         const actDiv = document.createElement('div'); actDiv.className = 'st-acts';
-        if (lot.status === 'open') {
-          const nextBid = lot.leader === 'player' ? lot.curBid + 1 : lot.curBid + 3;
-          const bBid = document.createElement('button');
-          bBid.className = 'btn-craft btn-mini';
-          bBid.style.background = lot.leader === 'player' ? '#2e7d5b' : 'var(--jacket-orange)';
-          bBid.textContent = lot.leader === 'player' ? `➕ 追价 ${nextBid}🪙` : `➕ 出价 ${nextBid}🪙`;
-          bBid.onclick = () => sim.bidOnAuctionLot(lot.lotId, false);
-          actDiv.appendChild(bBid);
-
-          const bBuy = document.createElement('button');
-          bBuy.className = 'btn-craft btn-mini';
-          bBuy.style.background = '#1f6f8b';
-          bBuy.textContent = `⚡ 一口价 ${lot.buyout}🪙`;
-          bBuy.onclick = () => sim.bidOnAuctionLot(lot.lotId, true);
-          actDiv.appendChild(bBuy);
-        } else {
-          const tag = document.createElement('span');
-          tag.style.cssText = `font-size:11px;font-weight:800;color:${lot.status === 'won' ? 'var(--safe-green)' : 'var(--txt-muted)'};`;
-          tag.textContent = lot.status === 'won' ? '📬已寄回家' : '已截拍';
-          actDiv.appendChild(tag);
-        }
+        const btn = document.createElement('button');
+        btn.className = 'btn-craft btn-mini';
+        btn.style.background = canMake ? (rec.kind === 'weapon' ? '#d97706' : '#0284c7') : '';
+        btn.disabled = !canMake;
+        btn.textContent = !unlocked ? '任务开图/传送带买' : (canMake ? (rec.kind === 'weapon' ? '⚒️ 锻造挂载(-1❤️)' : '🧵 裁制穿戴(-1❤️)') : '包内缺料');
+        btn.onclick = () => sim.forgeGearAtStation(rec.id);
+        actDiv.appendChild(btn);
         row.appendChild(actDiv);
         elStList.appendChild(row);
       });
     } else {
-      // Sec 14: 1) 本趟背包货物贴签“回家后上架” (物理留在包里，跨过家门线核验入账); 2) 直接卖车库现货立即换币!
-      const h1 = document.createElement('div');
-      h1.style.cssText = 'font-size:11px;font-weight:800;color:#ffd166;padding:2px 4px;';
-      h1.textContent = '🏷 一、预约上架本趟包内货物（贴签留包 · 平安带过家门线核验后入账，扣5%手续费）';
-      elStList.appendChild(h1);
-
-      const consignable = sim.bag.items.filter(it => sim.bag.isSim(it) && !it.spec.core && !it.spec.comm && !it.spec.temp);
-      if (!consignable.length) {
-        const empty = document.createElement('div');
-        empty.style.cssText = 'font-size:11px;color:var(--txt-muted);padding:6px 8px;';
-        empty.textContent = '当前包内暂无可预约寄售的普通物资（核心件与剧情信物禁售）';
-        elStList.appendChild(empty);
-      } else {
-        consignable.slice().reverse().forEach(it => {
-          const gross = sim.computeSellQuote(it);
-          const fee = Math.max(1, Math.ceil(gross * 0.05));
-          const net = Math.max(1, gross - fee);
-          const tagged = it.consignedCoins > 0;
-          const row = document.createElement('div');
-          row.className = 'st-row';
-          if (tagged) row.style.borderColor = '#ffd166';
-          row.innerHTML = `
+      // === V3.2 PRO: DUAL-TRACK ROLLING CONVEYOR BELT AUCTION STATION ===
+      // Track 1 (Top): Inbound Parallel Players' Conveyor Belt (Buy Unowned-Blueprint Weapons/Clothes/Parts & Equip Immediately!)
+      const inTrack = document.createElement('div');
+      inTrack.className = 'belt-track';
+      inTrack.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;color:#7dd3fc;">
+        <span>▶▶ 上轨传送带：平行玩家滚来的拍品（18s滑价 · 可买【未获图纸】高阶装备当场穿戴!）</span>
+        <span style="color:#fde047;">钱包 🪙${profile.coins}</span>
+      </div>`;
+      const inCards = document.createElement('div');
+      inCards.className = 'belt-cards';
+      (sim.auctionLots || []).forEach(lot => {
+        const sp = ITEMS[lot.itemId];
+        const card = document.createElement('div');
+        card.className = 'belt-lot' + (lot.unownedBp ? ' unowned' : '');
+        const remS = Math.max(0, 18 - (lot.beltElapsed || 0));
+        if (lot.status === 'won') {
+          card.innerHTML = `<div style="color:#4ade80;font-weight:900;">✓ 已拍下现货!</div><div style="color:#e2e8f0;">${sp.name}</div><div style="color:#86efac;font-size:9.5px;">已直接挂载/装入包!</div>`;
+        } else {
+          card.innerHTML = `
             <div>
-              <h5>${it.spec.name} (${it.spec.circle ? `Ø${it.spec.w}` : `${it.spec.w}×${it.spec.h}`}cm) ${tagged ? '<span class="pill-tag" style="background:#ffd166;color:#1b1304;">🏷已贴预约价签</span>' : ''}</h5>
-              <p>到家成交价 ${gross}🪙（手续费 ${fee}🪙）→ 跨过家门线净得 <b style="color:#ffd166">+${net}🪙</b>（途中掉落或用掉自动取消）</p>
+              <div style="font-size:9.2px;font-weight:900;color:${lot.unownedBp ? '#fbbf24' : '#38bdf8'};">${lot.unownedBp ? '🔓未获图纸·直买即用' : '📦跨图玩家寄售'}</div>
+              <div style="font-weight:800;color:#fff;font-size:10.8px;margin-top:1px;">${sp.short}</div>
+              <div style="color:#94a3b8;font-size:9.2px;">${lot.badge}</div>
+            </div>
+            <div>
+              <div style="color:#fde047;font-weight:800;font-size:9.6px;" data-belt-rem="${lot.lotId}">滚带 ${remS.toFixed(0)}s · ${lot.curPrice}🪙</div>
+              <button class="btn-craft btn-mini" style="width:100%;margin-top:3px;padding:4px 4px;font-size:10px;background:${lot.unownedBp ? '#d97706' : '#0284c7'};">⚡ ${lot.curPrice}🪙 抢购即用</button>
             </div>
           `;
-          const actDiv = document.createElement('div'); actDiv.className = 'st-acts';
-          const bTag = document.createElement('button');
-          bTag.className = 'btn-craft btn-mini';
-          bTag.style.background = tagged ? '#556873' : '#d97724';
-          bTag.textContent = tagged ? '取消价签' : `🏷 回家上架(+${net}🪙)`;
-          bTag.onclick = () => sim.toggleConsignBagItem(it.instanceId);
-          actDiv.appendChild(bTag);
-          row.appendChild(actDiv);
-          elStList.appendChild(row);
-        });
-      }
-
-      const h2 = document.createElement('div');
-      h2.style.cssText = 'font-size:11px;font-weight:800;color:#7ef7b8;padding:4px 4px 2px;';
-      h2.textContent = '🏠 二、直接出售家中车库现货（立即到账换币竞拍 · 扣5%向上取整手续费）';
-      elStList.appendChild(h2);
-
-      const stockRows = [
-        { key:'pipes',      label:'钢管 ×1',     gross:28 },
-        { key:'tires',      label:'轮胎 ×1',     gross:22 },
-        { key:'harnesses',  label:'线束 ×1',     gross:24 },
-        { key:'repairKits', label:'修理包 ×1',   gross:26 },
-        { key:'rations',    label:'压缩口粮 ×1', gross:24 },
-        { key:'gears',      label:'齿轮 ×1',     gross:26 }
-      ];
-      let anyStock = false;
-      stockRows.forEach(sr => {
-        const cnt = profile[sr.key] || 0;
-        if (cnt <= 0) return;
-        anyStock = true;
-        const fee = Math.max(1, Math.ceil(sr.gross * 0.05));
-        const net = sr.gross - fee;
-        const row = document.createElement('div');
-        row.className = 'st-row';
-        row.innerHTML = `
-          <div>
-            <h5>家中库存：${sr.label} <span class="pill-tag" style="background:rgba(110,231,183,0.16);color:#6ee7b7;">库存 ${cnt}</span></h5>
-            <p>现货挂牌 ${sr.gross}🪙（扣5%费 ${fee}🪙）→ 立即到账 <b style="color:#7ef7b8">+${net}🪙</b></p>
-          </div>
-        `;
-        const actDiv = document.createElement('div'); actDiv.className = 'st-acts';
-        const bS = document.createElement('button');
-        bS.className = 'btn-craft btn-mini';
-        bS.style.background = '#259b63';
-        bS.textContent = `🪙 售出1件(+${net}🪙)`;
-        bS.onclick = () => sim.sellHomeWarehouseStock(sr.key, sr.label, sr.gross);
-        actDiv.appendChild(bS);
-        row.appendChild(actDiv);
-        elStList.appendChild(row);
+          card.querySelector('button').onclick = () => sim.buyConveyorLotNow(lot.lotId, false);
+        }
+        inCards.appendChild(card);
       });
-      if (!anyStock) {
-        const none = document.createElement('div');
-        none.style.cssText = 'font-size:11px;color:var(--txt-muted);padding:6px 8px;';
-        none.textContent = '家中车库暂无富余二级部件或齿轮可售';
-        elStList.appendChild(none);
+      inTrack.appendChild(inCards);
+      elStList.appendChild(inTrack);
+
+      // Track 2 (Bottom): Outbound Player Conveyor Belt (Drag items from 2D Backpack or Weapon Side-Holster directly onto this belt!)
+      const outTrack = document.createElement('div');
+      outTrack.className = 'belt-track outbound';
+      outTrack.id = 'outboundConveyorDrop';
+      outTrack.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.6px;font-weight:900;color:#fbbf24;">
+          <span>⬆ 下轨出货传送带：按住下方背包物资或右侧挂架武器，直接拖到此处上传送带卖钱！</span>
+        </div>
+      `;
+
+      // Quick 1-tap / drag chip strip of current sellable bag items + holster weapon for effortless mobile control
+      const quickStrip = document.createElement('div');
+      quickStrip.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;';
+      const sellables = sim.bag.items.filter(it => sim.bag.isSim(it) && !it.spec.core && !it.spec.comm && !it.purchasedThisStop);
+      if (sim.holsterWep && !sim.holsterWep.purchasedThisStop) {
+        const ws = WEAPONS[sim.holsterWep.wepId];
+        const bW = document.createElement('button');
+        bW.className = 'chip-btn';
+        bW.style.borderColor = '#f59e0b'; bW.style.color = '#fde047';
+        bW.textContent = `⬆ 挂架${ws.icon}${ws.name}上带`;
+        bW.onclick = () => sim.dropBagItemOntoConveyor(-1, true);
+        quickStrip.appendChild(bW);
       }
+      sellables.slice(0, 6).forEach(it => {
+        const bI = document.createElement('button');
+        bI.className = 'chip-btn';
+        bI.textContent = `⬆ ${it.spec.short}(~${it.spec.baseCoin || 12}🪙)`;
+        bI.onclick = () => sim.dropBagItemOntoConveyor(it.instanceId, false);
+        quickStrip.appendChild(bI);
+      });
+      if (!quickStrip.children.length) {
+        const hint = document.createElement('span');
+        hint.style.cssText = 'font-size:9.8px;color:#fed7aa;';
+        hint.textContent = '（当前无可售散件，或当站新购品受商队封签保护防倒卖）';
+        quickStrip.appendChild(hint);
+      }
+      outTrack.appendChild(quickStrip);
+
+      // Active rolling outbound trays
+      if (sim.outboundBeltLots && sim.outboundBeltLots.length > 0) {
+        const outList = document.createElement('div');
+        outList.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;';
+        sim.outboundBeltLots.slice(0, 4).forEach(ob => {
+          const pill = document.createElement('div');
+          pill.style.cssText = 'background:rgba(10,20,26,0.92);border:1px solid #f59e0b;border-radius:6px;padding:3px 7px;font-size:9.8px;color:#fef3c7;display:flex;align-items:center;gap:5px;';
+          if (ob.status === 'rolling') {
+            pill.innerHTML = `<span>📦 ${ob.itemName} 滚带竞拍中...</span><button class="chip-btn" style="padding:1px 5px;font-size:9px;">55%秒收</button>`;
+            pill.querySelector('button').onclick = () => sim.salvageOutboundNow(ob.outId);
+          } else {
+            pill.style.borderColor = '#4ade80';
+            pill.innerHTML = `<span style="color:#86efac;font-weight:800;">✓ ${ob.itemName} 已售 +${ob.netCoins}🪙</span>`;
+          }
+          outList.appendChild(pill);
+        });
+        outTrack.appendChild(outList);
+      }
+      elStList.appendChild(outTrack);
     }
   }
 
@@ -6405,9 +7469,113 @@
       };
       chapRoot.appendChild(b);
     }
+    ensureProfileV32Fields();
     const selChap = CHAPTERS[profile.selectedChapter] || CHAPTERS[1];
-    document.getElementById('garChapBadge').textContent = `已解锁 ${profile.unlockedChapter}/5 章`;
-    document.getElementById('garChapDesc').textContent = selChap.desc;
+    const bmSel = BIOME_MAPS[profile.selectedChapter] || BIOME_MAPS[1];
+    document.getElementById('garChapBadge').textContent = `已解锁 ${profile.unlockedChapter}/5 张生态地图`;
+    const routeEl = document.getElementById('garMapRouteStrip');
+    if (routeEl) {
+      routeEl.innerHTML = bmSel.route.split('→').map(seg => `<span class="map-node-pill">${seg.trim()}</span>`).join('<span style="color:#6fd9c5">→</span>');
+    }
+    document.getElementById('garChapDesc').innerHTML =
+      `<b>${bmSel.code} · ${bmSel.name}</b> ｜ 专属食材：<span style="color:#86efac">${bmSel.foodLbl}</span> · 林木：<span style="color:#bef264">${bmSel.treeLbl}</span> · 矿岩：<span style="color:#fde047">${bmSel.rockLbl}</span>`;
+
+    // Dual-Slot Dynamic Quest Board + Free Reroll
+    const qGrid = document.getElementById('garQuestGrid');
+    if (qGrid) {
+      const mq = MAINLINE_QUESTS[Math.min(MAINLINE_QUESTS.length - 1, profile.questMainIdx || 0)];
+      const sq = profile.questSub || rollDynamicSubQuest(false);
+      const allMainDone = (profile.questMainIdx || 0) >= MAINLINE_QUESTS.length;
+      qGrid.innerHTML = `
+        <div class="quest-card">
+          <div style="color:#fbbf24;font-weight:800;">📌 槽位1·主线工具/载具蓝图</div>
+          <div style="color:#fff;font-weight:700;margin-top:2px;">${allMainDone ? '✓ 主线整车蓝图已全部解锁' : mq.title}</div>
+          <div style="color:#94a3b8;font-size:9.6px;margin-top:1px;">${allMainDone ? '可自由刷五图收集极品神装' : mq.rewardLbl}</div>
+        </div>
+        <div class="quest-card sub">
+          <div style="color:#6ee7b7;font-weight:800;">🎲 槽位2·动态图纸悬赏(每次不同)</div>
+          <div style="color:#fff;font-weight:700;margin-top:2px;">${sq.title}</div>
+          <div style="color:#a7f3d0;font-size:9.6px;margin-top:1px;">奖励图纸：<b>${sq.rewardName}</b> (+${sq.coins}🪙)</div>
+        </div>
+      `;
+    }
+    const btnReroll = document.getElementById('btnRerollQuest');
+    if (btnReroll) {
+      const cost = (profile.freeRerollLeft || 0) > 0 ? 0 : (15 * ((profile.rerollPaidCount || 0) + 1));
+      btnReroll.textContent = cost === 0 ? '🔄 免费换任务(1)' : `🔄 换任务(${cost}🪙)`;
+      btnReroll.onclick = () => {
+        if (cost > 0 && profile.coins < cost) { showToast(`公路币不足 ${cost}🪙！`); return; }
+        if (cost === 0) profile.freeRerollLeft = 0;
+        else { profile.coins -= cost; profile.rerollPaidCount = (profile.rerollPaidCount || 0) + 1; }
+        const nq = rollDynamicSubQuest(false);
+        saveProfile(); sfx.play('click'); refreshGarage();
+        showToast(`🎲 已刷新本趟动态图纸任务：【${nq.title}】→ 解锁【${nq.rewardName}】！`, 2500);
+      };
+    }
+
+    // Weapon Side-Holster & Clothing Carry Toggle Panel in Garage ("可以自行选择携不携带，背包旁边是挂武器的地方")
+    const gearGrid = document.getElementById('garGearPrepGrid');
+    if (gearGrid) {
+      const gw = getEquippedGarageWeapon();
+      const anyOwnedWep = (profile.ownedWeapons || []).filter(w => w.dur > 0);
+      const gc = getEquippedGarageCloth();
+      const anyOwnedCloth = (profile.ownedClothes || []).filter(c => c.dur > 0);
+
+      gearGrid.innerHTML = `
+        <div class="gear-prep-box">
+          <div class="row-between">
+            <b style="color:#fbbf24;">⚔️ 背包旁武器架</b>
+            <span style="font-size:9.5px;color:${gw ? '#86efac' : '#6ee7b7'};">${gw ? '零占包格·可砍树石' : '🍃轻装省体-6%'}</span>
+          </div>
+          <div style="color:#fff;font-weight:800;margin:3px 0;">${gw ? `${WEAPONS[gw.wepId].icon} ${WEAPONS[gw.wepId].name} (耐久 ${gw.dur}/${WEAPONS[gw.wepId].maxDur})` : '🍃 不携带武器 (空挂架轻装)'}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="chip-btn ${gw ? 'armed' : ''}" id="btnToggleCarryWep">${gw ? '✓ 已携带(点此卸下)' : (anyOwnedWep.length ? '点击挂载武器' : '点右上锻造武器')}</button>
+            ${anyOwnedWep.length > 1 ? '<button class="chip-btn" id="btnCycleWep">⇄ 换武器</button>' : ''}
+          </div>
+        </div>
+        <div class="gear-prep-box cloth">
+          <div class="row-between">
+            <b style="color:#38bdf8;">👕 随身衣服槽</b>
+            <span style="font-size:9.5px;color:#7dd3fc;">${gc ? `上限+${CLOTHES[gc.clothId].bonusHeart}❤️` : '便装省耐久'}</span>
+          </div>
+          <div style="color:#fff;font-weight:800;margin:3px 0;">${gc ? `${CLOTHES[gc.clothId].icon} ${CLOTHES[gc.clothId].name} (耐久 ${gc.dur}/${CLOTHES[gc.clothId].maxDur})` : '👕 便装 (基础体力 100❤️)'}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button class="chip-btn ${gc ? 'armed' : ''}" id="btnToggleWearCloth">${gc ? '✓ 穿戴中(点此脱下)' : (anyOwnedCloth.length ? '点击穿戴衣服' : '点右上裁制衣服')}</button>
+            ${anyOwnedCloth.length > 1 ? '<button class="chip-btn" id="btnCycleCloth">⇄ 换衣服</button>' : ''}
+          </div>
+        </div>
+      `;
+      const bTW = document.getElementById('btnToggleCarryWep');
+      if (bTW) bTW.onclick = () => {
+        if (!anyOwnedWep.length) { openMarketAndBlueprintsModal(); return; }
+        profile.carryWeaponOn = !profile.carryWeaponOn;
+        if (profile.carryWeaponOn) profile.equippedWeaponUid = anyOwnedWep[0].uid;
+        saveProfile(); sfx.play('click'); refreshGarage();
+      };
+      const bCW = document.getElementById('btnCycleWep');
+      if (bCW) bCW.onclick = () => {
+        const idx = anyOwnedWep.findIndex(w => w.uid === profile.equippedWeaponUid);
+        const nxt = anyOwnedWep[(idx + 1) % anyOwnedWep.length];
+        profile.equippedWeaponUid = nxt.uid; profile.carryWeaponOn = true;
+        saveProfile(); sfx.play('click'); refreshGarage();
+      };
+      const bTC = document.getElementById('btnToggleWearCloth');
+      if (bTC) bTC.onclick = () => {
+        if (!anyOwnedCloth.length) { openMarketAndBlueprintsModal(); return; }
+        profile.wearClothOn = !profile.wearClothOn;
+        if (profile.wearClothOn) profile.equippedClothUid = anyOwnedCloth[0].uid;
+        saveProfile(); sfx.play('click'); refreshGarage();
+      };
+      const bCC = document.getElementById('btnCycleCloth');
+      if (bCC) bCC.onclick = () => {
+        const idx = anyOwnedCloth.findIndex(c => c.uid === profile.equippedClothUid);
+        const nxt = anyOwnedCloth[(idx + 1) % anyOwnedCloth.length];
+        profile.equippedClothUid = nxt.uid; profile.wearClothOn = true;
+        saveProfile(); sfx.play('click'); refreshGarage();
+      };
+    }
+    const btnForgeQ = document.getElementById('btnOpenForgeQuick');
+    if (btnForgeQ) btnForgeQ.onclick = () => { sfx.play('click'); openMarketAndBlueprintsModal(); };
 
     document.getElementById('garStarSynergy').textContent = `已自动解锁至 ${charLv} 级模具/整车图纸`;
 
@@ -6435,7 +7603,8 @@
     const effSpd = (curV.speed * VEH_UPG_SPEED_MULT[curLv]).toFixed(1).replace(/\.0$/, '');
     const effDrain = getVehEffRoadDrain(curV.id, curLv);
     const effWear100 = getVehEffRoadWear100m(curV.id, curLv);
-    const startMaxH = 100 + VEH_UPG_MAX_HEART[curLv] + (hasVisorCardEquipped('Endurance') ? 10 : 0);
+    const eqC = getEquippedGarageCloth();
+    const startMaxH = 100 + VEH_UPG_MAX_HEART[curLv] + (hasVisorCardEquipped('Endurance') ? 15 : 0) + (eqC ? CLOTHES[eqC.clothId].bonusHeart : 0);
 
     document.getElementById('garVehName').innerHTML =
       `${curV.name}${curLv > 1 ? ` · 精工★${curLv}` : ''}${linerOn ? ' <span style="color:#72efdd;font-size:11.5px;">[+4cm衬板]</span>' : ''}` +
@@ -6712,8 +7881,74 @@
   function openMarketAndBlueprintsModal() {
     elModal.hidden = false;
     const charLv = getCharLevel();
-    elModalTitle.textContent = `🔨 车库 0❤️ 模具工作台 & 📬 收件箱（林遥 ${charLv}级 · 🪙${profile.coins}）`;
+    elModalTitle.textContent = `🔨 车库 0❤️ 武器/衣服锻造 & 三合一总装台（🪙${profile.coins}）`;
     elModalBody.innerHTML = '';
+
+    const stockSummary = document.createElement('div');
+    stockSummary.style.cssText = 'font-size:11px;color:#9ef5e4;background:rgba(7,20,26,0.9);padding:7px 9px;border-radius:8px;line-height:1.4;';
+    stockSummary.innerHTML = `🌲车库材料仓：原木 <b>${profile.woods||0}</b> · 燧石 <b>${profile.flints||0}</b> · 麻皮布 <b>${profile.cloths||0}</b> · 耐寒毛皮 <b>${profile.furs||0}</b> · 废料 <b>${profile.scrap||0}</b> · 橡胶 <b>${profile.rubber||0}</b> · 钢管 <b>${profile.pipes||0}</b> · 齿轮 <b>${profile.gears||0}</b>`;
+    elModalBody.appendChild(stockSummary);
+
+    const hForge = document.createElement('div');
+    hForge.style.cssText = 'font-size:12px;font-weight:800;color:#fbbf24;margin-top:2px;';
+    hForge.textContent = '⚔️ 车库 0❤️ 锻造武器（挂背包旁砍树/砍石/打怪）& 👕 裁制衣服（增加体力上限）：';
+    elModalBody.appendChild(hForge);
+
+    const garageGearList = [
+      { name:'🪓 石斧 (耐久18 · 砍树双倍原木+麻布)', bp:'', kind:'wep', id:'StoneAxe', costTxt:'原木×1 + 燧石(或2废料)×1',
+        can: () => (profile.woods >= 1) && (profile.flints >= 1 || profile.scrap >= 2),
+        pay: () => { profile.woods--; if (profile.flints >= 1) profile.flints--; else profile.scrap -= 2; } },
+      { name:'⛏️ 燧石镐 (耐久18 · 砍石爆燧石+铜铁矿)', bp:'', kind:'wep', id:'FlintPick', costTxt:'原木×1 + 燧石(或2废料)×1',
+        can: () => (profile.woods >= 1) && (profile.flints >= 1 || profile.scrap >= 2),
+        pay: () => { profile.woods--; if (profile.flints >= 1) profile.flints--; else profile.scrap -= 2; } },
+      { name:'🗡️ 废铁砍刀 (耐久18 · 杀怪必爆耐寒毛皮)', bp:'', kind:'wep', id:'ScrapBlade', costTxt:'废料×2 + 麻皮布(或橡胶)×1',
+        can: () => (profile.scrap >= 2 || profile.flints >= 1) && (profile.cloths >= 1 || profile.rubber >= 1),
+        pay: () => { if (profile.scrap >= 2) profile.scrap -= 2; else profile.flints--; if (profile.cloths >= 1) profile.cloths--; else profile.rubber--; } },
+      { name:'👕 粗纺行旅衫 (+20❤️体力上限 · 耐久45)', bp:'', kind:'cloth', id:'CanvasShirt', costTxt:'麻皮布×2 (或麻皮布×1+原木×1)',
+        can: () => (profile.cloths >= 2) || (profile.cloths >= 1 && (profile.woods >= 1 || profile.rubber >= 1)),
+        pay: () => { if (profile.cloths >= 2) profile.cloths -= 2; else { profile.cloths--; if (profile.woods >= 1) profile.woods--; else profile.rubber--; } } },
+      { name:'🪓 精铁手斧 (耐久30 · T2高耐磨伐木)', bp:'bp_wep_ironaxe', kind:'wep', id:'IronAxe', costTxt:'钢管(或6废料)×1 + 原木×1',
+        can: () => hasBpV32('bp_wep_ironaxe') && (profile.pipes >= 1 || profile.scrap >= 6) && (profile.woods >= 1 || profile.planks >= 1),
+        pay: () => { if (profile.pipes >= 1) profile.pipes--; else profile.scrap -= 6; if (profile.planks >= 1) profile.planks--; else profile.woods--; } },
+      { name:'⛏️ 钢钎矿镐 (耐久30 · T2破重甲碎矿)', bp:'bp_wep_steelpick', kind:'wep', id:'SteelPick', costTxt:'钢管(或6废料)×1 + 燧石(或铜线)×1',
+        can: () => hasBpV32('bp_wep_steelpick') && (profile.pipes >= 1 || profile.scrap >= 6) && (profile.flints >= 1 || profile.copper >= 1),
+        pay: () => { if (profile.pipes >= 1) profile.pipes--; else profile.scrap -= 6; if (profile.flints >= 1) profile.flints--; else profile.copper--; } },
+      { name:'🧥 工装防风夹克 (+40❤️体力上限 · 耐久75)', bp:'bp_cloth_jacket', kind:'cloth', id:'WindJacket', costTxt:'麻皮布×2(或帆布×1) + 橡胶×1',
+        can: () => hasBpV32('bp_cloth_jacket') && (profile.canvases >= 1 || profile.cloths >= 2) && (profile.rubber >= 1 || profile.scrap >= 3),
+        pay: () => { if (profile.canvases >= 1) profile.canvases--; else profile.cloths -= 2; if (profile.rubber >= 1) profile.rubber--; else profile.scrap -= 3; } },
+      { name:'🥼 极地远征防寒服 (+65❤️体力上限 · 耐久110)', bp:'bp_cloth_polar', kind:'cloth', id:'PolarCoat', costTxt:'耐寒毛皮×2 + 钢管(或合金板)×1',
+        can: () => hasBpV32('bp_cloth_polar') && (profile.furs >= 2) && (profile.alloys >= 1 || profile.pipes >= 1),
+        pay: () => { profile.furs -= 2; if (profile.alloys >= 1) profile.alloys--; else profile.pipes--; } }
+    ];
+    garageGearList.forEach(g => {
+      const unl = !g.bp || hasBpV32(g.bp);
+      const ok = unl && g.can();
+      const d = document.createElement('div');
+      d.className = 'modal-item';
+      d.style.opacity = unl ? '1' : '0.58';
+      d.innerHTML = `<div><h4>${unl ? '' : '🔒 '}${g.name}</h4><p>消耗：${g.costTxt}${unl ? '' : ' · 完成【双槽悬赏任务】解锁图纸（或驿站传送带直买现货）'}</p></div>`;
+      const b = document.createElement('button');
+      b.className = 'btn-craft';
+      b.disabled = !ok;
+      b.style.background = ok ? (g.kind === 'wep' ? '#d97706' : '#0284c7') : '';
+      b.textContent = !unl ? '任务解锁' : (ok ? (g.kind === 'wep' ? '⚒️ 锻造挂载' : '🧵 裁制穿戴') : '材料不足');
+      b.onclick = () => {
+        g.pay();
+        const uid = profile.nextGearUid++;
+        if (g.kind === 'wep') {
+          profile.ownedWeapons.push({ uid, wepId: g.id, dur: WEAPONS[g.id].maxDur });
+          profile.equippedWeaponUid = uid; profile.carryWeaponOn = true;
+          showToast(`⚔️ 已打造并挂载【${WEAPONS[g.id].name}】到背包旁武器挂架！`);
+        } else {
+          profile.ownedClothes.push({ uid, clothId: g.id, dur: CLOTHES[g.id].maxDur });
+          profile.equippedClothUid = uid; profile.wearClothOn = true;
+          showToast(`👕 已裁制并穿上【${CLOTHES[g.id].name}】（出发体力上限 +${CLOTHES[g.id].bonusHeart}❤️）！`);
+        }
+        saveProfile(); sfx.play('craft'); refreshGarage(); openMarketAndBlueprintsModal();
+      };
+      d.appendChild(b);
+      elModalBody.appendChild(d);
+    });
 
     // 1. Home Inbox (Auction items won at 850m/1350m Relay Stations)
     if (profile.homeInbox && profile.homeInbox.length > 0) {
@@ -6799,9 +8034,68 @@
   }
 
   function openDesignerLabModal() {
-    elModal.hidden = false; elModalTitle.textContent = '🧪 GDD V2.3 策划案核心算例与系统跳测台';
+    elModal.hidden = false; elModalTitle.textContent = '🧪 V3.2 PRO 核心玩法一键实测台（武器侧挂砍树凿石 · 衣服上限 · 传送带拖拽拍卖）';
     elModalBody.innerHTML = '';
     const actions = [
+      {
+        title: '⚔️ V3.2 核心实测 1：背包旁挂武器砍树/砍石/战怪 + 穿防风夹克(+40❤️上限→140) + 自由卸下切轻装',
+        desc: '林遥身穿【🧥工装防风夹克(+40❤️上限，总140❤️)】、背包右侧外挂【🪓精铁手斧(30耐久，零占包格)】驶入公路：前方依次出现🌲果林松树、🪨紫铜矿岩与👾拦路怪，直接点击树/石/怪挥斧采集，或点右侧挂架切换空架轻装(-6%耗体)！',
+        btn: '实测砍树凿石',
+        run: () => {
+          elModal.hidden = true; elSettle.hidden = true; elGarage.hidden = true;
+          window.echoSetShowcaseState('v32_holster_harvest');
+          frozenForShot = false;
+        }
+      },
+      {
+        title: '⚖️ V3.2 核心实测 2：双轨滚轮传送带拍卖站（从背包/挂架拖货上传送带 & 抢购【未获图纸】精钢镐/极地服）',
+        desc: '停靠 400m 驿站打开双轨动态传送带：按住下方物理背包里的物资（或右侧挂架武器）直接拖到下轨传送带上卖钱腾空间，再在上轨一键抢购尚未拿到图纸的【⛏️钢钎矿镐】【🥼极地防寒服(+65❤️)】当场穿戴挂载！',
+        btn: '实测传送带拍卖',
+        run: () => {
+          elModal.hidden = true; elSettle.hidden = true; elGarage.hidden = true;
+          window.echoSetShowcaseState('v32_conveyor_drag');
+          frozenForShot = false;
+        }
+      },
+      {
+        title: '♻️ V3.2 核心实测 3：《边境之旅》式三合一压合台（3颗苹果→果脯口粮省65%空间）& 锻造武器/做衣服',
+        desc: '背包满载 3 颗圆苹果、3 根原木与麻皮布停靠工作台：体验 3 个相同低级物资压成 1 个不滚动高级物资，或切到【做武器/做衣服】当场打造新武器与行旅衫！',
+        btn: '实测三合一制装',
+        run: () => {
+          elModal.hidden = true; elSettle.hidden = true; elGarage.hidden = true;
+          window.echoSetShowcaseState('v32_merge_forge');
+          frozenForShot = false;
+        }
+      },
+      {
+        title: '🔓 V3.2 一键解锁五区生态关卡地图 + 全武器(斧/镐/刀) + 全三阶防寒服(+65❤️上限) + 全载具',
+        desc: '立即解锁 Map 01~05 全部五张差异化资源关卡地图、合金消防斧/钢钎矿镐/弹簧刀、极地远征防寒服(+65❤️)与全部五种载具，自由测试任意组合！',
+        btn: '全地图神装解锁',
+        run: () => {
+          ensureProfileV32Fields();
+          Object.assign(profile, {
+            charExp: 2200, coins: 320, unlockedChapter: 5,
+            woods: 20, flints: 20, cloths: 20, furs: 12, planks: 8, canvases: 8, alloys: 6,
+            scrap: 120, rubber: 40, copper: 40, gears: 16, pipes: 10, tires: 8, harnesses: 6, repairKits: 5,
+            ownedWeapons: [
+              { uid: 101, wepId: 'AlloyAxe', dur: 48 },
+              { uid: 102, wepId: 'SteelPick', dur: 30 },
+              { uid: 103, wepId: 'SpringBlade', dur: 30 }
+            ],
+            equippedWeaponUid: 101, carryWeaponOn: true,
+            ownedClothes: [
+              { uid: 201, clothId: 'PolarCoat', dur: 110 },
+              { uid: 202, clothId: 'WindJacket', dur: 75 }
+            ],
+            equippedClothUid: 201, wearClothOn: true,
+            unlockedBlueprintsV32: ALL_LOCKABLE_BPS.map(x => x.bpId).concat(['bp_m3_apple','bp_m3_wood','bp_m3_rubber','bp_m3_scrap','bp_m3_flint','bp_wep_stoneaxe','bp_wep_flintpick','bp_wep_scrapblade','bp_cloth_shirt']),
+            bicycleCrafted: true, ebikeCrafted: true, trikeCrafted: true, vanCrafted: true,
+            ownedVisorCards: [...VISOR_CARD_IDS], equippedVisorCards: ['LightLoad', 'Endurance']
+          });
+          saveProfile(); sfx.play('extract'); elModal.hidden = true; elGarage.hidden = false; refreshGarage();
+          showToast('🔓 已解锁全部五区关卡地图、三阶神武、极地防寒服(+65❤️上限)与全载具！', 2800);
+        }
+      },
       {
         title: '❤️‍🔥 V3.1 核心实证：体力耗尽(0/100)停下喘息 → 直接点击背包里的食物立即恢复体力继续跑！',
         desc: '林遥在公路 190m 仅剩 1.2❤️ 体力，背包里装有发光的【面包(+28❤️)】【苹果(+22❤️)】【压缩口粮(+45❤️)】：约 0.2 秒后体力归零触发【体力耗尽·喘息待补给】指引箭头，直接点击背包内任一食物即可飞出能量粒子补满体力无缝继续前进！',
@@ -7269,7 +8563,9 @@
           }
         } else if (ptr.active && ptr.intent === 'bagFoodTapOrRearr') {
           ptr.rearrTimer += FIXED_DT;
-          if (ptr.rearrTimer >= 0.24 && Math.hypot(ptr.curX - ptr.startX, ptr.curY - ptr.startY) >= 16 && sim.isSafeRearrange() && !sim.exhaustedWaitingFood) {
+          const dragDist = Math.hypot(ptr.curX - ptr.startX, ptr.curY - ptr.startY);
+          const timeNeed = sim.activeStation ? 0.12 : 0.22;
+          if ((ptr.rearrTimer >= timeNeed && dragDist >= 14) && sim.isSafeRearrange() && !sim.exhaustedWaitingFood) {
             ptr.intent = 'rearrActive'; sim.bag.liftId = ptr.rearrId; sim.bag.liftTarget = screenToBagCm(ptr.curX, ptr.curY); sfx.play('grab');
           }
         } else if (ptr.active && ptr.intent === 'rearrWait') {
@@ -7291,6 +8587,90 @@
 
   window.echoSetShowcaseState = function(mode) {
     clearRunSnap(); elModal.hidden = true; elToast.hidden = true; elResume.hidden = true; elRepack.hidden = true; hideStationOverlay(); resumeSec = 0; frozenForShot = true;
+    if (mode === 'v32_holster_harvest') {
+      profile = Object.assign(defaultProfile(), {
+        coins: 68, bicycleCrafted: true, selectedVehicle: 'Bicycle',
+        ownedWeapons: [{ uid: 51, wepId: 'IronAxe', dur: 27 }], equippedWeaponUid: 51, carryWeaponOn: true,
+        ownedClothes: [{ uid: 61, clothId: 'WindJacket', dur: 68 }], equippedClothUid: 61, wearClothOn: true,
+        vehDur: { Bicycle: 92, EBike: 100, CargoTrike: 100, Van: 100 }
+      });
+      ensureProfileV32Fields();
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1, true);
+      sim.dist = 134; sim.energy = 128; sim.visEnergyTrail = 134; sim.fog = 8.5; sim.radioTimer = 0;
+      sim.resourceNodes = [
+        { id:701, kind:'tree', dist:145, side:-1, hp:1, maxHp:1, done:false, hitFlash:0, title:'果林松树' },
+        { id:702, kind:'rock', dist:153, side:1,  hp:1, maxHp:1, done:false, hitFlash:0, title:'燧石铜矿' }
+      ];
+      sim.bag.clear(); sim.bag.configure(42, 30, 0, 0);
+      sim.bag.spawn('H1', 'Apple', -11, 3.8, 0, 'Contact');
+      sim.bag.spawn('H2', 'WoodBranch', 2, 2.5, 0, 'Contact');
+      sim.bag.spawn('H3', 'FlintStone', 12, 3.0, 0, 'Contact');
+      sim.bag.spawn('H4', 'FiberCloth', -2, 8.2, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      renderFrame();
+      return;
+    } else if (mode === 'v32_conveyor_drag') {
+      profile = Object.assign(defaultProfile(), {
+        coins: 96, bicycleCrafted: true, selectedVehicle: 'Bicycle',
+        ownedWeapons: [{ uid: 52, wepId: 'StoneAxe', dur: 15 }], equippedWeaponUid: 52, carryWeaponOn: true,
+        ownedClothes: [{ uid: 62, clothId: 'CanvasShirt', dur: 40 }], equippedClothUid: 62, wearClothOn: true
+      });
+      ensureProfileV32Fields();
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1, true);
+      sim.dist = 400; sim.energy = 104; sim.fog = 8.2; sim.radioTimer = 0;
+      sim.bag.clear(); sim.bag.configure(42, 30, 0, 0);
+      sim.bag.spawn('C1', 'FruitPreserve', -11, 3.0, 0, 'Contact');
+      sim.bag.spawn('C2', 'WoodPlank', 2, 2.4, 0, 'Contact');
+      sim.bag.spawn('C3', 'Apple', 13, 3.8, 0, 'Contact');
+      sim.bag.spawn('C4', 'FlintStone', -3, 8.2, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.enterStationNow(sim.stations.find(s => s.dist === 400));
+      sim.outboundBeltLots = [{ outId: 1, itemId: 'WoodPlank', itemName: '精刨木板(3合1)', rawP: 36, elapsed: 1.0, sellAt: 3.5, hammerGross: 38, buyer: '白鸦', status: 'rolling' }];
+      sim.stationTab = 'buy';
+      renderStationPanel();
+      renderFrame();
+      return;
+    } else if (mode === 'v32_merge_forge') {
+      profile = Object.assign(defaultProfile(), {
+        coins: 55, selectedVehicle: 'Foot',
+        ownedWeapons: [{ uid: 53, wepId: 'StoneAxe', dur: 16 }], equippedWeaponUid: 53, carryWeaponOn: true
+      });
+      ensureProfileV32Fields();
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1, true);
+      sim.dist = 260; sim.energy = 84; sim.fog = 7.8; sim.radioTimer = 0;
+      sim.bag.clear(); sim.bag.configure(34, 28, 0, 0);
+      const a1 = sim.bag.spawn('M1', 'Apple', -9, 3.8, 0, 'Contact');
+      const a2 = sim.bag.spawn('M2', 'Apple', 0, 3.8, 0, 'Contact');
+      sim.bag.spawn('M3', 'Apple', 9, 3.8, 0, 'Contact');
+      sim.bag.spawn('M4', 'WoodBranch', -6, 9.5, 0, 'Contact');
+      sim.bag.spawn('M5', 'FiberCloth', 7, 9.5, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.enterStationNow(sim.stations.find(s => s.kind === 'campfire'));
+      if (a1 && a2) sim.mergeTrayIds = [a1.instanceId, a2.instanceId];
+      sim.stationTab = 'craft';
+      renderStationPanel();
+      renderFrame();
+      return;
+    } else if (mode === 'v32_garage_map') {
+      profile = Object.assign(defaultProfile(), {
+        coins: 72, unlockedChapter: 3, selectedChapter: 1,
+        bicycleCrafted: true, selectedVehicle: 'Bicycle',
+        woods: 4, flints: 3, cloths: 3, furs: 2,
+        ownedWeapons: [{ uid: 1, wepId: 'IronAxe', dur: 28 }, { uid: 2, wepId: 'FlintPick', dur: 18 }],
+        equippedWeaponUid: 1, carryWeaponOn: true,
+        ownedClothes: [{ uid: 11, clothId: 'WindJacket', dur: 72 }],
+        equippedClothUid: 11, wearClothOn: true
+      });
+      ensureProfileV32Fields();
+      rollDynamicSubQuest(true);
+      elSettle.hidden = true; elModal.hidden = true; elGarage.hidden = false;
+      refreshGarage();
+      renderFrame();
+      return;
+    }
     if (mode === 'v31_zero_stamina_eat') {
       // Flagship V3.1 Showcase 1: Stamina hit 0/100 -> Panting Rescue Banner + Golden Arrow pointing directly to glowing clickable Foods inside the 2D Backpack!
       profile = Object.assign(defaultProfile(), {
