@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V2.5 分格搜箱与自主取舍装包版)</title>
+<title>末路回声 · Highway Echoes (V2.6 爱心体力生存与返家版)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -238,8 +238,8 @@
 
     <div class="card">
       <ul class="guide-list">
-        <li><b>🔍 碰箱渐进搜出 & 自主取舍装包</b> → 同道碰到宝箱（或点击宝箱切道）即停靠<b>逐格搜出物资</b>：搜出的物品摆在箱内托盘（<b>绝不强行塞包</b>），可<b>点击或拖入下方物理背包指定位置</b>、食物可<b>🍎当场直吃</b>，不需要的直接留箱点<b>【✓ 关箱出发】</b>！</li>
-        <li><b>⚔ 直接挥砍战斗 & 边境制作拍卖</b> → 直接点击或划屏挥砍怪物打出 0 耗弹三连斩（红光蓄力瞬间<b>⚡破招打断×2</b>）；路边波次物资自由取舍，到<b>🔨制作站</b>合成精品去<b>⚖️拍卖点</b>交易！</li>
+        <li><b>❤️ 爱心体力条掉光前必须回家</b> → 赶路、背包负重、分格搜箱、冲刺与受击都会消耗顶部 <b>5 颗❤️爱心体力条（100点）</b>；吃路边/箱内食物（🍎浆果/🍖肉干/💧水/🍲熟食罐）或进营火站可回血回体力。<b>❤️一旦掉光即力竭倒地失败！</b></li>
+        <li><b>🏠 三种回家方式 & 分格自选搜箱</b> → ① 冲过 <b>400m/850m/1350m 绿灯回家口</b>（拿满回家奖励）；② 进 <b>🔨制作站 / ⚖️拍卖点</b> 点 <b>【🏠 营地回家】</b>；③ 路上预留 <b>≥18❤️</b> 点右上 <b>【🏠 折返回家】</b> 保货返程！碰箱逐格搜出物资自由挑选装包！</li>
       </ul>
     </div>
 
@@ -275,9 +275,12 @@
     <div class="st-header">
       <div>
         <div class="st-title" id="stTitle">🔨 营火制作站点</div>
-        <div class="st-sub" id="stSub">营地灯光驱散黑雾（倒计时已暂停）· 成品直接落入下方物理背包</div>
+        <div class="st-sub" id="stSub">营火休整（❤️爱心体力已暂停消耗）· 成品落入下方背包，也可从营地直接回家</div>
       </div>
-      <button class="btn-craft btn-mini" id="btnLeaveStation" style="background:var(--safe-green); color:#062012; padding:7px 11px;">🚀 继续上路</button>
+      <div style="display:flex; gap:5px; flex-shrink:0;">
+        <button class="btn-craft btn-mini" id="btnHomeFromStation" style="background:#e2a44c; color:#0b1e25; padding:7px 9px;">🏠 营地回家</button>
+        <button class="btn-craft btn-mini" id="btnLeaveStation" style="background:var(--safe-green); color:#062012; padding:7px 10px;">🚀 继续上路</button>
+      </div>
     </div>
     <div class="st-tabs" id="stTabs" hidden>
       <button class="st-tab active" id="tabAuctionBuy">🔨 竞拍他人货</button>
@@ -407,11 +410,11 @@
   const AUCTION_NPCS = ['拾荒客·白鸦', '老周徒弟·阿哲', '夜班车手·大刘', '医护兵·陈澄'];
 
   const VEHICLES = {
-    Foot:       { id:'Foot', name:'徒步', tab:'徒步', speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:10, bagTitle:'敞口布包', energyLbl:'体力', craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 上滑跳矮栏 / 下滑滑铲', heavy:false },
-    Bicycle:    { id:'Bicycle', name:'自行车', tab:'自行车', speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:7, bagTitle:'前车篮', energyLbl:'踏频体力', craftScrap:14, craftGear:0, core:'Chain', hint:'第一章 200m 黄箱第 2 层拿链条', heavy:false },
-    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:8, bagTitle:'深车筐', energyLbl:'电量', craftScrap:72, craftGear:4, core:'Motor', hint:'第二章机件箱拿电机 · 开箱战可耗 10 电量电击重创怪物', heavy:false },
-    CargoTrike: { id:'CargoTrike', name:'货运三轮车', tab:'货运三轮', speed:9, switchSec:0.38, innerW:70, wallH:42, armor:1, drain:7, bagTitle:'后货斗', energyLbl:'电量', craftScrap:144, craftGear:8, core:'RearAxle', hint:'第三章机件箱拿后桥 · 货台可吊装 38×19 大货捆，下滑制动', heavy:true },
-    Van:        { id:'Van', name:'面包车', tab:'面包车', speed:12, switchSec:0.42, innerW:88, wallH:48, armor:2, drain:6, bagTitle:'后备厢', energyLbl:'油量', craftScrap:216, craftGear:12, core:'Engine', hint:'第四章机件箱拿发动机 · 上滑破轻障(-1甲)，可腾右侧25cm接乘客', heavy:true }
+    Foot:       { id:'Foot', name:'徒步', tab:'徒步', speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:15.5, bagTitle:'敞口布包', energyLbl:'❤️爱心体力', craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 上滑跳矮栏 / 下滑滑铲 · 注意❤️耗尽前回家', heavy:false },
+    Bicycle:    { id:'Bicycle', name:'自行车', tab:'自行车', speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:11.5, bagTitle:'前车篮', energyLbl:'❤️爱心体力', craftScrap:14, craftGear:0, core:'Chain', hint:'第一章 200m 黄箱第 2 格拿链条 · 骑行显著节省❤️体力', heavy:false },
+    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:10.5, bagTitle:'深车筐', energyLbl:'❤️爱心体力', craftScrap:72, craftGear:4, core:'Motor', hint:'第二章机件箱拿电机 · 自带1护甲，可电击重创怪物', heavy:false },
+    CargoTrike: { id:'CargoTrike', name:'货运三轮车', tab:'货运三轮', speed:9, switchSec:0.38, innerW:70, wallH:42, armor:1, drain:9.5, bagTitle:'后货斗', energyLbl:'❤️爱心体力', craftScrap:144, craftGear:8, core:'RearAxle', hint:'第三章机件箱拿后桥 · 70cm超大货斗抗重负，可吊装大货捆', heavy:true },
+    Van:        { id:'Van', name:'面包车', tab:'面包车', speed:12, switchSec:0.42, innerW:88, wallH:48, armor:2, drain:8.5, bagTitle:'后备厢', energyLbl:'❤️爱心体力', craftScrap:216, craftGear:12, core:'Engine', hint:'第四章机件箱拿发动机 · 自带2护甲，长途远行最省❤️体力', heavy:true }
   };
 
   const CHAPTERS = {
@@ -941,8 +944,8 @@
   // =========================================================================
   // 4. PROFILE, ONE-TAP CHEST OPENING, TIERED MONSTER COMBAT & DENSE SCATTERS
   // =========================================================================
-  const SAVE_KEY = 'HighwayEchoes_Profile_V25';
-  const SNAP_KEY = 'HighwayEchoes_RunSnap_V25';
+  const SAVE_KEY = 'HighwayEchoes_Profile_V26';
+  const SNAP_KEY = 'HighwayEchoes_RunSnap_V26';
 
   function defaultProfile() {
     return {
@@ -1089,6 +1092,8 @@
     tempGuardCm: 0,
     craftedCountRun: 0,
     auctionEarnedRun: 0,
+    homeArmedTimer: 0,
+    homeReturnMode: 'gate', // 'gate' (400/850/1350m), 'camp' (station shuttle), 'retreat' (-18❤️ emergency hike home)
 
     heldItem: null, heldAngle: 0, heldTimer: 0,
     seg2: false, seg3: false, far400: false, far850: false, passengerAboard: false,
@@ -1097,6 +1102,22 @@
     scatters: [], chests: [], stations: [], enemies: [], obstacles: [],
 
     nextExitM() { return this.seg3 ? 1350 : (this.seg2 ? 850 : 400); },
+    totalBagMass() {
+      let m = 0;
+      for (const it of this.bag.items) if (this.bag.isSim(it)) m += (it.spec.mass || 0.2);
+      return m;
+    },
+    nearestHomeInfo() {
+      const gateM = this.nextExitM();
+      let bestM = gateM, label = '回家口';
+      for (const st of this.stations) {
+        if (!st.passed && st.dist > this.dist + 1 && st.dist < bestM) {
+          bestM = st.dist;
+          label = st.kind === 'craft' ? '制作营' : '拍卖站';
+        }
+      }
+      return { distM: bestM, remM: Math.max(0, Math.ceil(bestM - this.dist)), label, gateRemM: Math.max(0, Math.ceil(gateM - this.dist)) };
+    },
 
     startRun(customChap = null) {
       if (!isVehUnlocked(profile.selectedVehicle)) profile.selectedVehicle = 'Foot';
@@ -1115,6 +1136,7 @@
       this.queuedStationId = -1; this.activeStation = null; this.approachStation = null;
       this.auctionLots = []; this.walkerBootsOn = false; this.tempGuardCm = 0;
       this.craftedCountRun = 0; this.auctionEarnedRun = 0;
+      this.homeArmedTimer = 0; this.homeReturnMode = 'gate';
       hideStationOverlay();
       slashArcs.length = 0;
       this.monstersSlain = 0;
@@ -1132,11 +1154,11 @@
       for (let i = 0; i < 15; i++) this.bag.step(FIXED_DT);
 
       const chapNames = {
-        1: '广播：路肩绿圈食物轻点直接吃回体力！收集木料皮布到 142m 制作站点打造，272m 拍卖驿站交易！',
-        2: profile.mailedZhou ? '老周电台预告：560m 左道黄箱、右道高危橙箱！沿途制作站与黑市拍卖点已亮灯！' : '停电隧道：认准连续绿地灯！收集素材与图纸，到制作站合成精品去拍卖！',
-        3: '倒雨货场：两侧大量食材、草药、木料与绑带飘浮，善用营火工坊与集市拍卖！',
-        4: '追车长坡：逆行拖车扫道！打造行者战靴与加固包框冲击深段 Lv.4 领主！',
-        5: '归途收费站：导航语音静默，营地篝火与伙伴灯号将为你照亮 1350m 归途！'
+        1: '提示：顶部 5 颗❤️爱心体力掉光前必须回家！吃浆果/肉干补体力，到营地或 400m 绿灯回家口安全入库！',
+        2: profile.mailedZhou ? '老周电台：560m 左黄箱、右高危橙箱！盯紧❤️爱心体力，预留 ≥18❤️ 可随时折返回家！' : '停电隧道：认准连续绿地灯！负重越沉❤️消耗越快，量力而行及时回家！',
+        3: '倒雨货场：两侧食材、草药与绑带丰富，善用营火工坊补体力或直接从营地回家！',
+        4: '追车长坡：逆行拖车扫道！打造行者战靴降低 30% ❤️体力消耗冲击深段！',
+        5: '归途收费站：稳住最后的❤️爱心体力，向 1350m 终点家园进发！'
       };
       this.radioText = chapNames[this.chapter]; this.radioTimer = 5.2;
       this.buildChapterRoad(this.chapter);
@@ -1342,19 +1364,17 @@
     },
     totalAmmo() { return this.ammo + this.bag.countType('AmmoBox') * 2; },
 
-    // Instant roadside eat! Restores energy & HP immediately without occupying backpack space!
+    // Instant eat! Restores ❤️ Heart Stamina immediately without occupying backpack space!
     eatFoodSpec(sp, fromRoad = true) {
       if (!sp) return false;
       this.slowTimer = 0;
-      const eGain = sp.eatEnergy || 20;
+      const eGain = (sp.eatEnergy || 20) + (sp.eatHeal || 0) * 14;
       this.energy = Math.min(100, this.energy + eGain);
-      if (sp.eatHeal > 0) {
-        this.hp = Math.min(3, this.hp + sp.eatHeal);
-        if (sp.id === 'HerbSalve' && this.armor < this.veh.armor + 1) this.armor++;
-      }
+      this.hp = 3;
+      if (sp.id === 'HerbSalve' && this.armor < this.veh.armor + 1) this.armor++;
       sfx.play('eat');
-      const healTag = sp.eatHeal > 0 ? ` +${sp.eatHeal}♥` : '';
-      pushFloatText(`${fromRoad ? '🍎直接吃' : '🍖食用'} ${sp.short} +${eGain}体力${healTag}!`, REF_W * 0.5, 345, '#58d6a3');
+      const shieldTag = sp.id === 'HerbSalve' ? ' +1🛡' : '';
+      pushFloatText(`${fromRoad ? '🍎直接吃' : '🍖进食'} ${sp.short} ❤️+${eGain}${shieldTag}!`, REF_W * 0.5, 345, '#ff758f');
       return true;
     },
 
@@ -1380,14 +1400,44 @@
       this.queuedStationId = -1;
       this.bag.liftId = -1;
       this.slowTimer = 0;
-      this.energy = Math.min(100, this.energy + 12); // Campfire breather!
+      this.energy = Math.min(100, this.energy + 15); // Campfire rest refills ❤️ Heart Stamina!
       sfx.play(st.kind === 'craft' ? 'craft' : 'coin');
-      pushFloatText(st.kind === 'craft' ? '🔨 停靠营火制作站 (+12体力·黑雾暂停)' : '⚖️ 停靠流浪拍卖点 (+12体力·黑雾暂停)', REF_W * 0.5, 320, '#ffd166');
+      pushFloatText(st.kind === 'craft' ? '🔨 停靠营火制作站 (❤️+15 · 体力消耗暂停)' : '⚖️ 停靠流浪拍卖点 (❤️+15 · 体力消耗暂停)', REF_W * 0.5, 320, '#ffd166');
       if (st.kind === 'auction') {
         this.auctionTab = 'buy';
         this.generateAuctionLots(st);
       }
       openStationOverlay();
+    },
+
+    returnHomeFromStation() {
+      if (!this.running || this.settlingExit || !this.activeStation) return;
+      this.homeReturnMode = 'camp';
+      sfx.play('horn');
+      this.beginSettle(Math.round(this.dist));
+    },
+
+    tryRetreatHome() {
+      if (!this.running || this.settlingExit || this.stunTimer > 0) return;
+      if (this.activeStation) { this.returnHomeFromStation(); return; }
+      if (this.energy < 18) {
+        sfx.play('hit');
+        showToast('⚠ 剩余爱心体力不足 18❤️，无法原地折返回家！快吃食物或冲进前方营地/回家口！', 2800);
+        pushFloatText('⚠ 低于18❤️无法折返!', REF_W * 0.5, 134, '#ff5e57');
+        return;
+      }
+      if (this.energy > 42 && this.homeArmedTimer <= 0) {
+        this.homeArmedTimer = 2.8;
+        sfx.play('click');
+        showToast('体力尚足：2.8秒内再点一次【🏠 确认回家】即耗 18❤️ 折返回家（保住全包货物）', 2400);
+        return;
+      }
+      this.homeArmedTimer = 0;
+      this.energy = Math.max(1, this.energy - 18);
+      this.homeReturnMode = 'retreat';
+      sfx.play('horn');
+      pushFloatText('🏠 消耗18❤️折返回家！正在清点背包...', REF_W * 0.5, 290, '#58d6a3');
+      this.beginSettle(Math.round(this.dist));
     },
 
     leaveStation() {
@@ -1664,11 +1714,11 @@
       if (en.hp <= 0) {
         en.done = true;
         this.monstersSlain++;
-        this.fog = Math.min(8.0, this.fog + 0.35);
+        this.energy = Math.min(100, this.energy + 6);
         profile.coins += 6 * en.level;
         saveProfile();
         sfx.play('coin');
-        pushFloatText(`击倒 Lv.${en.level} 拦路怪! +${6*en.level}🪙 雾退+0.4s`, p.x, p.y - 48, '#58d6a3');
+        pushFloatText(`击倒 Lv.${en.level} 拦路怪! +${6*en.level}🪙 ❤️+6`, p.x, p.y - 48, '#58d6a3');
       }
       return true;
     },
@@ -1745,9 +1795,10 @@
         this.roadClashActive = false;
         if (this.activeChest) this.activeChest.ambushCleared = true;
         this.monstersSlain++;
-        this.fog = Math.min(8.0, this.fog + defeated.fogBonus);
+        const heartGain = Math.max(5, Math.round(defeated.fogBonus * 10));
+        this.energy = Math.min(100, this.energy + heartGain);
         sfx.play('layer');
-        pushFloatText(`斩杀 ${defeated.name}! 雾退 +${defeated.fogBonus.toFixed(1)}s`, REF_W * 0.5, 270, '#58d6a3');
+        pushFloatText(`斩杀 ${defeated.name}! 振奋 ❤️+${heartGain}`, REF_W * 0.5, 270, '#58d6a3');
 
         if (this.activeChest) {
           // Place monster bonus drops into the Chest Search Tray so player freely chooses whether to pack them!
@@ -1835,8 +1886,9 @@
         return;
       }
 
-      if (this.hp <= 0) { this.finishFail('FailedHp'); return; }
-      if (this.fog <= 0) { this.fog = 0; this.finishFail('FailedFog'); return; }
+      this.fog = 8.0;
+      if (this.homeArmedTimer > 0) this.homeArmedTimer = Math.max(0, this.homeArmedTimer - dt);
+      if (this.energy <= 0 || this.hp <= 0) { this.energy = 0; this.finishFail('FailedHeartStamina'); return; }
 
       if (this.radioTimer > 0) this.radioTimer -= dt;
       if (this.shotBeamTimer > 0) this.shotBeamTimer -= dt;
@@ -1861,21 +1913,25 @@
         }
       }
       if (this.bandageTimer > 0) {
-        if (this.activeChest) this.bandageTimer = 0;
+        if (this.activeMonster) this.bandageTimer = 0;
         else {
           this.bandageTimer -= dt;
           if (this.bandageTimer <= 0) {
             this.bandageTimer = 0;
-            if (this.hp < 3 && this.bag.consumeFirst('Bandage')) this.hp++;
+            if (this.energy < 99 && this.bag.consumeFirst('Bandage')) {
+              this.energy = Math.min(100, this.energy + 28);
+              sfx.play('eat');
+              pushFloatText('🩹包扎恢复 ❤️+28!', REF_W * 0.5, 345, '#ff8fa3');
+            }
           }
         }
       }
 
       if (this.stunTimer > 0) {
         this.stunTimer = Math.max(0, this.stunTimer - dt);
-        this.fog -= dt;
+        this.energy = Math.max(0, this.energy - 3.0 * dt);
       } else if (this.activeStation) {
-        // Inside Camp Light: Fog countdown is PAUSED while player crafts or auctions!
+        // Inside Camp Light: Heart Stamina drain is PAUSED while player crafts, auctions, or chooses to return home!
         this.tickAuction(dt);
       } else if (this.activeChest || this.activeMonster) {
         this.stepChestAndCombat(dt);
@@ -1883,27 +1939,26 @@
         this.stepCruise(dt);
       }
 
-      if (this.hp <= 0) { this.finishFail('FailedHp'); return; }
-      if (this.fog <= 0) { this.fog = 0; this.finishFail('FailedFog'); return; }
+      if (this.energy <= 0 || this.hp <= 0) { this.energy = 0; this.finishFail('FailedHeartStamina'); return; }
 
       const prevImp = this.bag.impactCount;
       this.bag.step(dt);
       if (this.bag.impactCount > prevImp) sfx.play('thud');
       if (this.bag.tippingPulse) sfx.play('clink');
-      if (this.fog > 0 && this.fog < 2.1) sfx.play('beep');
+      if (this.energy > 0 && this.energy < 25) sfx.play('beep');
 
       if (!this.seg2 && this.dist >= 400) {
         if (this.far400 && this.targetLane === 1 && this.lane === 1) {
           this.seg2 = true; sfx.play('horn');
-          if (this.chapter !== 5) { this.radioText = '越过 400m 收费口进入第二段（400 - 850m）！高阶宝箱与精英怪出没！'; this.radioTimer = 3.8; }
-        } else { this.dist = 400; this.beginSettle(400); }
+          if (this.chapter !== 5) { this.radioText = '未在 400m 回家，已进入第二段（400 - 850m）！盯紧❤️爱心体力，掉光前必须赶到营地或回家口！'; this.radioTimer = 4.2; }
+        } else { this.dist = 400; this.homeReturnMode = 'gate'; this.beginSettle(400); }
       } else if (this.seg2 && !this.seg3 && this.dist >= 850) {
         if (this.far850 && this.targetLane === 1 && this.lane === 1) {
           this.seg3 = true; sfx.play('horn');
-          if (this.chapter !== 5) { this.radioText = '越过 850m 收费口冲向 1350m 章节终点（+36废料+2齿轮）！'; this.radioTimer = 3.8; }
-        } else { this.dist = 850; this.beginSettle(850); }
+          if (this.chapter !== 5) { this.radioText = '越过 850m 冲向 1350m 终途家园（+36废料+2齿轮）！撑住最后的❤️爱心体力！'; this.radioTimer = 4.2; }
+        } else { this.dist = 850; this.homeReturnMode = 'gate'; this.beginSettle(850); }
       } else if (this.seg3 && this.dist >= 1350) {
-        this.dist = 1350; this.beginSettle(1350);
+        this.dist = 1350; this.homeReturnMode = 'gate'; this.beginSettle(1350);
       }
 
       if (this.tick % 90 === 0) this.saveMidRunSnap();
@@ -1935,15 +1990,10 @@
       const prev = this.dist, dm = this.curSpeed() * dt;
       this.dist += dm;
 
-      if (this.slowTimer > 0) {
-        this.slowTimer -= dt;
-        if (this.slowTimer <= 0) { this.slowTimer = 0; this.energy = Math.min(100, this.energy + 20); }
-      } else {
-        this.fog = Math.min(8.0, this.fog + dm / 36.0 + (sprinting ? 0.75 * dt : 0));
-        const drainRate = this.veh.drain * (this.walkerBootsOn ? 0.70 : 1.0);
-        this.energy = Math.max(0, this.energy - (drainRate / 100) * dm);
-        if (this.energy <= 0) { this.sprintTimer = 0; this.slowTimer = 5.0; }
-      }
+      // V2.6 Heart Stamina Travel & Cargo-Weight Drain (NO free slow-crawl recovery: hitting 0❤️ means collapsing before making it home!)
+      const weightMult = 1 + Math.min(0.45, this.totalBagMass() * 0.045);
+      const drainRate = this.veh.drain * weightMult * (this.walkerBootsOn ? 0.70 : 1.0);
+      this.energy = Math.max(0, this.energy - (drainRate / 100) * dm);
 
       if (this.chapter !== 5) {
         if (prev < 300 && this.dist >= 300 && this.chapter === 1) {
@@ -2048,9 +2098,10 @@
       }
     },
 
-    // V2.5 Progressive Chest Slot Search + Selective Loot Tray + Active Monster Combat!
+    // V2.6 Progressive Chest Slot Search + Selective Loot Tray + Active Monster Combat (drains ❤️ Heart Stamina over time!)
     stepChestAndCombat(dt) {
-      this.fog -= dt; this.stopAccum += dt; this.lastStopSec = this.stopAccum;
+      this.stopAccum += dt; this.lastStopSec = this.stopAccum;
+      this.energy = Math.max(0, this.energy - 3.2 * dt);
 
       // Phase A: Fighting Ambush / Road Clash Monster!
       if (this.activeMonster) {
@@ -2062,9 +2113,14 @@
           m.atkTimer = m.atkInterval;
           this.bag.applyBump();
           sfx.play('hit');
-          if (this.armor > 0) this.armor--;
-          else this.hp--;
-          pushFloatText(`${m.spec.name}扑击! 防护-1`, REF_W * 0.5, 340, '#ff5c5c');
+          if (this.armor > 0) {
+            this.armor--;
+            pushFloatText(`${m.spec.name}扑击! 护甲🛡-1`, REF_W * 0.5, 340, '#ffb870');
+          } else {
+            const hitCost = 14 + m.level * 4;
+            this.energy = Math.max(0, this.energy - hitCost);
+            pushFloatText(`💔 ${m.spec.name}扑击! ❤️-${hitCost}`, REF_W * 0.5, 340, '#ff4d6d');
+          }
         }
         return;
       }
@@ -2078,13 +2134,12 @@
 
       const maxL = this.getChestMaxLayers(ch);
       if (ch.layers >= maxL) {
-        // All compartments revealed! Stay open so player freely chooses which items to drag/pack or leave behind!
         return;
       }
 
       const need = this.getChestLayerCost(ch, ch.layers);
       const hasPendingChoice = this.chestTray.some(s => s.revealed && !s.taken);
-      if (profile.autoAbort && this.layerProg <= 0.001 && this.fog <= need && !hasPendingChoice) {
+      if (profile.autoAbort && this.layerProg <= 0.001 && this.energy <= need * 3.5 + 4 && !hasPendingChoice) {
         this.leaveChest(); return;
       }
 
@@ -2131,14 +2186,20 @@
     },
 
     onHit(reason) {
-      this.sprintTimer = 0; this.stunTimer = 1.0; this.totalHitSec += 1.0; this.bandageTimer = 0;
+      this.sprintTimer = 0; this.stunTimer = 0.85; this.totalHitSec += 0.85; this.bandageTimer = 0;
       this.queuedChestId = -1;
       this.bag.liftId = -1; this.bag.applyBump(); sfx.play('hit');
       if (this.invulnTimer <= 0) {
-        if (this.armor > 0) this.armor--; else this.hp--;
+        if (this.armor > 0) {
+          this.armor--;
+          pushFloatText('🛡 护甲抵挡碰撞 (-1🛡)', REF_W * 0.5, 335, '#ffb870');
+        } else {
+          this.energy = Math.max(0, this.energy - 20);
+          pushFloatText('💔 碰撞受创 ❤️-20!', REF_W * 0.5, 335, '#ff4d6d');
+        }
         this.invulnTimer = 1.5;
       }
-      this.radioText = `${reason}！停顿 1 秒，未固定货物弹起！`; this.radioTimer = 2.6;
+      this.radioText = `${reason}！损失❤️爱心体力且未固定货物弹起！`; this.radioTimer = 2.6;
     },
 
     beginSettle(exitM) {
@@ -2151,12 +2212,15 @@
 
     finishExtract(exitM) {
       this.running = false; this.outcome = 'Extracted';
-      const bScrap = exitM >= 1345 ? 36 : (exitM >= 845 ? 18 : 8);
-      const bGear  = exitM >= 1345 ? 2  : (exitM >= 845 ? 1  : 0);
+      const mode = this.homeReturnMode || 'gate';
+      const bScrap = mode === 'retreat' ? 0 : (mode === 'camp' ? 4 : (exitM >= 1345 ? 36 : (exitM >= 845 ? 18 : 8)));
+      const bGear  = mode === 'gate' ? (exitM >= 1345 ? 2 : (exitM >= 845 ? 1 : 0)) : 0;
       const retained = this.bag.evaluateRetained();
       let totS = bScrap, totG = bGear, totM = 0;
       const keptIds = [], notes = [];
-      if (this.monstersSlain > 0) notes.push(`本趟击败开箱潜伏怪物 ${this.monstersSlain} 只！`);
+      if (mode === 'retreat') notes.push('🏠 赶在❤️爱心体力耗尽前消耗 18❤️ 及时折返回家，保住全包物资！');
+      else if (mode === 'camp') notes.push('🏠 从公路营地安全搭车回家（营地返程补贴 +4 废料）！');
+      if (this.monstersSlain > 0) notes.push(`本趟击败怪物 ${this.monstersSlain} 只！`);
       if (this.craftedCountRun > 0) notes.push(`营火制作站按图纸打造精品 ${this.craftedCountRun} 件！`);
       if (this.auctionEarnedRun > 0) notes.push(`拍卖驿站挂拍物资赚取 +${this.auctionEarnedRun} 🪙 营地币！`);
       for (const it of retained) {
@@ -2176,7 +2240,7 @@
         notes.push('成功接回【失联乘客】！车库已挂上故乡路牌并解锁专属车漆！');
       }
       let endingStory = '';
-      if (exitM >= 1345) {
+      if (mode === 'gate' && exitM >= 1345) {
         if (this.chapter >= profile.unlockedChapter && profile.unlockedChapter < 5) {
           profile.unlockedChapter++;
           notes.push(`点亮章节路标！已开启【${CHAPTERS[profile.unlockedChapter].name}】！`);
@@ -2184,14 +2248,14 @@
         if (this.chapter === 5) {
           profile.endingReached = true;
           endingStory = this.veh.id === 'Van'
-            ? '【终章重逢】隔离带对向亮起成排车灯。林遥刚关掉面包车引擎，妹妹林禾就敲响了车窗。镜头停在开场那把扳手上，旁边多了一杯还热着的水。'
-            : '【终章重逢】绿灯同时亮起，身侧第一次传来真实的发动机声。妹妹林禾从收费亭里跑出来抱住林遥——开场那把扳手旁，多了一杯还热着的水。';
+            ? '【终章到家】隔离带对向亮起成排车灯。林遥刚关掉面包车引擎，妹妹林禾就敲响了车窗。镜头停在开场那把扳手上，旁边多了一杯还热着的水。'
+            : '【终章到家】绿灯同时亮起，身侧第一次传来真实的发动机声。妹妹林禾从收费亭里跑出来抱住林遥——开场那把扳手旁，多了一杯还热着的水。';
         }
       }
       profile.scrap += totS; profile.gears += totG; profile.medPacks += totM;
       profile.totalRuns++; profile.totalExtractions++; profile.echoUnlocked = true;
       saveProfile(); sfx.play('extract');
-      this.report = { ok:true, exitM, fog:this.fog, bScrap, bGear, totS, totG, totM, keptIds, notes, endingStory };
+      this.report = { ok:true, exitM, remHeart: Math.ceil(this.energy), homeMode: mode, bScrap, bGear, totS, totG, totM, keptIds, notes, endingStory };
       showSettlement();
     },
 
@@ -2210,10 +2274,8 @@
       const insG = inG > 0 ? 1 : 0, insS = insG > 0 ? 0 : Math.min(6, inS);
       profile.gears += insG; profile.scrap += insS; profile.totalRuns++;
       saveProfile(); sfx.play('hit');
-      const notes = [insG > 0 ? '失败保险：保住包内 1 枚齿轮。' : (insS > 0 ? `失败保险：保住包内 ${insS} 份废料。` : '包内无可保基础材料，已造车辆与库存永久保留。')];
-      const summary = why === 'FailedFog'
-        ? `黑雾追上（里程 ${Math.round(this.dist)}m）。最近一次开箱与战斗停留 ${this.lastStopSec.toFixed(1)}s，碰撞损失 ${this.totalHitSec.toFixed(1)}s。`
-        : `护甲与生命耗尽（里程 ${Math.round(this.dist)}m）。可在路上多捡弹盒与急救绷带，或遇高阶怪及时点【撤离箱点】脱战。`;
+      const notes = [insG > 0 ? '失败保险：保住包内 1 枚齿轮。' : (insS > 0 ? `失败保险：保住包内 ${insS} 份废料。` : '包内无可保基础材料，家中车库已造车辆与库存永久保留。')];
+      const summary = `❤️ 爱心体力在里程 ${Math.round(this.dist)}m 处耗尽，未能赶在体力掉光前回家！沿途多吃绿圈食物补充❤️体力，或在剩余 ≥18❤️ 时点右上角【🏠 折返回家】/ 停靠营地回家。`;
       this.report = { ok:false, why, summary, totS:insS, totG:insG, totM:0, keptIds:[], notes, endingStory:'' };
       showSettlement();
     },
@@ -2297,19 +2359,18 @@
       sfx.play('shot');
     },
     trySprint() {
-      if (!this.running || this.activeChest || this.stunTimer > 0 || this.sprintTimer > 0 || this.sprintCd > 0 || this.slowTimer > 0 || this.energy < 25) return;
-      this.energy -= 20; this.sprintTimer = 2.0; this.sprintCd = 10.0; sfx.play('scuff');
+      if (!this.running || this.activeChest || this.activeMonster || this.stunTimer > 0 || this.sprintTimer > 0 || this.sprintCd > 0) return;
+      if (this.energy < 22) { showToast('剩余❤️爱心体力不足 22，冲刺太危险！快吃补给或回家！'); return; }
+      this.energy -= 15; this.sprintTimer = 2.2; this.sprintCd = 9.0; sfx.play('scuff');
     },
     countEdiblesInBag() {
       return this.bag.countAnyOf(['HerbSalve', 'RoastRation', 'RoadJerky', 'SupplyBottle', 'WildBerry']);
     },
     trySupply() {
       if (!this.running) return;
-      const order = this.hp < 3
-        ? ['HerbSalve', 'RoastRation', 'RoadJerky', 'SupplyBottle', 'WildBerry']
-        : ['RoadJerky', 'SupplyBottle', 'WildBerry', 'RoastRation', 'HerbSalve'];
+      const order = ['HerbSalve', 'RoastRation', 'RoadJerky', 'SupplyBottle', 'WildBerry'];
       for (const id of order) {
-        if (this.energy >= 99.9 && this.slowTimer <= 0 && !(ITEMS[id].eatHeal > 0 && this.hp < 3)) continue;
+        if (this.energy >= 99.5 && id !== 'HerbSalve') continue;
         if (this.bag.consumeFirst(id)) {
           this.eatFoodSpec(ITEMS[id], false);
           if (this.activeStation) renderStationPanel();
@@ -2318,9 +2379,9 @@
       }
     },
     tryBandage() {
-      if (!this.running || this.activeChest || this.stunTimer > 0 || this.bandageTimer > 0 || this.hp >= 3) return;
+      if (!this.running || this.activeMonster || this.stunTimer > 0 || this.bandageTimer > 0 || this.energy >= 96) return;
       if (this.bag.countType('Bandage') <= 0) return;
-      this.bandageTimer = 2.0; sfx.play('click');
+      this.bandageTimer = 1.4; sfx.play('click');
     },
     isScatterVisible(sc) {
       if (!sc || sc.done || this.activeChest || this.activeStation || this.activeMonster) return false;
@@ -2357,7 +2418,7 @@
   }
 
   let scatterHandles = [], chestClickBoxes = [], stationClickBoxes = [], enemyClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
-  let chestDoneBtnRect = null, chestSlotRects = [];
+  let chestDoneBtnRect = null, chestSlotRects = [], homeRetreatRect = null;
   let monsterBodyRect = null, monsterWeakCircle = null, electricBtnRect = null, ammoBurstBtnRect = null;
   let strapArmed = false;
   const gearPauseRect = { x: 446, y: 7, w: 34, h: 32 };
@@ -2382,6 +2443,49 @@
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  function traceHeartPath(ctx, cx, cy, s) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + s * 0.88);
+    ctx.bezierCurveTo(cx - s * 1.25, cy + s * 0.15, cx - s * 1.12, cy - s * 0.92, cx, cy - s * 0.35);
+    ctx.bezierCurveTo(cx + s * 1.12, cy - s * 0.92, cx + s * 1.25, cy + s * 0.15, cx, cy + s * 0.88);
+    ctx.closePath();
+  }
+  function drawHeartGaugeIcon(ctx, cx, cy, s, fillRatio, pulseDanger = false) {
+    const r = Math.max(0, Math.min(1, fillRatio));
+    ctx.save();
+    if (pulseDanger && r > 0) {
+      const sc = 1 + 0.10 * Math.sin(performance.now() * 0.015);
+      ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+    }
+    traceHeartPath(ctx, cx, cy, s);
+    ctx.fillStyle = '#261219';
+    ctx.fill();
+
+    if (r > 0.01) {
+      ctx.save();
+      traceHeartPath(ctx, cx, cy, s);
+      ctx.clip();
+      const topY = cy - s * 0.88, botY = cy + s * 0.92, h = botY - topY;
+      const fillTop = botY - h * r;
+      const hg = ctx.createLinearGradient(cx, topY, cx, botY);
+      hg.addColorStop(0, '#ff758f');
+      hg.addColorStop(0.55, '#ff4d6d');
+      hg.addColorStop(1, '#c9184a');
+      ctx.fillStyle = hg;
+      ctx.fillRect(cx - s * 1.4, fillTop, s * 2.8, h * r + 2);
+      // Glossy top-left heart shine
+      if (r > 0.65) {
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.beginPath(); ctx.ellipse(cx - s * 0.38, cy - s * 0.26, s * 0.22, s * 0.13, -0.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    traceHeartPath(ctx, cx, cy, s);
+    ctx.strokeStyle = r > 0.05 ? '#ff9ebb' : 'rgba(165, 105, 120, 0.48)';
+    ctx.lineWidth = r > 0.05 ? 1.5 : 1.2;
+    ctx.stroke();
+    ctx.restore();
   }
 
   function renderFrame() {
@@ -2821,44 +2925,82 @@
       ctx.restore();
     }
 
-    const fogUrgency = Math.max(0, Math.min(1, (3.6 - sim.fog) / 3.2));
-    if (fogUrgency > 0.02) {
-      const vg = ctx.createRadialGradient(REF_W*0.5, 330, 110, REF_W*0.5, 420, 390);
-      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(6,10,13,${(0.72 * fogUrgency).toFixed(2)})`);
+    // Low Heart-Stamina Crimson Heartbeat Vignette (< 32 ❤️)
+    const heartUrgency = Math.max(0, Math.min(1, (32 - sim.energy) / 26));
+    if (heartUrgency > 0.02) {
+      const pulse = 0.78 + 0.22 * Math.sin(performance.now() * 0.012);
+      const vg = ctx.createRadialGradient(REF_W*0.5, 340, 115, REF_W*0.5, 420, 395);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, `rgba(92, 12, 26, ${(0.58 * heartUrgency * pulse).toFixed(2)})`);
       ctx.fillStyle = vg; ctx.fillRect(0, 0, REF_W, ROAD_BOT_Y);
     }
 
-    // Top Status Bar & Rearview Mirror
+    // Top Status Bar & 5-Heart Stamina Survival Gauge ("爱心体力条掉光前必须回家")
     ctx.fillStyle = 'rgba(11, 30, 37, 0.94)'; ctx.fillRect(0, 0, REF_W, 46);
     ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f1f6f8';
     const segTitle = sim.seg3 ? '第三段' : (sim.seg2 ? '第二段' : '第一段');
     ctx.fillText(`${CHAPTERS[sim.chapter].tab} · ${segTitle}`, 14, 23);
 
-    const hearts = '♥'.repeat(Math.max(0, sim.hp)) + '♡'.repeat(Math.max(0, 3 - sim.hp));
-    const shield = sim.armor > 0 ? ` 🛡${sim.armor}` : '';
+    const shield = sim.armor > 0 ? `🛡${sim.armor}  ` : '';
     const rAmmo = sim.bag.countType('AmmoBox') * 2;
+    const bagKg = sim.totalBagMass();
     ctx.fillStyle = '#e2a44c'; ctx.textAlign = 'center';
-    ctx.fillText(`${hearts}${shield}  🔫${rAmmo > 0 ? `${sim.ammo}+${rAmmo}` : sim.ammo}  🪙${profile.coins}`, 232, 23);
+    ctx.fillText(`${shield}🔫${rAmmo > 0 ? `${sim.ammo}+${rAmmo}` : sim.ammo}  🪙${profile.coins}  🎒${bagKg.toFixed(1)}kg`, 230, 23);
 
-    const remExit = Math.max(0, Math.ceil(sim.nextExitM() - sim.dist));
+    const nh = sim.nearestHomeInfo();
     ctx.fillStyle = '#6fd9c5'; ctx.textAlign = 'right';
-    ctx.fillText(`出口 ${remExit} m`, 436, 23);
+    ctx.fillText(`🏠${nh.label} ${nh.remM}m`, 438, 23);
 
     roundRect(ctx, gearPauseRect.x, gearPauseRect.y, gearPauseRect.w, gearPauseRect.h, 7);
     ctx.fillStyle = '#193844'; ctx.fill();
     ctx.fillStyle = '#f1f6f8'; ctx.textAlign = 'center'; ctx.font = '15px sans-serif';
     ctx.fillText('⚙', gearPauseRect.x + 17, gearPauseRect.y + 16);
 
+    homeRetreatRect = null;
     if (!sim.activeStation) {
-      const fogDanger = sim.fog < 2.0;
-      roundRect(ctx, REF_W*0.5 - 104, 54, 208, 42, 21);
-      ctx.fillStyle = fogDanger ? (Math.floor(performance.now() / 160) % 2 ? '#8f241e' : '#5e1916') : 'rgba(18, 43, 52, 0.94)';
+      const heartDanger = sim.energy < 26;
+      const blink = Math.floor(performance.now() / 180) % 2 === 0;
+
+      // Left-Center 5-Heart Continuous Stamina Pill
+      roundRect(ctx, 14, 52, 336, 44, 22);
+      ctx.fillStyle = heartDanger ? (blink ? 'rgba(98, 18, 30, 0.96)' : 'rgba(62, 14, 22, 0.96)') : 'rgba(18, 43, 52, 0.95)';
       ctx.fill();
-      ctx.strokeStyle = fogDanger ? '#ff8577' : 'rgba(226,164,76,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = fogDanger ? '#ffffff' : '#ffd166';
-      ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(`雾到 ${formatFog(sim.fog)} 秒`, REF_W*0.5, 75);
+      ctx.strokeStyle = heartDanger ? '#ff6b81' : 'rgba(255, 117, 143, 0.55)';
+      ctx.lineWidth = heartDanger ? 2.0 : 1.5;
+      ctx.stroke();
+
+      for (let i = 0; i < 5; i++) {
+        const fill = (sim.energy - i * 20) / 20;
+        drawHeartGaugeIcon(ctx, 39 + i * 30, 74, 12.2, fill, heartDanger && i === Math.floor(Math.max(0, sim.energy - 0.1) / 20));
+      }
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = heartDanger ? '#ffffff' : '#ffccd5';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText(`体力 ${Math.ceil(sim.energy)}/100`, 186, 66);
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillStyle = heartDanger ? '#ffd166' : '#9ec4cf';
+      ctx.fillText(heartDanger ? '⚠ 快吃食物或立即回家!' : '掉光前必须赶到回家点', 186, 83);
+
+      // Right Tactical "🏠 折返回家" Button (Requires >= 18 ❤️ return stamina!)
+      homeRetreatRect = { x: 356, y: 52, w: 120, h: 44 };
+      const canRetreat = sim.energy >= 18;
+      roundRect(ctx, homeRetreatRect.x, homeRetreatRect.y, homeRetreatRect.w, homeRetreatRect.h, 14);
+      ctx.fillStyle = !canRetreat
+        ? 'rgba(78, 20, 26, 0.95)'
+        : (sim.homeArmedTimer > 0 ? '#f27d21' : (sim.energy <= 36 ? '#2ecc71' : 'rgba(24, 56, 66, 0.95)'));
+      ctx.fill();
+      ctx.strokeStyle = !canRetreat ? '#ff6b6b' : (sim.energy <= 36 ? '#b8f7d2' : '#e2a44c');
+      ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = (!canRetreat || sim.homeArmedTimer > 0 || sim.energy > 36) ? '#ffffff' : '#062012';
+      ctx.font = 'bold 11.5px sans-serif';
+      ctx.fillText(!canRetreat ? '⚠ <18❤️禁折返' : (sim.homeArmedTimer > 0 ? '✓ 确认折返回家' : '🏠 折返回家'), 416, 66);
+      ctx.font = '10px sans-serif';
+      ctx.fillStyle = !canRetreat ? '#ffb3b3' : (sim.energy <= 36 && sim.homeArmedTimer <= 0 ? '#0b301e' : '#ffe099');
+      ctx.fillText(!canRetreat ? `冲前方${nh.remM}m或进食` : '耗18❤️保货到家', 416, 83);
     }
 
     if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest && !sim.activeMonster && !sim.activeStation) {
@@ -2868,24 +3010,24 @@
       ctx.fillText(sim.radioText, REF_W*0.5, 116);
     }
 
-    // Exit Dual Overhead Signboards
+    // Exit Dual Overhead Home Signboards
     const near400 = !sim.seg2 && sim.dist >= 340 && sim.dist < 400;
     const near850 = sim.seg2 && !sim.seg3 && sim.dist >= 790 && sim.dist < 850;
     const showExitSigns = near400 || near850;
     if (showExitSigns) {
       roundRect(ctx, 14, 136, 224, 52, 9); ctx.fillStyle = 'rgba(22, 89, 58, 0.95)'; ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
-      ctx.fillText('↓ 左/中道：绿灯撤离入库', 126, 153);
+      ctx.fillText('🏠 左/中道：平安回家入库', 126, 153);
       ctx.font = '11px sans-serif'; ctx.fillStyle = '#bfefd3';
-      ctx.fillText(near400 ? '站点保底奖励 +8 废料' : '站点奖励 +18 废料、+1 齿轮', 126, 173);
+      ctx.fillText(near400 ? '全包入库 + 回家奖励 8 废料' : '全包入库 + 奖励 18 废料、1 齿轮', 126, 173);
 
       const armed = (near400 ? sim.far400 : sim.far850) && sim.targetLane === 1;
       roundRect(ctx, 252, 136, 224, 52, 9);
       ctx.fillStyle = armed ? '#f27d21' : 'rgba(107, 69, 24, 0.95)'; ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(armed ? '✓ 已确认右道继续远行！' : '→ 右划右道：继续远行', 364, 153);
+      ctx.fillText(armed ? '✓ 已确认不回家继续远行！' : '→ 右划右道：不回家远行', 364, 153);
       ctx.font = '11px sans-serif'; ctx.fillStyle = '#ffe8bd';
-      ctx.fillText(near400 ? '再跑 450m 探机件箱与高阶怪' : '再跑 500m 冲 1350m 章节终点', 364, 173);
+      ctx.fillText('确认❤️体力充足！掉光前须到下站', 364, 173);
     }
 
     // Chest Search Tray / Approaching Chest Preview / Direct Monster Combat Top Card
@@ -2956,13 +3098,13 @@
 
           roundRect(ctx, 346, 166, 110, 38, 7); ctx.fillStyle = '#24141a'; ctx.fill();
           ctx.fillStyle = '#58d6a3'; ctx.font = 'bold 10.5px sans-serif';
-          ctx.fillText(`击败雾退 +${ms.fogBonus.toFixed(1)}s`, 401, 185);
+          ctx.fillText(`击败回 ❤️+${Math.max(5, Math.round(ms.fogBonus * 10))}`, 401, 185);
         } else {
           roundRect(ctx, 348, 120, 110, 46, 8); ctx.fillStyle = '#3b1c24'; ctx.fill();
           ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
           ctx.fillText('击败爆额外货', 403, 137);
           ctx.font = '10.5px sans-serif'; ctx.fillStyle = '#58d6a3';
-          ctx.fillText(`雾退 +${ms.fogBonus.toFixed(1)}s`, 403, 154);
+          ctx.fillText(`振奋 ❤️+${Math.max(5, Math.round(ms.fogBonus * 10))}`, 403, 154);
         }
       } else if (sim.activeChest) {
         // V2.5 INTERACTIVE PROGRESSIVE CHEST SEARCH TRAY (Player chooses what & where to pack into 2D backpack!)
@@ -3150,12 +3292,11 @@
         ctx.fillStyle = '#6fd9c5'; ctx.font = '11px sans-serif';
         ctx.fillText('不想搜箱可走旁边空道绕开，或搜完需要的随时点【关箱出发】', 44, 176, 296);
 
-        const firstCost = sim.getChestLayerCost(ch, 0);
-        const afterH = sim.fog - firstCost;
+        const estHeartAfter = Math.max(0, Math.round(sim.energy - 7));
         roundRect(ctx, 350, 122, 108, 42, 8);
-        ctx.fillStyle = afterH >= 1.0 ? '#2ecc71' : (afterH > 0 ? '#e2a44c' : '#e84c3d'); ctx.fill();
+        ctx.fillStyle = estHeartAfter >= 25 ? '#2ecc71' : (estHeartAfter >= 12 ? '#e2a44c' : '#e84c3d'); ctx.fill();
         ctx.fillStyle = '#081b14'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(afterH >= 1.0 ? `✓ 首格余${formatFog(afterH)}s` : (afterH > 0 ? `! 险余${formatFog(afterH)}s` : '× 雾太近'), 404, 143);
+        ctx.fillText(estHeartAfter >= 25 ? `✓ 约余❤️${estHeartAfter}` : (estHeartAfter >= 12 ? `! 险余❤️${estHeartAfter}` : '× 体力告急'), 404, 143);
       }
     }
 
@@ -3332,21 +3473,21 @@
       ctx.restore();
     }
 
-    // Bottom Fixed Control Strip
+    // Bottom Fixed Control Strip (Synced ❤️ Heart Stamina Gauge)
     ctx.fillStyle = 'rgba(11, 30, 37, 0.96)'; ctx.fillRect(0, ROAD_BOT_Y, REF_W, REF_H - ROAD_BOT_Y);
     roundRect(ctx, 18, 728, 454, 13, 6.5); ctx.fillStyle = '#193844'; ctx.fill();
     const eRatio = Math.max(0, Math.min(1, sim.energy / 100));
-    if (eRatio > 0.01 || sim.slowTimer > 0) {
-      roundRect(ctx, 18, 728, Math.max(12, 454 * (sim.slowTimer > 0 ? (1 - sim.slowTimer / 5) : eRatio)), 13, 6.5);
-      ctx.fillStyle = sim.slowTimer > 0 ? '#e2a44c' : (sim.energy < 25 ? '#e84c3d' : '#58d6a3'); ctx.fill();
+    if (eRatio > 0.01) {
+      roundRect(ctx, 18, 728, Math.max(12, 454 * eRatio), 13, 6.5);
+      ctx.fillStyle = sim.energy < 26 ? '#ff4d6d' : (sim.energy < 50 ? '#f5a623' : '#ff5d8f'); ctx.fill();
     }
     ctx.fillStyle = '#eef5f7'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'right';
-    ctx.fillText(sim.slowTimer > 0 ? `缓行恢复中 (${sim.slowTimer.toFixed(1)}s)` : `${sim.veh.energyLbl} ${Math.ceil(sim.energy)}/100`, 466, 734.5);
+    ctx.fillText(`❤️ 爱心体力 ${Math.ceil(sim.energy)}/100（耗尽前必须回家）`, 466, 734.5);
 
     const edibles = sim.countEdiblesInBag(), bandages = sim.bag.countType('Bandage');
     const showStationAction = !!(sim.activeStation || (sim.approachStation && !sim.activeChest && !sim.activeMonster));
     const showChestAction = !showStationAction && !!(sim.activeChest || sim.activeMonster || sim.approachChest);
-    const showBandage = !showStationAction && !showChestAction && bandages > 0 && sim.hp < 3;
+    const showBandage = !showStationAction && !showChestAction && bandages > 0 && sim.energy < 85;
 
     let hasTarget = !!sim.activeMonster;
     if (!hasTarget) {
@@ -3400,7 +3541,7 @@
         });
       }
     } else if (showBandage) {
-      defs.push({ id:'bandage', title: sim.bandageTimer > 0 ? '包扎中' : `绷带(${bandages})`, sub:'+1♥', bg:'#14303a', fg:'#ff9b93' });
+      defs.push({ id:'bandage', title: sim.bandageTimer > 0 ? '包扎中' : `绷带(${bandages})`, sub:'❤️+28', bg:'#14303a', fg:'#ff9b93' });
     }
 
     defs.push({
@@ -3447,6 +3588,7 @@
     ptr.swipeDone = false; ptr.crossedMouth = false; ptr.hoverTimer = 0; ptr.flipUsed = false; ptr.carryVx = 0;
 
     if (inRect(p, gearPauseRect)) { ptr.intent = 'ui'; openSettingsModal(); return; }
+    if (inRect(p, homeRetreatRect)) { ptr.intent = 'ui'; sim.tryRetreatHome(); return; }
     if (inRect(p, chestFlipRect)) { ptr.intent = 'ui'; sim.preFlip90 = !sim.preFlip90; sfx.play('click'); return; }
     if (inRect(p, chestDoneBtnRect)) { ptr.intent = 'ui'; sim.leaveChest(); sfx.play('scuff'); return; }
     if (inRect(p, electricBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, 'electric'); return; }
@@ -3757,6 +3899,7 @@
     else if (ev.key === 's' || ev.key === 'S' || ev.key === 'ArrowDown') sim.swipeVert(-1);
     else if (ev.key === ' ') { ev.preventDefault(); sim.tryShoot(); }
     else if (ev.key === 'Shift') sim.trySprint();
+    else if (ev.key === 'h' || ev.key === 'H') sim.tryRetreatHome();
     else if (ev.key === 'q' || ev.key === 'Q') sim.trySupply();
     else if (ev.key === 'e' || ev.key === 'E') {
       if (sim.activeStation) sim.leaveStation();
@@ -3793,6 +3936,7 @@
   }
 
   document.getElementById('btnLeaveStation').onclick = () => { if (sim.activeStation) sim.leaveStation(); };
+  document.getElementById('btnHomeFromStation').onclick = () => { if (sim.activeStation) sim.returnHomeFromStation(); };
   document.getElementById('tabAuctionBuy').onclick = () => {
     if (!sim.activeStation) return;
     sfx.play('click'); sim.auctionTab = 'buy'; renderStationPanel();
@@ -3834,7 +3978,7 @@
       elStTabs.hidden = true;
       elStation.style.borderColor = '#f29f4b';
       elStTitle.textContent = `🔨 ${st.title}（图纸 ${profile.unlockedRecipes.length}/${RECIPES.length}）`;
-      elStSub.textContent = '营火驱雾（黑雾暂停）· 消耗包内素材打造精品/装备，成品直接掉进下方背包！';
+      elStSub.textContent = '营火回暖（❤️体力消耗已暂停）· 打造精品落入下方背包，也可点右上【🏠 营地回家】安全入库！';
 
       RECIPES.forEach(rec => {
         const unlocked = hasRecipe(rec.id);
@@ -3871,7 +4015,7 @@
       elStTabs.hidden = false;
       elStation.style.borderColor = '#6fd9c5';
       elStTitle.textContent = `⚖️ ${st.title} · 钱包 🪙 ${profile.coins}`;
-      elStSub.textContent = '营地灯光驱雾（倒计时暂停）· 拍下他人好货掉入下方背包，或挂拍自己包内精品换币！';
+      elStSub.textContent = '驿站休整（❤️体力消耗已暂停）· 竞拍好货或卖货腾包，也可点右上【🏠 营地回家】带货回家！';
 
       const activeBagItems = sim.bag.items.filter(it => sim.bag.isSim(it));
       const tBuy = document.getElementById('tabAuctionBuy'), tSell = document.getElementById('tabAuctionSell');
@@ -4116,6 +4260,24 @@
     elModalBody.innerHTML = '';
     const actions = [
       {
+        title: '❤️ 实测爱心体力生死回家抉择：剩 1.2 颗心满载核心件，折返回家或吃食物冲线！',
+        desc: '背包已装入【链条 + 红尾灯 + 八音盒】，当前仅剩 24/100 ❤️爱心体力！可点右上【🏠 折返回家(耗18❤️)】立即保货回家，或吃路边肉干冲过前方 400m 绿灯回家口拿满奖励！',
+        btn: '实测体力返家',
+        run: () => {
+          elModal.hidden = true; elGarage.hidden = true;
+          profile.selectedVehicle = 'Foot';
+          sim.startRun(1);
+          sim.dist = 342; sim.energy = 24;
+          sim.scatters.forEach(s => { if (s.dist < 345) s.done = true; });
+          sim.scatters.push({ id:951, dist:356, side:-1, item:'RoadJerky', done:false, tutorial:false });
+          sim.scatters.sort((a, b) => a.dist - b.dist);
+          sim.bag.spawn('LabH:Chain', 'Chain', -8.0, 2.8, 0, 'Contact');
+          sim.bag.spawn('LabH:Tail', 'RedTaillight', 3.5, 3.2, 0, 'Contact');
+          sim.bag.spawn('LabH:Box', 'EchoMusicBox', -7.5, 10.2, 0, 'Contact');
+          for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+        }
+      },
+      {
         title: '🔍 实测分格搜箱与自主取舍装包：逐格搜出 + 自由挑货/直吃/留箱',
         desc: '直接停靠 200m 首辆车工具箱触发渐进搜箱！观看第 1~3 格依次搜出摆上托盘（绝不强行塞包），自由把想要的【链条/齿轮】拖入下方背包，不要的直接留箱点【关箱出发】！',
         btn: '实测分格搜箱',
@@ -4230,9 +4392,12 @@
     const r = sim.report;
     const tEl = document.getElementById('setTitle');
     tEl.style.color = r.ok ? 'var(--safe-green)' : 'var(--danger-red)';
-    tEl.textContent = r.ok ? `绿灯站撤离成功 (${r.exitM} m)` : (r.why === 'FailedFog' ? '黑雾吞没 · 未能撤离' : '重伤倒地 · 未能撤离');
+    const okTitle = r.homeMode === 'retreat'
+      ? `🏠 及时折返 · 平安到家 (${r.exitM} m)`
+      : (r.homeMode === 'camp' ? `🏠 营地班车 · 平安到家 (${r.exitM} m)` : `🏠 绿灯回家站 · 平安到家 (${r.exitM} m)`);
+    tEl.textContent = r.ok ? okTitle : '💔 爱心体力耗尽 · 未能回家';
     document.getElementById('setSub').textContent = r.ok
-      ? `冲线黑雾余量：${formatFog(r.fog)} 秒  |  站点奖励：+${r.bScrap} 废料` + (r.bGear > 0 ? `、+${r.bGear} 齿轮` : '')
+      ? `到家剩余爱心体力：❤️ ${r.remHeart ?? 1}/100  |  回家奖励：+${r.bScrap} 废料` + (r.bGear > 0 ? `、+${r.bGear} 齿轮` : '')
       : r.summary;
 
     const endBox = document.getElementById('setEndingBox');
@@ -4551,6 +4716,32 @@
       const heldChain = sim.bag.spawn('DemoCC:ChainHeld', 'Chain', 0, sim.bag.effWallH + 10, 0, 'Held');
       sim.heldItem = heldChain; sim.heldFromChestSlot = sim.chestTray[3]; sim.heldAngle = 0; sim.heldTimer = 10;
       ptr.active = true; ptr.intent = 'dragHeld'; ptr.curX = REF_W * 0.5 + 12; ptr.curY = 472;
+      floatTexts.length = 0;
+    } else if (mode === 'heartstamina') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      sim.dist = 346; sim.energy = 46; sim.radioTimer = 0; // 2.3 hearts approaching 400m Home Gate!
+      sim.scatters.forEach(s => { if (s.dist < 380) s.done = true; });
+      sim.scatters.push({ id:961, dist:355, side:-1, item:'RoadJerky', done:false, tutorial:false });
+      sim.scatters.push({ id:962, dist:357, side:1,  item:'WoodBranch', done:false, tutorial:false });
+      sim.scatters.sort((a, b) => a.dist - b.dist);
+      sim.bag.spawn('DemoHS:Chain', 'Chain', -8.0, 2.8, 0, 'Contact');
+      sim.bag.spawn('DemoHS:Tail', 'RedTaillight', 3.2, 3.2, 0, 'Contact');
+      sim.bag.spawn('DemoHS:Gear', 'Gear', -8.0, 9.8, 0.2, 'Contact');
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      floatTexts.length = 0;
+      pushFloatText('❤️ 剩2.3颗心！左道平安回家入库 vs 吃肉干继续远行', REF_W * 0.5, 316, '#ffe082');
+    } else if (mode === 'hearthome') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      const ch = sim.chests[0]; ch.ambushLv = 0; // 80m BlueSupply with critical 15/100 ❤️ (<18❤️ red warning!)
+      sim.dist = 80; sim.energy = 15; sim.radioTimer = 0;
+      sim.lane = sim.fromLane = sim.targetLane = sim.visLane = ch.lane;
+      sim.bag.spawn('DemoHH:Chain', 'Chain', -7.5, 2.8, 0, 'Contact');
+      sim.bag.spawn('DemoHH:Music', 'EchoMusicBox', 3.2, 3.8, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.beginOpenChestNow(ch);
+      ch.layers = 3; sim.chestTray.forEach(s => s.revealed = true);
       floatTexts.length = 0;
     } else if (mode === 'auction') {
       profile = defaultProfile(); profile.coins = 86;
