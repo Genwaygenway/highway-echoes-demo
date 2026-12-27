@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V2.4 节奏重调与近身直接战斗版)</title>
+<title>末路回声 · Highway Echoes (V2.5 分格搜箱与自主取舍装包版)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -238,8 +238,8 @@
 
     <div class="card">
       <ul class="guide-list">
-        <li><b>节制波次取舍</b> → 每段精简为有留白的拾取波次（单侧或<b>食物 vs 素材左右二选一</b>）：绿圈食物<b>轻点直接吃</b>、拖动入包，凑齐关键素材到<b>🔨制作站</b>打造精品去<b>⚖️拍卖点</b>交易！</li>
-        <li><b>⚔ 直接战斗攻击</b> → 无论路上拦路怪还是开箱潜伏怪，<b>直接点击或划屏挥砍怪物本体</b>即可打出三连近战斩击（无需耗弹）！抓住怪物红光蓄力瞬间挥击触发<b>⚡破招打断×2</b>，弹药用于<b>💥破甲重击</b>！</li>
+        <li><b>🔍 碰箱渐进搜出 & 自主取舍装包</b> → 同道碰到宝箱（或点击宝箱切道）即停靠<b>逐格搜出物资</b>：搜出的物品摆在箱内托盘（<b>绝不强行塞包</b>），可<b>点击或拖入下方物理背包指定位置</b>、食物可<b>🍎当场直吃</b>，不需要的直接留箱点<b>【✓ 关箱出发】</b>！</li>
+        <li><b>⚔ 直接挥砍战斗 & 边境制作拍卖</b> → 直接点击或划屏挥砍怪物打出 0 耗弹三连斩（红光蓄力瞬间<b>⚡破招打断×2</b>）；路边波次物资自由取舍，到<b>🔨制作站</b>合成精品去<b>⚖️拍卖点</b>交易！</li>
       </ul>
     </div>
 
@@ -540,6 +540,12 @@
       return it;
     }
     wakeAll() { for (const it of this.items) it.sleepTimer = 0; }
+    cancelHeldFromChest(it) {
+      if (!it) return;
+      if (it.sourceKey) this.consumed.delete(it.sourceKey);
+      const idx = this.items.indexOf(it);
+      if (idx >= 0) this.items.splice(idx, 1);
+    }
     isSim(it) { return it.state === 'FreeFall' || it.state === 'Contact' || it.state === 'Strapped'; }
     getAabb(it) {
       if (it.spec.circle) { const r = it.spec.w * 0.5; return { minX: it.x - r, maxX: it.x + r, minY: it.y - r, maxY: it.y + r }; }
@@ -935,8 +941,8 @@
   // =========================================================================
   // 4. PROFILE, ONE-TAP CHEST OPENING, TIERED MONSTER COMBAT & DENSE SCATTERS
   // =========================================================================
-  const SAVE_KEY = 'HighwayEchoes_Profile_V24';
-  const SNAP_KEY = 'HighwayEchoes_RunSnap_V24';
+  const SAVE_KEY = 'HighwayEchoes_Profile_V25';
+  const SNAP_KEY = 'HighwayEchoes_RunSnap_V25';
 
   function defaultProfile() {
     return {
@@ -1058,10 +1064,13 @@
     maneuver: 'None', manElapsed: 0, manDur: 0, brakeCd: 0,
     sprintTimer: 0, sprintCd: 0, stunTimer: 0, invulnTimer: 0, shootCd: 0, bandageTimer: 0,
 
-    // One-tap chest opening, active direct combat encounter & Highway Camp Stations (Crafting / Auction)!
+    // V2.5 Progressive Chest Search Tray + Direct Combat + Camp Stations!
     queuedChestId: -1,
     activeChest: null,
     approachChest: null,
+    chestTray: [], // [{ slotId, layerIdx, itemId, srcKey, revealed, revealFlash, taken, takenHow, isBonus }]
+    heldFromChestSlot: null,
+    nextChestSlotId: 1,
     activeMonster: null, // { level, spec, hp, maxHp, atkTimer, atkInterval, weakPhase, hitFlash, roadEnemyRef }
     roadClashActive: false,
     comboStep: 0,
@@ -1101,6 +1110,7 @@
       this.maneuver = 'None'; this.manElapsed = 0; this.manDur = 0; this.brakeCd = 0;
       this.sprintTimer = 0; this.sprintCd = 0; this.stunTimer = 0; this.invulnTimer = 0; this.shootCd = 0; this.bandageTimer = 0;
       this.queuedChestId = -1; this.activeChest = null; this.approachChest = null; this.activeMonster = null;
+      this.chestTray = []; this.heldFromChestSlot = null; this.nextChestSlotId = 1;
       this.roadClashActive = false; this.comboStep = 0; this.comboResetTimer = 0;
       this.queuedStationId = -1; this.activeStation = null; this.approachStation = null;
       this.auctionLots = []; this.walkerBootsOn = false; this.tempGuardCm = 0;
@@ -1254,14 +1264,72 @@
       }
       return CHESTS[ch.type].layers[lIdx];
     },
-    // Snappier auto-open layer timings once clicked (since combat already adds tactical time pressure!)
+    // V2.5 Progressive slot reveal durations (0.55s + 0.75s + 0.95s = 2.25s total reveal, leaving comfortable Fog budget to pick & drag!)
     getChestLayerCost(ch, lIdx) {
-      if (ch.type === 'TrikeDock') return 2.2;
-      if (ch.type === 'PassengerBay') return 1.8;
-      return [0.65, 1.05, 1.35][lIdx];
+      if (ch.type === 'TrikeDock') return 1.10;
+      if (ch.type === 'PassengerBay') return 1.35;
+      return [0.55, 0.75, 0.95][lIdx];
     },
     getChestMaxLayers(ch) {
       return (ch.type === 'TrikeDock' || ch.type === 'PassengerBay') ? 1 : 3;
+    },
+
+    buildChestTrayFor(ch) {
+      this.chestTray = [];
+      this.heldFromChestSlot = null;
+      if (!ch || ch.type === 'PassengerBay') return;
+      const maxL = this.getChestMaxLayers(ch);
+      for (let lIdx = 0; lIdx < maxL; lIdx++) {
+        const ids = this.getChestLayerSpec(ch, lIdx);
+        ids.forEach((id, subIdx) => {
+          this.chestTray.push({
+            slotId: this.nextChestSlotId++,
+            layerIdx: lIdx,
+            itemId: id,
+            srcKey: `Ch${ch.id}:L${lIdx}:${subIdx}`,
+            revealed: ch.layers > lIdx,
+            revealFlash: 0,
+            taken: false,
+            takenHow: '',
+            isBonus: false
+          });
+        });
+      }
+    },
+
+    packChestSlot(slot, customX = null, customAng = null) {
+      if (!slot || !slot.revealed || slot.taken) return false;
+      const sp = ITEMS[slot.itemId];
+      if (!sp) return false;
+      if (sp.cat === 'blueprint') {
+        slot.taken = true;
+        slot.takenHow = '已领悟';
+        unlockBlueprint();
+        return true;
+      }
+      const elongated = !sp.circle && Math.abs(sp.w - sp.h) >= 1.5;
+      const ang = customAng !== null ? customAng : ((this.preFlip90 && elongated) ? Math.PI * 0.5 : 0);
+      const spreadOff = customX !== null ? 0 : (((slot.slotId % 3) - 1) * 4.2);
+      const tx = this.bag.clampDropX(sp, ang, (customX !== null ? customX : this.searchDropX) + spreadOff);
+      this.bag.lastDropX = tx;
+      const sy = this.bag.computeDropY(sp, ang, tx);
+      const spawned = this.bag.spawn(slot.srcKey, slot.itemId, tx, sy, ang, 'FreeFall', 0, -30);
+      if (!spawned) return false;
+      slot.taken = true;
+      slot.takenHow = '已装包';
+      sfx.play('grab');
+      pushFloatText(`📥 装入 ${sp.short}`, REF_W * 0.5, 344, '#ffd166');
+      return true;
+    },
+
+    eatChestSlot(slot) {
+      if (!slot || !slot.revealed || slot.taken) return false;
+      const sp = ITEMS[slot.itemId];
+      if (!sp || sp.cat !== 'food') return false;
+      slot.taken = true;
+      slot.takenHow = '已食用';
+      this.eatFoodSpec(sp, true);
+      return true;
     },
 
     curSpeed() {
@@ -1530,6 +1598,7 @@
       this.layerProg = 0;
       this.stopAccum = 0;
       this.bag.liftId = -1;
+      this.buildChestTrayFor(ch);
 
       // Check if opening this chest triggers a Monster Ambush!
       if (ch.ambushLv > 0 && !ch.ambushCleared) {
@@ -1680,9 +1749,22 @@
         sfx.play('layer');
         pushFloatText(`斩杀 ${defeated.name}! 雾退 +${defeated.fogBonus.toFixed(1)}s`, REF_W * 0.5, 270, '#58d6a3');
 
-        defeated.drops.forEach((itemId, idx) => {
-          this.bag.dropRewardIntoBag(`Mob:${this.tick}:${idx}`, itemId, (idx - (defeated.drops.length - 1)*0.5) * 8);
-        });
+        if (this.activeChest) {
+          // Place monster bonus drops into the Chest Search Tray so player freely chooses whether to pack them!
+          defeated.drops.forEach((itemId, idx) => {
+            this.chestTray.push({
+              slotId: this.nextChestSlotId++,
+              layerIdx: -1,
+              itemId,
+              srcKey: `Mob:${this.tick}:${idx}`,
+              revealed: true,
+              revealFlash: 0.45,
+              taken: false,
+              takenHow: '',
+              isBonus: true
+            });
+          });
+        }
         if (m.level >= 2 && getLockedRecipes().length > 0) {
           unlockBlueprint();
         }
@@ -1765,7 +1847,18 @@
 
       if (this.heldItem) {
         this.heldTimer -= dt;
-        if (this.heldTimer <= 0) { this.heldItem.state = 'Lost'; this.heldItem = null; }
+        if (this.heldTimer <= 0) {
+          if (this.heldFromChestSlot) {
+            this.bag.cancelHeldFromChest(this.heldItem);
+            this.heldItem = null;
+            this.heldFromChestSlot.taken = false;
+            this.heldFromChestSlot.takenHow = '';
+            this.heldFromChestSlot = null;
+          } else {
+            this.heldItem.state = 'Lost';
+            this.heldItem = null;
+          }
+        }
       }
       if (this.bandageTimer > 0) {
         if (this.activeChest) this.bandageTimer = 0;
@@ -1938,7 +2031,9 @@
         const maxL = this.getChestMaxLayers(ch);
         if (ch.passed || ch.layers >= maxL) continue;
         if (prev <= ch.dist && this.dist >= ch.dist) {
-          if (this.queuedChestId === ch.id) {
+          // V2.5: Touching a chest in the same lane OR having clicked it triggers the Chest Search Process!
+          const sameLaneTouch = this.lane === ch.lane && this.laneDur <= 0;
+          if (this.queuedChestId === ch.id || sameLaneTouch) {
             this.lane = this.fromLane = this.targetLane = this.visLane = ch.lane;
             this.laneDur = 0;
             this.beginOpenChestNow(ch);
@@ -1953,11 +2048,11 @@
       }
     },
 
-    // One-tap chest auto-opening & active monster combat step!
+    // V2.5 Progressive Chest Slot Search + Selective Loot Tray + Active Monster Combat!
     stepChestAndCombat(dt) {
       this.fog -= dt; this.stopAccum += dt; this.lastStopSec = this.stopAccum;
 
-      // Phase A: Fighting Chest Ambush Monster!
+      // Phase A: Fighting Ambush / Road Clash Monster!
       if (this.activeMonster) {
         const m = this.activeMonster;
         m.weakPhase += dt * (1.5 + m.level * 0.45);
@@ -1974,14 +2069,22 @@
         return;
       }
 
-      // Phase B: Monster defeated (or safe chest) -> if road clash, resume driving immediately; if chest, auto-dispense layers!
+      // Phase B: Progressive Slot-by-Slot Chest Reveal (items stay in Chest Tray until player chooses to pack/eat!)
       const ch = this.activeChest;
       if (!ch) { this.roadClashActive = false; return; }
-      const maxL = this.getChestMaxLayers(ch);
-      if (ch.layers >= maxL) { this.leaveChest(); return; }
-      const need = this.getChestLayerCost(ch, ch.layers);
+      for (const sl of this.chestTray) {
+        if (sl.revealFlash > 0) sl.revealFlash = Math.max(0, sl.revealFlash - dt);
+      }
 
-      if (profile.autoAbort && this.layerProg <= 0.001 && this.fog <= need) {
+      const maxL = this.getChestMaxLayers(ch);
+      if (ch.layers >= maxL) {
+        // All compartments revealed! Stay open so player freely chooses which items to drag/pack or leave behind!
+        return;
+      }
+
+      const need = this.getChestLayerCost(ch, ch.layers);
+      const hasPendingChoice = this.chestTray.some(s => s.revealed && !s.taken);
+      if (profile.autoAbort && this.layerProg <= 0.001 && this.fog <= need && !hasPendingChoice) {
         this.leaveChest(); return;
       }
 
@@ -1993,25 +2096,24 @@
         if (ch.type === 'PassengerBay') {
           this.passengerAboard = true;
           showToast('失联乘客已上车！隔板升起（剩余宽度 63cm），护送至终点！');
-        } else {
-          const drops = this.getChestLayerSpec(ch, lIdx);
-          drops.forEach((id, i) => {
-            const sp = ITEMS[id];
-            const elongated = !sp.circle && Math.abs(sp.w - sp.h) >= 1.5;
-            const ang = (this.preFlip90 && elongated) ? Math.PI * 0.5 : 0;
-            const off = drops.length > 1 ? (i === 0 ? -1 : 1) * (sp.w * 0.55 + 0.8) : 0;
-            const tx = this.bag.clampDropX(sp, ang, this.searchDropX + off);
-            this.bag.lastDropX = tx;
-            const sy = this.bag.computeDropY(sp, ang, tx);
-            this.bag.spawn(`Ch${ch.id}:L${lIdx}:${i}`, id, tx, sy, ang, 'FreeFall', 0, -30);
-          });
+          this.leaveChest();
+          return;
         }
-        this.preFlip90 = false;
-        if (ch.layers >= maxL) this.leaveChest();
+        for (const sl of this.chestTray) {
+          if (sl.layerIdx === lIdx) {
+            sl.revealed = true;
+            sl.revealFlash = 0.42;
+          }
+        }
       }
     },
 
     leaveChest() {
+      if (this.heldItem && this.heldFromChestSlot) {
+        this.bag.cancelHeldFromChest(this.heldItem);
+        this.heldItem = null;
+        this.heldFromChestSlot = null;
+      }
       if (this.activeMonster && this.activeMonster.roadEnemyRef) {
         this.activeMonster.roadEnemyRef.done = true;
       }
@@ -2025,7 +2127,7 @@
           if (p) p.passed = true;
         }
       }
-      this.activeChest = null; this.layerProg = 0; this.stopAccum = 0;
+      this.activeChest = null; this.chestTray = []; this.layerProg = 0; this.stopAccum = 0;
     },
 
     onHit(reason) {
@@ -2227,7 +2329,8 @@
     },
     isSafeRearrange() {
       if (this.activeStation) return true;
-      if (this.activeChest || this.stunTimer > 0) return false;
+      if (this.activeChest && !this.activeMonster) return true;
+      if (this.activeMonster || this.stunTimer > 0) return false;
       const look = Math.max(7, this.curSpeed() * 0.85);
       for (const o of this.obstacles) if (!o.done && o.dist >= this.dist && o.dist - this.dist <= look) return false;
       for (const e of this.enemies) if (!e.done && e.hp > 0 && e.dist >= this.dist && e.dist - this.dist <= look) return false;
@@ -2254,6 +2357,7 @@
   }
 
   let scatterHandles = [], chestClickBoxes = [], stationClickBoxes = [], enemyClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
+  let chestDoneBtnRect = null, chestSlotRects = [];
   let monsterBodyRect = null, monsterWeakCircle = null, electricBtnRect = null, ammoBurstBtnRect = null;
   let strapArmed = false;
   const gearPauseRect = { x: 446, y: 7, w: 34, h: 32 };
@@ -2261,7 +2365,7 @@
     active:false, intent:'none', startX:0, startY:0, prevX:0, prevY:0, curX:0, curY:0,
     swipeDone:false, crossedMouth:false, lastMouthX:0, hoverTimer:0, flipUsed:false, carryVx:0,
     rearrId:-1, rearrTimer:0, discardTimer:0, confirmDiscardId:-1, pendingFoodScatter:null,
-    lastSlashX:0, lastSlashY:0
+    pendingChestSlot:null, lastSlashX:0, lastSlashY:0
   };
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -2491,18 +2595,24 @@
         ctx.fillStyle = 'rgba(255,255,255,0.85)';
         ctx.fillRect(p.x - w*0.48, p.y - h*0.76, w*0.96, Math.max(2, 4*p.scale));
 
-        // Direct 1-Tap floating badge above approaching chests!
+        // Direct 1-Tap or Same-Lane Touch floating badge above approaching chests!
         if (!sim.activeChest && rz > 0 && rz <= 34) {
-          const bw = 88, bh = 28, bx = p.x - bw*0.5, by = p.y - h - 32;
+          const bw = 96, bh = 28, bx = p.x - bw*0.5, by = p.y - h - 32;
+          const sameLn = sim.lane === ch.lane && sim.targetLane === ch.lane;
+          const activeCue = sim.queuedChestId === ch.id || sameLn;
           chestClickBoxes.push({ chest: ch, x: bx - 10, y: by - 8, w: bw + 20, h: bh + h + 16 });
           roundRect(ctx, bx, by, bw, bh, 8);
-          ctx.fillStyle = sim.queuedChestId === ch.id ? '#2ecc71' : 'rgba(18, 43, 52, 0.94)';
+          ctx.fillStyle = activeCue ? '#2ecc71' : 'rgba(18, 43, 52, 0.94)';
           ctx.fill();
-          ctx.strokeStyle = sim.queuedChestId === ch.id ? '#b8f7d2' : '#ffd166';
+          ctx.strokeStyle = activeCue ? '#b8f7d2' : '#ffd166';
           ctx.lineWidth = 1.6; ctx.stroke();
-          ctx.fillStyle = sim.queuedChestId === ch.id ? '#062012' : '#ffd166';
-          ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
-          const tag = sim.queuedChestId === ch.id ? '✓ 自动开箱' : (ch.ambushLv > 0 ? `点击开箱 ⚠Lv.${ch.ambushLv}` : '📦 点击开箱');
+          ctx.fillStyle = activeCue ? '#062012' : '#ffd166';
+          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          const tag = sim.queuedChestId === ch.id
+            ? '✓ 切道搜箱'
+            : (sameLn
+              ? (ch.ambushLv > 0 ? `🔍碰箱搜 ⚠Lv.${ch.ambushLv}` : '🔍 同道碰箱搜')
+              : (ch.ambushLv > 0 ? `点此搜箱 ⚠Lv.${ch.ambushLv}` : '📦 点此搜箱'));
           ctx.fillText(tag, p.x, by + 14);
         }
       } else if (item.kind === 'obs') {
@@ -2778,17 +2888,20 @@
       ctx.fillText(near400 ? '再跑 450m 探机件箱与高阶怪' : '再跑 500m 冲 1350m 章节终点', 364, 173);
     }
 
-    // Chest / Direct Monster Combat Top Card
+    // Chest Search Tray / Approaching Chest Preview / Direct Monster Combat Top Card
     chestFlipRect = null;
+    chestDoneBtnRect = null;
+    chestSlotRects = [];
     const ch = sim.activeChest || sim.approachChest;
     if ((ch || sim.activeMonster) && !showExitSigns) {
       const cDef = ch ? CHESTS[ch.type] : null, maxL = ch ? sim.getChestMaxLayers(ch) : 0;
-      roundRect(ctx, 20, 108, 450, 106, 11);
-      ctx.fillStyle = 'rgba(11, 28, 35, 0.95)'; ctx.fill();
-      ctx.strokeStyle = sim.activeMonster ? sim.activeMonster.spec.badge : cDef.color;
-      ctx.lineWidth = 1.8; ctx.stroke();
 
       if (sim.activeMonster) {
+        roundRect(ctx, 20, 108, 450, 106, 11);
+        ctx.fillStyle = 'rgba(11, 28, 35, 0.95)'; ctx.fill();
+        ctx.strokeStyle = sim.activeMonster.spec.badge;
+        ctx.lineWidth = 1.8; ctx.stroke();
+
         const m = sim.activeMonster, ms = m.spec, totA = sim.totalAmmo();
         roundRect(ctx, 28, 117, 7, 88, 3); ctx.fillStyle = ms.badge; ctx.fill();
         ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif';
@@ -2796,7 +2909,6 @@
         ctx.font = '11.5px sans-serif'; ctx.fillStyle = '#ffd9d4';
         ctx.fillText('直接点击或划砍怪物挥出三连斩（无需弹药，第3刀重劈×2）', 44, 149, 292);
 
-        // Monster HP bar
         roundRect(ctx, 44, 165, 268, 14, 7); ctx.fillStyle = '#07151a'; ctx.fill();
         const hpRatio = Math.max(0, m.hp / Math.max(1, m.maxHp));
         if (hpRatio > 0) {
@@ -2806,7 +2918,6 @@
         ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(`HP ${m.hp} / ${m.maxHp}`, 178, 172);
 
-        // Attack countdown / Counter-interrupt cue
         ctx.textAlign = 'left';
         ctx.fillStyle = m.atkTimer <= 0.65 ? '#6fd9c5' : '#ffb870';
         ctx.font = 'bold 11px sans-serif';
@@ -2853,57 +2964,198 @@
           ctx.font = '10.5px sans-serif'; ctx.fillStyle = '#58d6a3';
           ctx.fillText(`雾退 +${ms.fogBonus.toFixed(1)}s`, 403, 154);
         }
+      } else if (sim.activeChest) {
+        // V2.5 INTERACTIVE PROGRESSIVE CHEST SEARCH TRAY (Player chooses what & where to pack into 2D backpack!)
+        roundRect(ctx, 16, 104, 458, 206, 12);
+        ctx.fillStyle = 'rgba(10, 26, 33, 0.96)'; ctx.fill();
+        ctx.strokeStyle = cDef.color; ctx.lineWidth = 2.0; ctx.stroke();
+        roundRect(ctx, 24, 113, 6, 188, 3); ctx.fillStyle = cDef.color; ctx.fill();
+
+        const searching = ch.layers < maxL;
+        ctx.textAlign = 'left'; ctx.fillStyle = '#f1f6f8'; ctx.font = 'bold 13.5px sans-serif';
+        const headTxt = ch.type === 'PassengerBay'
+          ? '🚐 应急接人车位 · 正在协助失联乘客登车...'
+          : (searching ? `🔍 ${cDef.title} · 正在搜第 ${ch.layers + 1}/${maxL} 格...` : `📦 ${cDef.title} · 已搜完（自由挑选入包）`);
+        ctx.fillText(headTxt, 38, 125, 234);
+
+        // Pre-flip 90° toggle button + Green "✓ 关箱出发" depart button
+        chestFlipRect = { x: 276, y: 111, w: 84, h: 28 };
+        roundRect(ctx, 276, 111, 84, 28, 7); ctx.fillStyle = '#193844'; ctx.fill();
+        ctx.strokeStyle = 'rgba(111,217,197,0.35)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#6fd9c5'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(sim.preFlip90 ? '↻ 竖放90°' : '↻ 平放0°', 318, 125);
+
+        chestDoneBtnRect = { x: 366, y: 111, w: 98, h: 28 };
+        roundRect(ctx, 366, 111, 98, 28, 7); ctx.fillStyle = '#2ecc71'; ctx.fill();
+        ctx.fillStyle = '#062012'; ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('✓ 关箱出发', 415, 125);
+
+        ctx.textAlign = 'left'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#9ec4cf';
+        ctx.fillText('点击或拖动物资放入下方背包 · 不需要的直接留箱点【关箱出发】', 38, 148, 424);
+
+        if (ch.type === 'PassengerBay') {
+          roundRect(ctx, 38, 182, 418, 18, 9); ctx.fillStyle = '#07151a'; ctx.fill();
+          const pRatio = Math.min(1, sim.layerProg / sim.getChestLayerCost(ch, 0));
+          roundRect(ctx, 38, 182, Math.max(12, 418 * pRatio), 18, 9); ctx.fillStyle = '#2ecc71'; ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('乘客正在入座后备厢右侧预留位...', 247, 191);
+        } else {
+          const slots = sim.chestTray;
+          const n = Math.max(3, slots.length);
+          const gridX = 38, gridW = 424, gap = n >= 5 ? 6 : 8;
+          const cardW = (gridW - gap * (n - 1)) / n, cardY = 162, cardH = 138;
+
+          slots.forEach((sl, idx) => {
+            const cx = gridX + idx * (cardW + gap);
+            const sp = ITEMS[sl.itemId];
+
+            if (sl.taken) {
+              roundRect(ctx, cx, cardY, cardW, cardH, 9);
+              ctx.fillStyle = 'rgba(13, 33, 41, 0.52)'; ctx.fill();
+              ctx.save(); ctx.strokeStyle = 'rgba(111, 217, 197, 0.28)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+              ctx.stroke(); ctx.restore();
+              ctx.fillStyle = '#58d6a3'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(`✓ ${sl.takenHow || '已装包'}`, cx + cardW * 0.5, cardY + 58);
+              ctx.fillStyle = '#6c8791'; ctx.font = '11px sans-serif';
+              ctx.fillText(sp.short, cx + cardW * 0.5, cardY + 80);
+            } else if (!sl.revealed) {
+              const isCur = sl.layerIdx === ch.layers;
+              roundRect(ctx, cx, cardY, cardW, cardH, 9);
+              ctx.fillStyle = isCur ? 'rgba(26, 48, 58, 0.96)' : 'rgba(12, 27, 34, 0.78)';
+              ctx.fill();
+              ctx.strokeStyle = isCur ? '#f5a623' : 'rgba(155, 178, 188, 0.22)';
+              ctx.lineWidth = isCur ? 2.0 : 1.2; ctx.stroke();
+
+              ctx.textAlign = 'center';
+              if (isCur) {
+                const need = sim.getChestLayerCost(ch, ch.layers);
+                const ratio = Math.min(1, sim.layerProg / Math.max(0.1, need));
+                const rem = Math.max(0, need - sim.layerProg);
+                ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11.5px sans-serif';
+                ctx.fillText('🔍 搜寻中...', cx + cardW * 0.5, cardY + 24);
+                // Mystery pulse box
+                roundRect(ctx, cx + cardW * 0.5 - 20, cardY + 40, 40, 32, 6);
+                ctx.fillStyle = 'rgba(245, 166, 35, 0.18)'; ctx.fill();
+                ctx.fillStyle = '#ffd166'; ctx.font = 'bold 17px sans-serif';
+                ctx.fillText('?', cx + cardW * 0.5, cardY + 57);
+
+                roundRect(ctx, cx + 10, cardY + 92, cardW - 20, 10, 5);
+                ctx.fillStyle = '#07151a'; ctx.fill();
+                roundRect(ctx, cx + 10, cardY + 92, Math.max(6, (cardW - 20) * ratio), 10, 5);
+                ctx.fillStyle = '#f5a623'; ctx.fill();
+
+                ctx.fillStyle = '#ffe099'; ctx.font = 'bold 10.5px sans-serif';
+                ctx.fillText(`还需 ${rem.toFixed(1)}s`, cx + cardW * 0.5, cardY + 118);
+              } else {
+                const cost = sim.getChestLayerCost(ch, sl.layerIdx);
+                ctx.fillStyle = '#7f98a3'; ctx.font = 'bold 11px sans-serif';
+                ctx.fillText(`🔒 待搜第${sl.layerIdx + 1}格`, cx + cardW * 0.5, cardY + 48);
+                ctx.fillStyle = '#5c747e'; ctx.font = '10.5px sans-serif';
+                ctx.fillText(`耗时 ${cost.toFixed(1)}s`, cx + cardW * 0.5, cardY + 72);
+              }
+            } else {
+              // REVEALED & AVAILABLE FOR SELECTIVE PACKING / DRAGGING / EATING!
+              const isFood = sp.cat === 'food', isBp = sp.cat === 'blueprint';
+              roundRect(ctx, cx, cardY, cardW, cardH, 9);
+              ctx.fillStyle = sl.revealFlash > 0
+                ? 'rgba(255, 238, 185, 0.30)'
+                : (isFood ? 'rgba(14, 48, 36, 0.96)' : (sp.core || sl.isBonus || isBp ? 'rgba(44, 33, 16, 0.96)' : 'rgba(20, 46, 58, 0.96)'));
+              ctx.fill();
+              ctx.strokeStyle = isFood ? '#48e093' : (sp.core || sl.isBonus || isBp ? '#ffd166' : '#e2a44c');
+              ctx.lineWidth = 2.0; ctx.stroke();
+
+              // Top size / bonus tag
+              ctx.textAlign = 'center'; ctx.font = 'bold 9.5px sans-serif';
+              ctx.fillStyle = sl.isBonus ? '#ffd166' : (sp.core ? '#ffae52' : '#9ec4cf');
+              const dimTxt = sl.isBonus
+                ? '🎁战利品'
+                : (isBp ? '📜免占空间' : (sp.core ? `★核心 ${sp.w}×${sp.h}` : (sp.circle ? `Ø${sp.w}cm` : `${sp.w}×${sp.h}cm`)));
+              ctx.fillText(dimTxt, cx + cardW * 0.5, cardY + 13);
+
+              // Item visual miniature
+              const icX = cx + cardW * 0.5, icY = cardY + 42;
+              ctx.save(); ctx.translate(icX, icY);
+              ctx.fillStyle = sp.fill; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.2;
+              if (sp.circle) {
+                drawGearShape(ctx, 15);
+                ctx.fillStyle = sp.acc; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+              } else {
+                const scaleMini = Math.min(44 / Math.max(8, sp.w), 28 / Math.max(6, sp.h));
+                const mw = Math.max(20, sp.w * scaleMini), mh = Math.max(13, sp.h * scaleMini);
+                roundRect(ctx, -mw * 0.5, -mh * 0.5, mw, mh, 4); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = sp.acc; ctx.fillRect(-mw * 0.38, -mh * 0.36, mw * 0.76, Math.max(2, mh * 0.16));
+              }
+              ctx.restore();
+
+              // Item title & utility line
+              ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px sans-serif';
+              ctx.fillText(sp.short, cx + cardW * 0.5, cardY + 73);
+
+              ctx.font = '10px sans-serif'; ctx.fillStyle = '#b9d4dd';
+              const utilTxt = isFood
+                ? '点卡装包 · 下方直吃'
+                : (isBp ? '永久解锁新图纸'
+                  : (sp.core ? '造车/回声关键件'
+                    : (sp.scrap ? `撤离+${sp.scrap}废料` : (sp.gear ? `撤离+${sp.gear}齿轮` : (sp.med ? `撤离+${sp.med}药品` : '战术/制作物资')))));
+              ctx.fillText(utilTxt, cx + cardW * 0.5, cardY + 91, cardW - 8);
+
+              // Action pill(s) at bottom of slot card
+              let eatRect = null;
+              const btnY = cardY + 104, btnH = 26;
+              if (isFood) {
+                eatRect = { x: cx + 5, y: btnY, w: cardW - 10, h: btnH };
+                roundRect(ctx, eatRect.x, eatRect.y, eatRect.w, eatRect.h, 6);
+                ctx.fillStyle = '#259b63'; ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10.5px sans-serif';
+                ctx.fillText(`🍎直接吃+${sp.eatEnergy}`, cx + cardW * 0.5, btnY + 13);
+              } else {
+                roundRect(ctx, cx + 6, btnY, cardW - 12, btnH, 6);
+                ctx.fillStyle = isBp ? '#6b42a6' : '#1d4958'; ctx.fill();
+                ctx.strokeStyle = isBp ? '#ffd166' : 'rgba(111, 217, 197, 0.45)'; ctx.lineWidth = 1; ctx.stroke();
+                ctx.fillStyle = isBp ? '#ffe680' : '#9ef5e4'; ctx.font = 'bold 10.5px sans-serif';
+                ctx.fillText(isBp ? '📜 点击领悟' : '📥 点收/拖入包', cx + cardW * 0.5, btnY + 13);
+              }
+
+              chestSlotRects.push({ slot: sl, x: cx, y: cardY, w: cardW, h: cardH, eatRect });
+            }
+          });
+        }
+
+        // Downward drag-to-bag visual prompt in open road space between tray and backpack mouth
+        if (sim.chestTray.some(s => s.revealed && !s.taken)) {
+          ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('↓ 按住上方物资可拖进下方背包指定位置，或直接点击装包 ↓', REF_W * 0.5, 326);
+        } else if (ch.layers >= maxL && sim.chestTray.length > 0) {
+          ctx.fillStyle = '#58d6a3'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('✓ 箱内物资已全部拿完！点击【关箱出发】继续前进', REF_W * 0.5, 326);
+        }
       } else {
-        roundRect(ctx, 28, 117, 7, 88, 3); ctx.fillStyle = cDef.color; ctx.fill();
+        // Approaching Chest Compact Preview Banner
+        roundRect(ctx, 20, 108, 450, 88, 11);
+        ctx.fillStyle = 'rgba(11, 28, 35, 0.94)'; ctx.fill();
+        ctx.strokeStyle = cDef.color; ctx.lineWidth = 1.8; ctx.stroke();
+        roundRect(ctx, 28, 117, 7, 70, 3); ctx.fillStyle = cDef.color; ctx.fill();
         ctx.textAlign = 'left'; ctx.fillStyle = '#f1f6f8'; ctx.font = 'bold 14px sans-serif';
         const laneName = ch.lane < 0 ? '左道' : ch.lane > 0 ? '右道' : '中道';
-        const threatTxt = (!sim.activeChest && ch.ambushLv > 0) ? ` · ⚠或遇Lv.${ch.ambushLv}怪` : '';
-        ctx.fillText((sim.activeChest ? `${cDef.title} · 自动翻层出货中` : `${cDef.title} (${laneName} ${Math.max(0, Math.round(ch.dist - sim.dist))}m)${threatTxt}`), 44, 128, 298);
+        const threatTxt = ch.ambushLv > 0 ? ` · ⚠或遇Lv.${ch.ambushLv}怪` : '';
+        ctx.fillText(`${cDef.title} (${laneName} ${Math.max(0, Math.round(ch.dist - sim.dist))}m)${threatTxt}`, 44, 129, 296);
 
-        ctx.font = '11.5px sans-serif';
-        if (ch.type === 'PassengerBay') {
-          ctx.fillStyle = '#8ff0c8';
-          ctx.fillText('点击即停靠接上失联乘客（需后备厢右侧 25cm 无货）', 44, 152, 298);
-        } else if (ch.type === 'TrikeDock') {
-          ctx.fillStyle = '#ffd699';
-          ctx.fillText('点击即吊入 38×19cm 三轮专用大货捆（拆 30 废料 + 2 齿轮）', 44, 152, 298);
-        } else {
-          ctx.fillStyle = '#a8bec7';
-          const lStr = [0,1,2].map(i => {
-            const mark = ch.layers > i ? '✓' : (ch.layers === i ? '▶' : '·');
-            const spId = sim.getChestLayerSpec(ch, i)[0];
-            return `${mark}第${i+1}层:${ITEMS[spId].short}`;
-          }).join('   ');
-          ctx.fillText(lStr, 44, 152, 298);
-          ctx.fillStyle = '#7f98a3';
-          ctx.fillText(sim.activeChest ? '无需长按！点包口改落点，随时可点【收手起步】离开' : '无需长按！直接点击路上宝箱或底部【点击开箱】即可开箱', 44, 172, 298);
-        }
+        ctx.font = '11.5px sans-serif'; ctx.fillStyle = '#a8bec7';
+        ctx.fillText(
+          ch.type === 'PassengerBay'
+            ? '同道碰靠或点击即可接上失联乘客（需后备厢右侧 25cm 无货）'
+            : `内含 ${maxL} 格物资 · 同道碰到或点击箱子即逐格搜出，可自主挑选需要的入包`,
+          44, 154, 296
+        );
+        ctx.fillStyle = '#6fd9c5'; ctx.font = '11px sans-serif';
+        ctx.fillText('不想搜箱可走旁边空道绕开，或搜完需要的随时点【关箱出发】', 44, 176, 296);
 
-        roundRect(ctx, 44, 186, 290, 12, 6); ctx.fillStyle = '#07151a'; ctx.fill();
-        if (sim.activeChest && ch.layers < maxL) {
-          const ratio = Math.min(1, sim.layerProg / sim.getChestLayerCost(ch, ch.layers));
-          roundRect(ctx, 44, 186, Math.max(8, 290 * ratio), 12, 6); ctx.fillStyle = '#2ecc71'; ctx.fill();
-        }
-
-        const remCost = ch.layers < maxL ? Math.max(0, sim.getChestLayerCost(ch, ch.layers) - sim.layerProg) : 0;
-        const afterH = sim.fog - remCost;
-        roundRect(ctx, 350, 118, 108, 36, 8);
+        const firstCost = sim.getChestLayerCost(ch, 0);
+        const afterH = sim.fog - firstCost;
+        roundRect(ctx, 350, 122, 108, 42, 8);
         ctx.fillStyle = afterH >= 1.0 ? '#2ecc71' : (afterH > 0 ? '#e2a44c' : '#e84c3d'); ctx.fill();
-        ctx.fillStyle = '#081b14'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(afterH >= 1.0 ? `✓ 余 ${formatFog(afterH)}s` : (afterH > 0 ? `! 险余 ${formatFog(afterH)}s` : '× 雾将追上'), 404, 136);
-
-        if (ch.layers < maxL) {
-          const nextIds = sim.getChestLayerSpec(ch, ch.layers);
-          if (nextIds.length) {
-            const nextSpec = ITEMS[nextIds[0]];
-            if (!nextSpec.circle && Math.abs(nextSpec.w - nextSpec.h) >= 1.5) {
-              chestFlipRect = { x: 350, y: 162, w: 108, h: 34 };
-              roundRect(ctx, 350, 162, 108, 34, 8); ctx.fillStyle = '#193844'; ctx.fill();
-              ctx.fillStyle = '#6fd9c5'; ctx.font = 'bold 11.5px sans-serif';
-              ctx.fillText(sim.preFlip90 ? '朝向:竖立90°' : '朝向:平放0°', 404, 179);
-            }
-          }
-        }
+        ctx.fillStyle = '#081b14'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(afterH >= 1.0 ? `✓ 首格余${formatFog(afterH)}s` : (afterH > 0 ? `! 险余${formatFog(afterH)}s` : '× 雾太近'), 404, 143);
       }
     }
 
@@ -3064,7 +3316,9 @@
     const effW = Math.round(sim.bag.rightInnerX - sim.bag.leftInnerX), effH = Math.round(sim.bag.effWallH);
     ctx.fillStyle = '#9bb2bc'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(
-      strapArmed ? '请点击包内一件接触货堆的货物将其固定！' : `${sim.veh.bagTitle} (${effW}×${effH}cm) · ${sim.isSafeRearrange() ? '直路按住货物 0.18s 可提起重排' : '开箱/临近路况锁定包内整理'}`,
+      strapArmed
+        ? '请点击包内一件接触货堆的货物将其固定！'
+        : `${sim.veh.bagTitle} (${effW}×${effH}cm) · ${sim.isSafeRearrange() ? '按住包内物 0.18s 可重排或拖出包外丢弃' : '战斗/临近路况锁定包内整理'}`,
       REF_W * 0.5, BAG_FLOOR_Y + wtPx + 20
     );
 
@@ -3129,18 +3383,19 @@
       if (sim.activeChest || sim.activeMonster) {
         defs.push({
           id:'chestToggle',
-          title: sim.activeMonster ? (sim.roadClashActive ? '🏃 闪身脱战' : '🏃 弃箱脱战') : '✓ 收手起步',
-          sub: sim.activeMonster ? '绕开当前怪' : '提前驶离',
+          title: sim.activeMonster ? (sim.roadClashActive ? '🏃 闪身脱战' : '🏃 弃箱脱战') : '✓ 关箱出发',
+          sub: sim.activeMonster ? '绕开当前怪' : '保留已装·弃剩余',
           bg: sim.activeMonster ? '#6e3229' : '#2ecc71',
           fg: sim.activeMonster ? '#ffd6cf' : '#081b16'
         });
       } else {
         const queued = sim.queuedChestId === sim.approachChest.id;
+        const sameLn = sim.lane === sim.approachChest.lane && sim.targetLane === sim.approachChest.lane;
         defs.push({
           id:'chestToggle',
-          title: queued ? '✓ 已预约开箱' : '📦 点击开箱',
-          sub: queued ? '再点取消' : (sim.approachChest.ambushLv > 0 ? `⚠或遇Lv.${sim.approachChest.ambushLv}怪` : '自动切道停靠'),
-          bg: queued ? '#2ecc71' : '#e2a44c',
+          title: queued ? '✓ 已约搜箱' : (sameLn ? '🔍 即将碰箱搜' : '📦 切道搜箱'),
+          sub: queued ? '再点取消' : (sim.approachChest.ambushLv > 0 ? `⚠或遇Lv.${sim.approachChest.ambushLv}怪` : '逐格搜·自由装包'),
+          bg: (queued || sameLn) ? '#2ecc71' : '#e2a44c',
           fg: '#081b16'
         });
       }
@@ -3193,9 +3448,26 @@
 
     if (inRect(p, gearPauseRect)) { ptr.intent = 'ui'; openSettingsModal(); return; }
     if (inRect(p, chestFlipRect)) { ptr.intent = 'ui'; sim.preFlip90 = !sim.preFlip90; sfx.play('click'); return; }
+    if (inRect(p, chestDoneBtnRect)) { ptr.intent = 'ui'; sim.leaveChest(); sfx.play('scuff'); return; }
     if (inRect(p, electricBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, 'electric'); return; }
     if (inRect(p, ammoBurstBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, 'ammoBurst'); return; }
     if (inRect(p, strapBtnRect)) { ptr.intent = 'ui'; if (sim.bag.strappedId < 0) { strapArmed = !strapArmed; sfx.play('click'); } return; }
+
+    // V2.5 Interactive Chest Search Tray Slots (Tap to pack / Drag to exact bag spot / Direct-Eat food!)
+    if (sim.activeChest && !sim.activeMonster) {
+      for (const cs of chestSlotRects) {
+        if (cs.eatRect && inRect(p, cs.eatRect)) {
+          ptr.intent = 'ui';
+          sim.eatChestSlot(cs.slot);
+          return;
+        }
+        if (inRect(p, cs)) {
+          ptr.intent = 'chestSlotTapOrDrag';
+          ptr.pendingChestSlot = cs.slot;
+          return;
+        }
+      }
+    }
 
     // Priority 1: Bottom HUD Buttons (One-Tap Chest Open / Leave / Direct Slash!)
     for (const b of footerButtons) {
@@ -3308,14 +3580,7 @@
       }
     }
 
-    // During auto-opening chest layers, tapping/dragging inside or above the backpack aims the drop X!
-    if (sim.activeChest && !sim.activeMonster && isInMouthZone(cm)) {
-      ptr.intent = 'aimChestDrop';
-      sim.searchDropX = Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, cm.x));
-      return;
-    }
-
-    // Priority 4: Exposed Item inside Backpack on safe straight road
+    // Priority 4: Exposed Item inside Backpack (on safe straight road OR while choosing chest loot!)
     if (sim.isSafeRearrange()) {
       for (let i = sim.bag.items.length - 1; i >= 0; i--) {
         const it = sim.bag.items[i];
@@ -3323,6 +3588,12 @@
           ptr.intent = 'rearrWait'; ptr.rearrId = it.instanceId; ptr.rearrTimer = 0; ptr.discardTimer = 0; return;
         }
       }
+    }
+    // During open chest search, tapping inside/above empty backpack mouth updates default drop X!
+    if (sim.activeChest && !sim.activeMonster && isInMouthZone(cm)) {
+      ptr.intent = 'aimChestDrop';
+      sim.searchDropX = Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, cm.x));
+      return;
     }
     ptr.intent = 'road';
   });
@@ -3332,7 +3603,26 @@
     const p = clientToRef(ev), dx = p.x - ptr.prevX;
     ptr.prevX = ptr.curX = p.x; ptr.prevY = ptr.curY = p.y;
 
-    if (ptr.intent === 'foodTapOrDrag' && ptr.pendingFoodScatter && !ptr.pendingFoodScatter.done) {
+    if (ptr.intent === 'chestSlotTapOrDrag' && ptr.pendingChestSlot && !ptr.pendingChestSlot.taken) {
+      if (Math.hypot(p.x - ptr.startX, p.y - ptr.startY) >= 16) {
+        const sl = ptr.pendingChestSlot;
+        ptr.pendingChestSlot = null;
+        const sp = ITEMS[sl.itemId];
+        if (sp.cat === 'blueprint') {
+          sim.packChestSlot(sl);
+          ptr.intent = 'ui';
+        } else {
+          const elongated = !sp.circle && Math.abs(sp.w - sp.h) >= 1.5;
+          const ang = (sim.preFlip90 && elongated) ? Math.PI * 0.5 : 0;
+          const spawned = sim.bag.spawn(sl.srcKey, sl.itemId, 0, sim.bag.effWallH + 10, ang, 'Held');
+          if (spawned) {
+            sl.taken = true; sl.takenHow = '拖动中';
+            sim.heldItem = spawned; sim.heldFromChestSlot = sl; sim.heldAngle = ang; sim.heldTimer = 12.0;
+            ptr.intent = 'dragHeld'; sfx.play('grab');
+          }
+        }
+      }
+    } else if (ptr.intent === 'foodTapOrDrag' && ptr.pendingFoodScatter && !ptr.pendingFoodScatter.done) {
       if (Math.hypot(p.x - ptr.startX, p.y - ptr.startY) >= 22) {
         const scObj = ptr.pendingFoodScatter;
         ptr.pendingFoodScatter = null;
@@ -3408,15 +3698,33 @@
   function endPointer(ev) {
     if (!ptr.active) return;
     const p = clientToRef(ev), cm = screenToBagCm(p.x, p.y);
-    if (ptr.intent === 'foodTapOrDrag' && ptr.pendingFoodScatter && !ptr.pendingFoodScatter.done) {
+    if (ptr.intent === 'chestSlotTapOrDrag' && ptr.pendingChestSlot && !ptr.pendingChestSlot.taken) {
+      const sl = ptr.pendingChestSlot;
+      ptr.pendingChestSlot = null;
+      sim.packChestSlot(sl);
+    } else if (ptr.intent === 'foodTapOrDrag' && ptr.pendingFoodScatter && !ptr.pendingFoodScatter.done) {
       const scObj = ptr.pendingFoodScatter;
       ptr.pendingFoodScatter = null;
       scObj.done = true;
       sim.eatFoodSpec(ITEMS[scObj.item], true);
     } else if (ptr.intent === 'dragHeld' && sim.heldItem) {
       const inZone = isInMouthZone(cm);
-      // Also allow dropping food directly onto Lin Yao's upper road body to eat it!
-      if (!inZone && !ptr.crossedMouth && sim.heldItem.spec.cat === 'food' && p.y < 475) {
+      if (sim.heldFromChestSlot) {
+        const fromSlot = sim.heldFromChestSlot;
+        sim.heldFromChestSlot = null;
+        if (inZone || ptr.crossedMouth) {
+          const dropX = inZone ? cm.x : ptr.lastMouthX, item = sim.heldItem;
+          sim.heldItem = null;
+          fromSlot.taken = true; fromSlot.takenHow = '已装包';
+          sim.bag.releaseHeld(item, dropX, sim.heldAngle, ptr.carryVx);
+        } else {
+          // Released outside backpack -> return safely back to the Chest Search Tray!
+          sim.bag.cancelHeldFromChest(sim.heldItem);
+          sim.heldItem = null;
+          fromSlot.taken = false; fromSlot.takenHow = '';
+          sfx.play('click');
+        }
+      } else if (!inZone && !ptr.crossedMouth && sim.heldItem.spec.cat === 'food' && p.y < 475) {
         const eaten = sim.heldItem;
         eaten.state = 'Lost'; sim.heldItem = null;
         sim.eatFoodSpec(eaten.spec, true);
@@ -3455,6 +3763,11 @@
       else if (sim.activeChest || sim.activeMonster) { sim.leaveChest(); sfx.play('scuff'); }
       else if (sim.approachStation) sim.requestDockStation(sim.approachStation);
       else if (sim.approachChest) sim.requestOpenChest(sim.approachChest);
+    } else if (sim.activeChest && !sim.activeMonster && ev.key >= '1' && ev.key <= '5') {
+      const idx = Number(ev.key) - 1;
+      if (sim.chestTray[idx] && sim.chestTray[idx].revealed && !sim.chestTray[idx].taken) {
+        sim.packChestSlot(sim.chestTray[idx]);
+      }
     } else if ((ev.key === 'r' || ev.key === 'R') && sim.heldItem) {
       const sp = sim.heldItem.spec;
       if (!sp.circle && Math.abs(sp.w - sp.h) >= 1.5) { sim.heldAngle = (sim.heldAngle + Math.PI*0.5) % (Math.PI*2); sfx.play('click'); }
@@ -3802,6 +4115,20 @@
     elModal.hidden = false; elModalTitle.textContent = '🧪 策划原型验证台（边境制作 / 拍卖 / 战斗跳测）';
     elModalBody.innerHTML = '';
     const actions = [
+      {
+        title: '🔍 实测分格搜箱与自主取舍装包：逐格搜出 + 自由挑货/直吃/留箱',
+        desc: '直接停靠 200m 首辆车工具箱触发渐进搜箱！观看第 1~3 格依次搜出摆上托盘（绝不强行塞包），自由把想要的【链条/齿轮】拖入下方背包，不要的直接留箱点【关箱出发】！',
+        btn: '实测分格搜箱',
+        run: () => {
+          elModal.hidden = true; elGarage.hidden = true;
+          profile.selectedVehicle = 'Foot';
+          sim.startRun(1);
+          const ch = sim.chests[1]; ch.ambushLv = 0; // Safe 200m First-Bike Toolbox to experience pure progressive search & pick!
+          sim.lane = sim.fromLane = sim.targetLane = sim.visLane = ch.lane;
+          sim.fog = 6.8;
+          sim.beginOpenChestNow(ch);
+        }
+      },
       {
         title: '🔨 实测边境之旅制作站点：按图纸把包内散料合成精品/战靴',
         desc: '预装木料、皮布、浆果、齿轮并解锁行者战靴与八音盒图纸，直接停靠 142m 营火制作站！点击制作可实时观看下方物理背包消耗原料并落入成品！',
@@ -4185,6 +4512,46 @@
       pushSlashArc(REF_W * 0.5 + 8, 322, 2, true);
       floatTexts.length = 0;
       pushFloatText('⚡破招打断 -2!', REF_W * 0.5 + 18, 286, '#6fd9c5');
+    } else if (mode === 'chestsearch') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      const ch = sim.chests[1]; ch.ambushLv = 0; // 200m First-Bike Toolbox (Scrap3, Chain, Gear)
+      sim.dist = 200; sim.fog = 5.8; sim.radioTimer = 0;
+      sim.lane = sim.fromLane = sim.targetLane = sim.visLane = ch.lane;
+      sim.bag.spawn('DemoCS:Wood', 'WoodBranch', -8.5, 2.5, 0, 'Contact');
+      sim.bag.spawn('DemoCS:Cloth', 'FiberCloth', 2.0, 2.6, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.beginOpenChestNow(ch);
+      // Reveal Slot 1 (Scrap3) & Slot 2 (Chain), while Slot 3 (Gear) is actively mid-search (🔍 搜寻中... 0.4s)!
+      ch.layers = 2; sim.layerProg = 0.52;
+      sim.chestTray[0].revealed = true;
+      sim.chestTray[1].revealed = true;
+      sim.chestTray[2].revealed = false;
+      floatTexts.length = 0;
+    } else if (mode === 'chestchoose') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      const ch = sim.chests[0]; ch.ambushLv = 0; // 80m BlueSupply (SupplyBottle, Scrap3, Bandage) + bonus Chain!
+      sim.dist = 80; sim.fog = 5.2; sim.radioTimer = 0;
+      sim.lane = sim.fromLane = sim.targetLane = sim.visLane = ch.lane;
+      sim.bag.spawn('DemoCC:Wood', 'WoodBranch', -9.0, 2.5, 0, 'Contact');
+      sim.bag.spawn('DemoCC:Gear', 'Gear', -9.0, 8.8, 0.25, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.beginOpenChestNow(ch);
+      ch.layers = 3; sim.layerProg = 0;
+      sim.chestTray.forEach(s => s.revealed = true);
+      sim.chestTray.push({
+        slotId: 99, layerIdx: -1, itemId: 'Chain', srcKey: 'DemoCC:Chain',
+        revealed: true, revealFlash: 0, taken: true, takenHow: '拖动中', isBonus: true
+      });
+      // Slot 1 (SupplyBottle) left available with 🍎直接吃+30; Slot 2 (Scrap3) intentionally skipped/left in chest; Slot 3 (Bandage) already packed!
+      sim.packChestSlot(sim.chestTray[2], 1.5, 0);
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      // Actively dragging Chain over the center-left backpack mouth with live drop-projection line & ghost!
+      const heldChain = sim.bag.spawn('DemoCC:ChainHeld', 'Chain', 0, sim.bag.effWallH + 10, 0, 'Held');
+      sim.heldItem = heldChain; sim.heldFromChestSlot = sim.chestTray[3]; sim.heldAngle = 0; sim.heldTimer = 10;
+      ptr.active = true; ptr.intent = 'dragHeld'; ptr.curX = REF_W * 0.5 + 12; ptr.curY = 472;
+      floatTexts.length = 0;
     } else if (mode === 'auction') {
       profile = defaultProfile(); profile.coins = 86;
       elGarage.hidden = true; elSettle.hidden = true;
