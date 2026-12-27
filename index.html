@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V3.0 GDD V2.3 图纸等级·返程匝道·报废转包完整版)</title>
+<title>末路回声 · Highway Echoes (V3.1 突出体力核心·背包点吃恢复·轻松关卡版)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -460,12 +460,12 @@
     Gear:         { id:'Gear',   name:'齿轮',     short:'齿轮',   cat:'mat', w:8,  h:8,  mass:0.45, fric:0.20, circle:true,  core:false, comm:false, temp:false, scrap:0,  gear:1, med:0, baseCoin:26, fill:'#5b6e78', acc:'#c5d5dd' },
     Chain:        { id:'Chain',  name:'链条卷',   short:'链条',   cat:'core',w:12, h:6,  mass:0.70, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, baseCoin:40, fill:'#435c69', acc:'#f2c14e' },
 
-    // GDD V2.3 Sec 06 Exact 5 Foods (Apple +12, Water +10, Bread +18, Can +36, CompressedRation +30)
-    Apple:        { id:'Apple',        name:'苹果',     short:'苹果+12', cat:'food', eatEnergy:12, eatHeal:0, w:7,  h:7,  mass:0.15, fric:0.26, circle:true,  core:false, comm:false, temp:false, apple:1, scrap:0, gear:0, med:0, baseCoin:8,  fill:'#d94336', acc:'#7bd389' },
-    SupplyBottle: { id:'SupplyBottle', name:'饮用水',   short:'水+10',   cat:'food', eatEnergy:10, eatHeal:0, w:6,  h:14, mass:0.50, fric:0.45, circle:false, core:false, comm:false, temp:true,  scrap:0, gear:0, med:0, baseCoin:8,  fill:'#3f97cc', acc:'#d8f1ff' },
-    Bread:        { id:'Bread',        name:'面包',     short:'面包+18', cat:'food', eatEnergy:18, eatHeal:0, w:12, h:6,  mass:0.20, fric:0.48, circle:false, core:false, comm:false, temp:false, bread:1, scrap:0, gear:0, med:0, baseCoin:12, fill:'#c98a42', acc:'#ffe6b3' },
-    CannedFood:   { id:'CannedFood',   name:'罐头',     short:'罐头+36', cat:'food', eatEnergy:36, eatHeal:0, w:9,  h:10, mass:0.50, fric:0.45, circle:false, core:false, comm:false, temp:false, can:1,   scrap:0, gear:0, med:0, baseCoin:22, fill:'#356d94', acc:'#ffd166' },
-    CompressedRation: { id:'CompressedRation', name:'压缩口粮', short:'口粮+30', cat:'food', crafted:true, eatEnergy:30, eatHeal:0, w:8, h:5, mass:0.20, fric:0.48, circle:false, core:false, comm:false, temp:false, ration:1, scrap:0, gear:0, med:0, baseCoin:24, fill:'#b86b2b', acc:'#ffe599' },
+    // V3.1 Enhanced Edible Foods (Prominent Stamina Loop: Direct 1-Tap Eat inside 2D Backpack anytime, including at 0 Stamina!)
+    Apple:        { id:'Apple',        name:'苹果',     short:'苹果+22', cat:'food', eatEnergy:22, eatHeal:0, w:7,  h:7,  mass:0.15, fric:0.26, circle:true,  core:false, comm:false, temp:false, apple:1, scrap:0, gear:0, med:0, baseCoin:8,  fill:'#d94336', acc:'#7bd389' },
+    SupplyBottle: { id:'SupplyBottle', name:'饮用水',   short:'水+20',   cat:'food', eatEnergy:20, eatHeal:0, w:6,  h:14, mass:0.50, fric:0.45, circle:false, core:false, comm:false, temp:true,  scrap:0, gear:0, med:0, baseCoin:8,  fill:'#3f97cc', acc:'#d8f1ff' },
+    Bread:        { id:'Bread',        name:'面包',     short:'面包+28', cat:'food', eatEnergy:28, eatHeal:0, w:12, h:6,  mass:0.20, fric:0.48, circle:false, core:false, comm:false, temp:false, bread:1, scrap:0, gear:0, med:0, baseCoin:12, fill:'#c98a42', acc:'#ffe6b3' },
+    CannedFood:   { id:'CannedFood',   name:'罐头',     short:'罐头+48', cat:'food', eatEnergy:48, eatHeal:0, w:9,  h:10, mass:0.50, fric:0.45, circle:false, core:false, comm:false, temp:false, can:1,   scrap:0, gear:0, med:0, baseCoin:22, fill:'#356d94', acc:'#ffd166' },
+    CompressedRation: { id:'CompressedRation', name:'压缩口粮', short:'口粮+45', cat:'food', crafted:true, eatEnergy:45, eatHeal:0, w:8, h:5, mass:0.20, fric:0.48, circle:false, core:false, comm:false, temp:false, ration:1, scrap:0, gear:0, med:0, baseCoin:24, fill:'#b86b2b', acc:'#ffe599' },
 
     // GDD V2.3 Sec 13 Secondary Vehicle Parts & Repair Kit / Liner Plate
     SteelPipe:    { id:'SteelPipe',  name:'钢管',     short:'钢管',     cat:'part', crafted:true, w:14, h:4,  mass:1.00, fric:0.45, circle:false, core:false, comm:false, temp:false, pipe:1,    scrap:0, gear:0, med:0, baseCoin:22, fill:'#5c7282', acc:'#d4e7f2' },
@@ -485,18 +485,18 @@
     TrikeBundle:  { id:'TrikeBundle',name:'三轮专用货捆',short:'大货捆(30料+2齿)', cat:'crafted', w:38, h:19, mass:6.90, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:30, gear:2, med:0, baseCoin:108, fill:'#8a582e', acc:'#eac086' },
 
     // V2.3 Roadside Instant-Eat Foods, Crafting Materials, Blueprint Scrolls & Crafted Trade Goods (边境之旅玩法)
-    WildBerry:    { id:'WildBerry', name:'野浆果串', short:'浆果', cat:'food', eatEnergy:20, eatHeal:0, w:7, h:5, mass:0.15, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, baseCoin:7, fill:'#25855a', acc:'#9ae6b4' },
-    RoadJerky:    { id:'RoadJerky', name:'炭烤肉干', short:'肉干', cat:'food', eatEnergy:34, eatHeal:0, w:9, h:5, mass:0.22, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, baseCoin:12, fill:'#9c4221', acc:'#fbd38d' },
+    WildBerry:    { id:'WildBerry', name:'野浆果串', short:'浆果+24', cat:'food', eatEnergy:24, eatHeal:0, w:7, h:5, mass:0.15, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, baseCoin:7, fill:'#25855a', acc:'#9ae6b4' },
+    RoadJerky:    { id:'RoadJerky', name:'炭烤肉干', short:'肉干+38', cat:'food', eatEnergy:38, eatHeal:0, w:9, h:5, mass:0.22, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, baseCoin:12, fill:'#9c4221', acc:'#fbd38d' },
     WoodBranch:   { id:'WoodBranch',name:'干燥木料', short:'木料', cat:'mat', w:12, h:4, mass:0.35, fric:0.48, circle:false, core:false, comm:false, temp:false, scrap:2, gear:0, med:0, baseCoin:9, fill:'#7b522c', acc:'#d6a97a' },
     FiberCloth:   { id:'FiberCloth',name:'纤维皮布', short:'皮布', cat:'mat', w:8,  h:5, mass:0.22, fric:0.50, circle:false, core:false, comm:false, temp:false, scrap:2, gear:0, med:0, baseCoin:11, fill:'#6e5d4f', acc:'#e2d5c4' },
     HerbLeaf:     { id:'HerbLeaf',  name:'萤光草药', short:'草药', cat:'mat', w:7,  h:5, mass:0.18, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:1, gear:0, med:1, baseCoin:14, fill:'#2f7a63', acc:'#a7f3d0' },
     BlueprintScroll: { id:'BlueprintScroll', name:'制作图纸卷轴', short:'新图纸', cat:'blueprint', w:8, h:5, mass:0.12, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:0, gear:0, med:0, baseCoin:32, fill:'#6b3fa0', acc:'#ffd166' },
 
     // High-margin Crafted Goods from Blueprints (边境之旅：把散料合成紧凑高溢价手作精品 & 增益装备)
-    RoastRation:   { id:'RoastRation',   name:'猎荒熟食罐', short:'熟食罐+55', cat:'food', crafted:true, eatEnergy:55, eatHeal:1, w:8, h:6, mass:0.35, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:4, gear:0, med:0, baseCoin:38, fill:'#c95f1e', acc:'#ffe4a0' },
+    RoastRation:   { id:'RoastRation',   name:'猎荒熟食罐', short:'熟食罐+58', cat:'food', crafted:true, eatEnergy:58, eatHeal:1, w:8, h:6, mass:0.35, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:4, gear:0, med:0, baseCoin:38, fill:'#c95f1e', acc:'#ffe4a0' },
     TravelCarving: { id:'TravelCarving', name:'木雕风向标', short:'木雕精品', cat:'crafted', crafted:true, w:9, h:6, mass:0.32, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:10, gear:0, med:0, baseCoin:48, fill:'#9b6229', acc:'#ffe08a' },
     WalkerBoots:   { id:'WalkerBoots',   name:'行者铆钉靴', short:'行者靴',   cat:'crafted', crafted:true, w:10, h:7, mass:0.48, fric:0.50, circle:false, core:false, comm:false, temp:false, scrap:11, gear:0, med:0, baseCoin:60, fill:'#3b5968', acc:'#f6ad55' },
-    HerbSalve:     { id:'HerbSalve',     name:'浓缩草药膏', short:'草药膏+♥', cat:'food', crafted:true, eatEnergy:25, eatHeal:2, w:7, h:6, mass:0.26, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:3, gear:0, med:2, baseCoin:56, fill:'#237a5b', acc:'#c6f6d5' },
+    HerbSalve:     { id:'HerbSalve',     name:'浓缩草药膏', short:'草药膏+32', cat:'food', crafted:true, eatEnergy:32, eatHeal:2, w:7, h:6, mass:0.26, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:3, gear:0, med:2, baseCoin:56, fill:'#237a5b', acc:'#c6f6d5' },
     PackGuard:     { id:'PackGuard',     name:'榫卯包框箍', short:'加固木框', cat:'crafted', crafted:true, w:11, h:6, mass:0.52, fric:0.48, circle:false, core:false, comm:false, temp:false, scrap:12, gear:0, med:0, baseCoin:58, fill:'#78492a', acc:'#76e4c4' },
     EchoMusicBox:  { id:'EchoMusicBox',  name:'公路八音电台',short:'八音盒精品',cat:'crafted', crafted:true, w:10, h:8, mass:0.65, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:18, gear:1, med:0, baseCoin:96, fill:'#543878', acc:'#ffd166' }
   };
@@ -507,7 +507,7 @@
   const CHAR_LEVEL_UNLOCK_DESC = {
     1: '钢管、轮胎（基础造车二级部件）',
     2: '自行车整车图纸、修理包（+30耐久）',
-    3: '压缩口粮（2苹果→+30❤️）、线束（电气部件）',
+    3: '压缩口粮（2苹果→+45❤️）、线束（电气部件）',
     4: '电瓶车整车图纸',
     5: '加固衬板（车厢侧壁永久+4cm）',
     6: '货运三轮车整车图纸',
@@ -518,8 +518,8 @@
   const MOLD_RECIPES = [
     { id:'mold_pipe',   reqLv:1, name:'钢管',     outId:'SteelPipe',        scrap:6, rubber:0, copper:0, apples:0, pipes:0, desc:'车架部件 (14×4cm, 1.0kg) · 全部车辆必备，也可拍卖' },
     { id:'mold_tire',   reqLv:1, name:'轮胎',     outId:'Tire',             scrap:0, rubber:2, copper:0, apples:0, pipes:0, desc:'车轮部件 (Ø10cm圆轮, 0.6kg) · 全部车辆必备，会滚动' },
-    { id:'mold_repair', reqLv:2, name:'修理包',   outId:'RepairKit',        scrap:3, rubber:1, copper:0, apples:0, pipes:0, desc:'车辆维修 (+30耐久，上限100) · 驿站使用扣2❤️，车库0❤️' },
-    { id:'mold_ration', reqLv:3, name:'压缩口粮', outId:'CompressedRation', scrap:0, rubber:0, copper:0, apples:2, pipes:0, desc:'2只苹果合成扁盒 (8×5cm) · 进食回+30❤️（比单吃多6点且不滚）' },
+    { id:'mold_repair', reqLv:2, name:'修理包',   outId:'RepairKit',        scrap:3, rubber:1, copper:0, apples:0, pipes:0, desc:'车辆维修 (+30耐久，上限100) · 驿站使用扣1❤️，车库0❤️' },
+    { id:'mold_ration', reqLv:3, name:'压缩口粮', outId:'CompressedRation', scrap:0, rubber:0, copper:0, apples:2, pipes:0, desc:'2只苹果合成扁盒 (8×5cm) · 点击直接回+45❤️（且扁平不滚）' },
     { id:'mold_wire',   reqLv:3, name:'线束',     outId:'WireHarness',      scrap:0, rubber:0, copper:2, apples:0, pipes:0, desc:'电气供电部件 (9×6cm, 0.3kg) · 电瓶车/三轮车/面包车必备' },
     { id:'mold_liner',  reqLv:5, name:'加固衬板', outId:'LinerPlate',       scrap:0, rubber:2, copper:0, apples:0, pipes:1, desc:'车厢改装薄板 (18×5cm) · 带回家可给车辆加高+4cm侧壁' }
   ];
@@ -590,11 +590,11 @@
   const AUCTION_NPCS = ['拾荒客·白鸦', '老周徒弟·阿哲', '夜班车手·大刘', '医护兵·陈澄'];
 
   const VEHICLES = {
-    Foot:       { id:'Foot', name:'徒步行装', tab:'徒步', reqLv:1, speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:12.0, wear100m:0, hitWear:0, toughness:1.00, costScale:1.00, bagTitle:'敞口布包', energyLbl:'❤️爱心体力', reqPipes:0, reqTires:0, reqHarnesses:0, craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 百米耗体 12❤️，永不磨损报废', heavy:false },
-    Bicycle:    { id:'Bicycle', name:'自行车', tab:'自行车', reqLv:2, speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:9.0, wear100m:2.0, hitWear:8, toughness:0.88, costScale:1.25, bagTitle:'前车篮', energyLbl:'❤️爱心体力', reqPipes:2, reqTires:2, reqHarnesses:0, craftScrap:12, craftGear:0, core:'Chain', hint:'2级解锁图纸 · 钢管×2+轮胎×2+链条×1（200m黄箱2层）', heavy:false },
-    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', reqLv:4, speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:7.0, wear100m:1.5, hitWear:6, toughness:0.78, costScale:1.55, bagTitle:'深车筐', energyLbl:'❤️爱心体力', reqPipes:3, reqTires:2, reqHarnesses:2, craftScrap:18, craftGear:2, core:'Motor', hint:'4级解锁图纸 · 钢管×3+轮胎×2+线束×2+齿轮×2+电机×1', heavy:false },
-    CargoTrike: { id:'CargoTrike', name:'货运三轮车', tab:'货运三轮', reqLv:6, speed:9, switchSec:0.38, innerW:70, wallH:42, armor:1, drain:5.0, wear100m:1.0, hitWear:4, toughness:0.70, costScale:1.85, bagTitle:'后货斗', energyLbl:'❤️爱心体力', reqPipes:5, reqTires:3, reqHarnesses:3, craftScrap:30, craftGear:4, core:'RearAxle', hint:'6级解锁图纸 · 钢管×5+轮胎×3+线束×3+齿轮×4+后桥×1', heavy:true },
-    Van:        { id:'Van', name:'面包车', tab:'面包车', reqLv:7, speed:12, switchSec:0.42, innerW:88, wallH:48, armor:2, drain:4.0, wear100m:0.6, hitWear:3, toughness:0.62, costScale:2.20, bagTitle:'后备厢', energyLbl:'❤️爱心体力', reqPipes:8, reqTires:4, reqHarnesses:5, craftScrap:48, craftGear:6, core:'Engine', hint:'7级解锁图纸 · 钢管×8+轮胎×4+线束×5+齿轮×6+发动机×1', heavy:true }
+    Foot:       { id:'Foot', name:'徒步行装', tab:'徒步', reqLv:1, speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:8.0, wear100m:0, hitWear:0, toughness:1.00, costScale:1.00, bagTitle:'敞口布包', energyLbl:'❤️爱心体力', reqPipes:0, reqTires:0, reqHarnesses:0, craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 百米耗体 8❤️，自带口粮，永不磨损报废', heavy:false },
+    Bicycle:    { id:'Bicycle', name:'自行车', tab:'自行车', reqLv:2, speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:5.8, wear100m:1.4, hitWear:5, toughness:0.85, costScale:1.25, bagTitle:'前车篮', energyLbl:'❤️爱心体力', reqPipes:2, reqTires:2, reqHarnesses:0, craftScrap:12, craftGear:0, core:'Chain', hint:'2级解锁图纸 · 百米耗体 5.8❤️ · 钢管×2+轮胎×2+链条×1', heavy:false },
+    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', reqLv:4, speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:4.5, wear100m:1.0, hitWear:4, toughness:0.75, costScale:1.55, bagTitle:'深车筐', energyLbl:'❤️爱心体力', reqPipes:3, reqTires:2, reqHarnesses:2, craftScrap:18, craftGear:2, core:'Motor', hint:'4级解锁图纸 · 百米耗体 4.5❤️ · 钢管×3+轮胎×2+线束×2+齿轮×2+电机×1', heavy:false },
+    CargoTrike: { id:'CargoTrike', name:'货运三轮车', tab:'货运三轮', reqLv:6, speed:9, switchSec:0.38, innerW:70, wallH:42, armor:1, drain:3.4, wear100m:0.7, hitWear:3, toughness:0.68, costScale:1.85, bagTitle:'后货斗', energyLbl:'❤️爱心体力', reqPipes:5, reqTires:3, reqHarnesses:3, craftScrap:30, craftGear:4, core:'RearAxle', hint:'6级解锁图纸 · 百米耗体 3.4❤️ · 钢管×5+轮胎×3+线束×3+齿轮×4+后桥×1', heavy:true },
+    Van:        { id:'Van', name:'面包车', tab:'面包车', reqLv:7, speed:12, switchSec:0.42, innerW:88, wallH:48, armor:2, drain:2.6, wear100m:0.45, hitWear:2, toughness:0.60, costScale:2.20, bagTitle:'后备厢', energyLbl:'❤️爱心体力', reqPipes:8, reqTires:4, reqHarnesses:5, craftScrap:48, craftGear:6, core:'Engine', hint:'7级解锁图纸 · 百米耗体 2.6❤️ · 钢管×8+轮胎×4+线束×5+齿轮×6+发动机×1', heavy:true }
   };
 
   // V2.8 + V2.9 Per-Vehicle 5-Level Upgrade & Durability / Wear Curve (Lv.1..Lv.5: higher level = harder stamina drain AND much harder durability wear!)
@@ -635,12 +635,12 @@
     PassengerBay:     { title:'应急救援接人点', color:'#2ea87e', layers:[[]],                                              cardRate:0 }
   };
 
-  // Tiered Chest Ambush Monsters (Lv.1 ~ Lv.4)
+  // Tiered Chest Ambush Monsters (Lv.1 ~ Lv.4 · V3.1 Balanced Friendly Tuning)
   const MONSTER_TIERS = {
-    1: { level:1, name:'游荡借道者', tag:'Lv.1 普通', maxHp:2, atkInterval:2.3, color:'#4c6672', badge:'#58d6a3', drops:['AmmoBox'], fogBonus:0.3, desc:'低阶公路徘徊怪，点弱点或开火即可速杀爆弹药' },
-    2: { level:2, name:'雾影扑袭犬', tag:'Lv.2 敏捷', maxHp:3, atkInterval:1.85, color:'#8c4332', badge:'#f5a623', drops:['Scrap6'], fogBonus:0.5, desc:'扑击会震起货物！点浮动弱点暴击×2，击杀爆废料' },
-    3: { level:3, name:'重甲守箱卫', tag:'Lv.3 精英', maxHp:5, atkInterval:2.35, color:'#6e2b3e', badge:'#ff6b57', drops:['Gear', 'Scrap6'], fogBonus:0.8, desc:'持重盾守高价值箱，点弱点暴击×2，必爆齿轮+废料' },
-    4: { level:4, name:'诡声拟态领主', tag:'Lv.4 首领', maxHp:8, atkInterval:2.15, color:'#471b4f', badge:'#ff2e63', drops:['Scrap12', 'Gear'], fogBonus:1.4, desc:'模仿熟人呼救的高危首领！击败爆重货并退雾+1.4s' }
+    1: { level:1, name:'游荡借道者', tag:'Lv.1 普通', maxHp:1, atkInterval:2.80, color:'#4c6672', badge:'#58d6a3', drops:['AmmoBox'], fogBonus:0.4, desc:'低阶公路徘徊怪，点击一下即可速杀爆弹药并回❤️' },
+    2: { level:2, name:'雾影扑袭犬', tag:'Lv.2 敏捷', maxHp:2, atkInterval:2.35, color:'#8c4332', badge:'#f5a623', drops:['Scrap6'], fogBonus:0.6, desc:'扑击会震起货物！点浮动弱点一击秒杀，击杀爆废料' },
+    3: { level:3, name:'重甲守箱卫', tag:'Lv.3 精英', maxHp:4, atkInterval:2.65, color:'#6e2b3e', badge:'#ff6b57', drops:['Gear', 'Scrap6'], fogBonus:0.9, desc:'持重盾守高价值箱，点弱点暴击×2，必爆齿轮+废料' },
+    4: { level:4, name:'诡声拟态领主', tag:'Lv.4 首领', maxHp:6, atkInterval:2.50, color:'#471b4f', badge:'#ff2e63', drops:['Scrap12', 'Gear'], fogBonus:1.5, desc:'模仿熟人呼救的高危首领！击败爆重货并退雾+1.5s' }
   };
 
   function formatFog(h) {
@@ -1565,11 +1565,28 @@
     return true;
   }
 
-  // Floating combat damage / loot popups & Direct Melee Slash Arcs
+  // Floating combat damage / loot popups, Direct Melee Slash Arcs & Rising Stamina Heal Orbs
   const floatTexts = [];
   const slashArcs = [];
+  const staminaOrbs = [];
   function pushFloatText(txt, x, y, color = '#ffe082') {
     floatTexts.push({ txt, x, y, vy: -38, life: 0.95, maxLife: 0.95, color });
+  }
+  function pushStaminaOrbs(fromX, fromY, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const tx = 70 + (i / Math.max(1, count - 1)) * 330;
+      const ty = 80;
+      staminaOrbs.push({
+        sx: fromX + (Math.random() - 0.5) * 24,
+        sy: fromY + (Math.random() - 0.5) * 16,
+        cx: (fromX + tx) * 0.5 + (Math.random() - 0.5) * 95,
+        cy: Math.min(fromY, ty) + 120 + (Math.random() - 0.5) * 40,
+        tx, ty,
+        t: -i * 0.025,
+        dur: 0.48 + Math.random() * 0.14,
+        r: 4.5 + Math.random() * 2.5
+      });
+    }
   }
   function pushSlashArc(x, y, comboIdx = 0, isCrit = false) {
     const angles = [[-0.75, 0.65], [2.35, 3.85], [-1.35, 0.95]];
@@ -1651,6 +1668,12 @@
     repackLeftPool: [],
     repackRightKeep: [],
     safeGraceTimer: 0,
+    // V3.1 Prominent Stamina Visuals & Zero-Stamina Backpack Food Click Rescue
+    exhaustedWaitingFood: false,
+    exhaustedTimer: 0,
+    visEnergyTrail: 100,
+    staminaHealFlash: 0,
+    lastHealAmt: 0,
 
     // V2.3 Camp Stations (🔨 Crafting Camp & ⚖️ Auction Trading Post) + Crafted Buffs
     queuedStationId: -1,
@@ -1734,8 +1757,10 @@
       const startMaxE = 100 + VEH_UPG_MAX_HEART[this.vehLv] + visorEndurance;
       this.chapter = customChap || Math.min(profile.unlockedChapter, Math.max(1, profile.selectedChapter));
       this.running = true; this.settlingExit = false; this.outcome = 'Running'; this.report = null;
-      this.tick = 0; this.dist = 0; this.fog = 4.0; this.energy = startMaxE; this.maxEnergy = startMaxE; this.slowTimer = 0;
-      this.hp = 3; this.armor = this.veh.armor; this.ammo = 6;
+      this.tick = 0; this.dist = 0; this.fog = 6.5; this.energy = startMaxE; this.maxEnergy = startMaxE; this.slowTimer = 0;
+      this.visEnergyTrail = startMaxE; this.staminaHealFlash = 0; this.lastHealAmt = 0;
+      this.exhaustedWaitingFood = false; this.exhaustedTimer = 0;
+      this.hp = 3; this.armor = this.veh.armor; this.ammo = 8;
       this.onReturnRamp = false; this.returnRampTotalM = 0; this.returnRampDoneM = 0;
       this.reachedRelayM = 0; this.pendingExpGain = 0;
       this.relay400Done = false; this.relay850Done = false; this.relay1350Done = false;
@@ -1764,7 +1789,7 @@
       this.stopAccum = 0; this.lastStopSec = 0; this.totalHitSec = 0;
       this.heldItem = null; this.heldAngle = 0; this.heldTimer = 0;
       this.seg2 = false; this.seg3 = false; this.far400 = false; this.far850 = false; this.passengerAboard = false;
-      this.shotBeamTimer = 0; floatTexts.length = 0;
+      this.shotBeamTimer = 0; floatTexts.length = 0; staminaOrbs.length = 0;
 
       const partCm = (this.veh.id === 'Van' && profile.vanSeatFolded) ? 25 : 0;
       const linerBonus = (profile.vehLiners && profile.vehLiners[this.veh.id]) ? 4 : 0;
@@ -1773,19 +1798,21 @@
       this.bag.configure(this.veh.innerW, this.veh.wallH, (profile.upgGuardrail ? 4 : 0) + linerBonus + VEH_UPG_WALL_CM[this.vehLv], partCm);
       if (profile.upgFirstAid) this.bag.spawn('Init:Bandage', 'Bandage', this.bag.leftInnerX + 4.5, 2.6, 0, 'Contact');
 
-      // GDD V2.3 Sec 23: Pre-run carry items from Home Warehouse (RepairKit / CompressedRation / Apple)
+      // V3.1 Starter Rations + Home Warehouse Pre-run Carry Items: every normal run starts with Bread (+28❤️) & Apple (+22❤️) in the 2D backpack!
       if (!skipPreLoadout) {
+        this.bag.spawn('Starter:Bread', 'Bread', this.bag.leftInnerX + 6.8, 3.2, 0, 'Contact');
+        this.bag.spawn('Starter:Apple', 'Apple', this.bag.rightInnerX - 5.0, 3.8, 0, 'Contact');
         if (profile.loadoutRepairKit && profile.repairKits > 0) {
           profile.repairKits--;
-          this.bag.spawn('Loadout:RK', 'RepairKit', this.bag.rightInnerX - 5.8, 4.5, 0, 'Contact');
+          this.bag.spawn('Loadout:RK', 'RepairKit', 0, 5.0, 0, 'Contact');
         }
         if (profile.loadoutRation && profile.rations > 0) {
           profile.rations--;
-          this.bag.spawn('Loadout:Rat', 'CompressedRation', this.bag.leftInnerX + 5.0, 3.0, 0, 'Contact');
+          this.bag.spawn('Loadout:Rat', 'CompressedRation', this.bag.leftInnerX + 5.5, 9.5, 0, 'Contact');
         }
         if (profile.loadoutApple && profile.apples > 0) {
           profile.apples--;
-          this.bag.spawn('Loadout:App', 'Apple', 0, 4.0, 0, 'Contact');
+          this.bag.spawn('Loadout:App', 'Apple', 0, 10.5, 0, 'Contact');
         }
         saveProfile();
       }
@@ -1813,34 +1840,41 @@
       let seed = chap * 917 + (profile.totalRuns + 1) * 137;
       const nextRand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed & 0xfffffff) / 0x10000000; };
 
-      // GDD V2.3 Sec 02, 18 & 22 Fixed Skeleton & Guaranteed Food / Raw Material Positions!
+      // V3.1 Accessible Level Pacing: Plentiful Roadside Edible Foods + Raw Materials in Segment 1..3!
       if (isFirstTutorial) {
         this.scatters.push({ id:scId++, dist:20,  side:-1, item:'Scrap6',  done:false, tutorial: profile.totalExtractions === 0 });
-        this.scatters.push({ id:scId++, dist:120, side:-1, item:'Apple',   done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:66,  side:1,  item:'Apple',   done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:120, side:-1, item:'Bread',   done:false, tutorial: false });
         this.scatters.push({ id:scId++, dist:160, side:1,  item:'Scrap6',  done:false, tutorial: false });
-        this.scatters.push({ id:scId++, dist:255, side:1,  item:'Rubber2', done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:228, side:-1, item:'Apple',   done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:258, side:1,  item:'Rubber2', done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:348, side:1,  item:'Bread',   done:false, tutorial: false });
       } else {
         this.scatters.push({ id:scId++, dist:22,  side:-1, item:'Scrap6',  done:false, tutorial: false });
-        this.scatters.push({ id:scId++, dist:120, side:-1, item:'Apple',   done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:66,  side:1,  item:'Apple',   done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:120, side:-1, item:'Bread',   done:false, tutorial: false });
         this.scatters.push({ id:scId++, dist:162, side:1,  item:'Rubber2', done:false, tutorial: false });
-        this.scatters.push({ id:scId++, dist:256, side:1,  item: chap >= 2 ? 'Copper2' : 'Scrap6', done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:228, side:-1, item:'Apple',   done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:258, side:1,  item: chap >= 2 ? 'Copper2' : 'Scrap6', done:false, tutorial: false });
+        this.scatters.push({ id:scId++, dist:348, side:1,  item:'Bread',   done:false, tutorial: false });
       }
-      // Segment 2 & 3 Guaranteed Food & Tier-1 Materials (Sec 22: 500m Bread, 1030m Apple, Scrap:Rubber:Copper = 2:1:1)
+      // Segment 2 & 3 Guaranteed Food & Tier-1 Materials
       this.scatters.push({ id:scId++, dist:500,  side:-1, item:'Bread',   done:false, tutorial:false });
-      this.scatters.push({ id:scId++, dist:1030, side:-1, item:'Apple',   done:false, tutorial:false });
+      this.scatters.push({ id:scId++, dist:710,  side:1,  item:'Apple',   done:false, tutorial:false });
+      this.scatters.push({ id:scId++, dist:1030, side:-1, item:'Bread',   done:false, tutorial:false });
 
-      const landmarkStops = [20, 58, 80, 120, 158, 160, 200, 242, 255, 320, 400, 470, 500, 512, 560, 615, 660, 742, 770, 850, 910, 995, 1030, 1052, 1095, 1165, 1270, 1350];
-      const nearLandmark = (d) => landmarkStops.some(c => Math.abs(c - d) < 15);
+      const landmarkStops = [20, 58, 66, 80, 120, 158, 160, 200, 228, 242, 258, 320, 348, 400, 470, 500, 512, 560, 615, 660, 710, 742, 770, 850, 910, 995, 1030, 1052, 1095, 1165, 1270, 1350];
+      const nearLandmark = (d) => landmarkStops.some(c => Math.abs(c - d) < 14);
       const rawPool = ['Scrap6', 'Scrap3', 'Rubber2', 'Copper2', 'Scrap6', 'Rubber2', 'Copper2', 'StrapRoll', 'AmmoBox'];
-      const foodPool = ['Apple', 'Bread', 'Apple'];
+      const foodPool = ['Apple', 'Bread', 'Apple', 'SupplyBottle'];
 
-      for (let d = 432; d <= 1312; d += 44) {
+      for (let d = 432; d <= 1312; d += 40) {
         if (nearLandmark(d)) continue;
         const sideA = nextRand() < 0.5 ? -1 : 1;
-        const pickFood = nextRand() < 0.26;
+        const pickFood = nextRand() < 0.38;
         const itemA = pickFood ? foodPool[Math.floor(nextRand() * foodPool.length)] : rawPool[Math.floor(nextRand() * rawPool.length)];
         this.scatters.push({ id:scId++, dist:d, side:sideA, item:itemA, done:false, tutorial:false });
-        if (nextRand() < 0.42) {
+        if (nextRand() < 0.45) {
           const itemB = pickFood ? rawPool[Math.floor(nextRand() * rawPool.length)] : foodPool[Math.floor(nextRand() * foodPool.length)];
           this.scatters.push({ id:scId++, dist:d + 2, side:-sideA, item:itemB, done:false, tutorial:false });
         }
@@ -1858,10 +1892,10 @@
       // GDD V2.3 Sec 08 & 22 Chests (80m TutorialBlue/BlueSupply, 200m FirstBikeToolbox/YellowToolbox, 320m RedRescue, 470m Blue, 560m Dual, 660m BlackMachine...)
       const baseLv = Math.min(2, chap - 1);
       this.chests = [
-        // Segment 1 (0..400m)
-        { id:1, dist:80,  lane:1,  type: isFirstTutorial ? 'TutorialBlue' : 'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv: isFirstTutorial ? 0 : (nextRand() < 0.45 ? 1 : 0), ambushCleared:false },
-        { id:2, dist:200, lane:0,  type: isFirstTutorial ? 'FirstBikeToolbox' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv: isFirstTutorial ? 0 : Math.min(3, 1 + baseLv), ambushCleared:false },
-        { id:3, dist:320, lane:-1, type: chap === 1 ? 'RedRescue' : 'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv: isFirstTutorial ? 0 : Math.min(3, 1 + baseLv), ambushCleared:false },
+        // Segment 1 (0..400m · Chapter 1 early chests are ambush-free so players focus on loot & stamina!)
+        { id:1, dist:80,  lane:1,  type: isFirstTutorial ? 'TutorialBlue' : 'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv: chap === 1 ? 0 : (nextRand() < 0.35 ? 1 : 0), ambushCleared:false },
+        { id:2, dist:200, lane:0,  type: isFirstTutorial ? 'FirstBikeToolbox' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv: chap === 1 ? 0 : Math.min(2, 1 + baseLv), ambushCleared:false },
+        { id:3, dist:320, lane:-1, type: chap === 1 ? 'RedRescue' : 'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv: chap === 1 ? 0 : Math.min(2, 1 + baseLv), ambushCleared:false },
         // Segment 2 (400..850m)
         { id:4, dist:470, lane:0,  type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv: (nextRand() < 0.4 ? 1 : 0), ambushCleared:false },
         { id:5, dist:560, lane:-1, type:'BlueSupply', layers:0, passed:false, pairId:6, ambushLv: 0, ambushCleared:false },
@@ -1903,10 +1937,10 @@
       }
 
       this.enemies = [
-        { id:1, dist:242,  lane:0,  type:'Borrower',    level:1, hp:2, maxHp:2, hitFlash:0, done:false },
-        { id:2, dist:512,  lane:0,  type:'Borrower',    level:2, hp:3, maxHp:3, hitFlash:0, done:false },
-        { id:3, dist:742,  lane:0,  type:'CrossingDog', level:2, hp:3, maxHp:3, hitFlash:0, done:false },
-        { id:4, dist:1052, lane:-1, type:'CrossingDog', level:3, hp:4, maxHp:4, hitFlash:0, done:false }
+        { id:1, dist:242,  lane:0,  type:'Borrower',    level:1, hp:1, maxHp:1, hitFlash:0, done:false },
+        { id:2, dist:512,  lane:0,  type:'Borrower',    level:2, hp:2, maxHp:2, hitFlash:0, done:false },
+        { id:3, dist:742,  lane:0,  type:'CrossingDog', level:2, hp:2, maxHp:2, hitFlash:0, done:false },
+        { id:4, dist:1052, lane:-1, type:'CrossingDog', level:3, hp:3, maxHp:3, hitFlash:0, done:false }
       ];
 
       this.obstacles = [
@@ -2205,9 +2239,9 @@
       if (!this.hasVehDur || this.veh.id === 'Foot') { showToast('当前未驾驶车辆，无需使用修理包'); return false; }
       if (this.vehDur >= this.vehMaxDur - 0.2) { showToast('车辆耐久已满，不会误耗修理包！'); return false; }
       if (this.bag.countType('RepairKit') <= 0) { showToast('背包中没有【🧰 修理包】（2级可在模具台用 3废料+1橡胶 制作）'); return false; }
-      if (inStation && this.energy <= 2.05) { showToast('⚠ 爱心不足 2 点，无法支付站内维修消耗，请先吃食物！'); return false; }
+      if (inStation && this.energy <= 1.05) { showToast('⚠ 体力不足 1 点，无法支付站内维修消耗，请直接点击背包里的食物恢复！'); return false; }
       if (!this.bag.consumeFirst('RepairKit')) return false;
-      if (inStation) this.energy = Math.max(0.1, this.energy - 2.0);
+      if (inStation) this.energy = Math.max(0.1, this.energy - 1.0);
       const before = Math.round(this.vehDur);
       this.vehDur = Math.min(this.vehMaxDur, this.vehDur + 30);
       if (this.vehDur > 20) this.highWearWarned = false;
@@ -2264,7 +2298,7 @@
 
     canCraftMoldInStation(rec) {
       if (!rec || getCharLevel() < rec.reqLv) return false;
-      if (this.energy <= 2.05) return false; // Sec 12: 每批扣 2 点爱心，爱心不足以支付且保留正数时确认键禁用
+      if (this.energy <= 1.05) return false; // V3.1: 站内每批仅扣 1 点体力
       const u = this.countBagUnits();
       return u.scrap >= rec.scrap && u.rubber >= rec.rubber && u.copper >= rec.copper && u.apples >= rec.apples && u.pipes >= rec.pipes;
     },
@@ -2278,17 +2312,17 @@
       this.consumeBagUnitField('apple', rec.apples);
       this.consumeBagUnitField('pipe', rec.pipes);
 
-      this.energy = Math.max(0.1, Math.round((this.energy - 2.0) * 100) / 100);
+      this.energy = Math.max(0.1, Math.round((this.energy - 1.0) * 100) / 100);
       this.bag.dropRewardIntoBag(`Mold:${this.tick}:${this.craftedCountRun}:${rec.outId}`, rec.outId, (Math.random() - 0.5) * 8);
       this.craftedCountRun++;
       sfx.play('craft');
-      pushFloatText(`🔨 模具压合【${rec.name}】(-2❤️)!`, REF_W * 0.5, 490, '#ffd166');
+      pushFloatText(`🔨 模具压合【${rec.name}】(-1❤️)!`, REF_W * 0.5, 490, '#ffd166');
       renderStationPanel();
       return true;
     },
 
     curSpeed() {
-      if (!this.running || this.settlingExit || this.repackActive || this.stunTimer > 0 || this.activeChest || this.activeStation || this.activeMonster) return 0;
+      if (!this.running || this.settlingExit || this.repackActive || this.exhaustedWaitingFood || this.stunTimer > 0 || this.activeChest || this.activeStation || this.activeMonster) return 0;
       const upgSpd = VEH_UPG_SPEED_MULT[this.vehLv || 1] || 1.0;
       let s = this.veh.speed * upgSpd * (this.walkerBootsOn ? 1.12 : 1.0) * (1 + 0.10 * this.cardCount('SwiftStride'));
       if (this.sprintTimer > 0) s *= 1.25;
@@ -2298,25 +2332,58 @@
     },
     totalAmmo() { return this.ammo + this.bag.countType('AmmoBox') * 2; },
 
-    // Instant eat! Restores ❤️ Heart Stamina immediately (+3❤️ bonus with Visor Card 'LunchBox'!)
-    eatFoodSpec(sp, fromRoad = true) {
+    // Instant eat! Restores ❤️ Stamina immediately — works anytime, including from 0-Stamina Exhausted Rescue!
+    eatFoodSpec(sp, fromRoad = true, orbFromX = null, orbFromY = null) {
       if (!sp) return false;
-      if (this.energy >= this.maxEnergy - 0.05 && !(sp.eatHeal > 0 && this.hp < 3)) {
-        showToast('❤️ 爱心已满（可把食物拖进敞口背包留到返程食用或合成压缩口粮）！', 2200);
+      if (!this.exhaustedWaitingFood && this.energy >= this.maxEnergy - 0.05 && !(sp.eatHeal > 0 && this.hp < 3)) {
+        showToast('❤️ 体力已满，食物保留在背包中备用（掉体力或体力耗尽时点击即可恢复）！', 2200);
         return false;
       }
+      const wasExhausted = this.exhaustedWaitingFood || this.energy <= 0.05;
       this.slowTimer = 0;
       const lunchBonus = hasVisorCardEquipped('LunchBox') ? 3 : 0;
       const nimbleBonus = 8 * this.cardCount('NimbleHands');
-      const rawGain = (sp.eatEnergy || 12) + lunchBonus + nimbleBonus;
+      const rawGain = (sp.eatEnergy || 20) + lunchBonus + nimbleBonus;
       const actualGain = Math.round(Math.min(rawGain, this.maxEnergy - this.energy) * 10) / 10;
       this.energy = Math.min(this.maxEnergy, this.energy + rawGain);
+      this.visEnergyTrail = Math.max(this.visEnergyTrail || 0, this.energy);
+      this.staminaHealFlash = 0.85;
+      this.lastHealAmt = actualGain;
       if (sp.eatHeal) this.hp = Math.min(3, this.hp + sp.eatHeal);
       if (sp.id === 'HerbSalve' && this.armor < this.veh.armor + 1 + 2 * this.cardCount('IronAegis')) this.armor++;
-      sfx.play('eat');
-      pushFloatText(`${fromRoad ? '🍎直吃' : '🍖进食'} ${sp.name} ❤️+${actualGain}!`, REF_W * 0.5, 345, '#ff758f');
+
+      const ox = orbFromX ?? (REF_W * 0.5);
+      const oy = orbFromY ?? (fromRoad ? 390 : 600);
+      pushStaminaOrbs(ox, oy, 10);
+
+      if (wasExhausted) {
+        this.exhaustedWaitingFood = false;
+        this.exhaustedTimer = 0;
+        this.safeGraceTimer = Math.max(this.safeGraceTimer, 1.6);
+        sfx.play('extract');
+        pushFloatText(`❤️‍🔥 吃下${sp.name} 恢复+${actualGain}❤️ 继续出发!`, REF_W * 0.5, 290, '#58d6a3');
+      } else {
+        sfx.play('eat');
+      }
+      pushFloatText(`${fromRoad ? '🍎直吃' : '🍖点吃'} ${sp.name} ❤️+${actualGain}!`, ox, Math.max(125, oy - 20), '#7ef7b8');
       if (this.activeStation) renderStationPanel();
       return true;
+    },
+
+    // V3.1 Core Interaction: One-Tap Direct Food Eating right inside the 2D Physics Backpack!
+    eatBagFoodById(instanceId) {
+      if (!this.running || this.repackActive) return false;
+      const it = this.bag.items.find(x => x.instanceId === instanceId && this.bag.isSim(x) && x.spec.cat === 'food');
+      if (!it) return false;
+      if (!this.exhaustedWaitingFood && this.energy >= this.maxEnergy - 0.05 && !(it.spec.eatHeal > 0 && this.hp < 3)) {
+        showToast(`❤️ 当前体力已满，【${it.spec.name}】留在包内备用，掉体力或归零时点击即可恢复！`, 2200);
+        return false;
+      }
+      const p = bagCmToScreen(it.x, it.y);
+      const sp = it.spec;
+      this.bag.removeByInstanceId(it.instanceId);
+      this.bag.wakeAll();
+      return this.eatFoodSpec(sp, false, p.x, p.y);
     },
 
     requestDockStation(st) {
@@ -2371,13 +2438,13 @@
       this.enemies = [];
       this.obstacles = [];
       let obId = 500;
-      for (let d = 55; d <= rampM - 42; d += 72) {
+      for (let d = 70; d <= rampM - 45; d += 105) {
         const ln = ((obId * 37) % 3) - 1;
         const kind = (obId % 2 === 0) ? 'LowBarrier' : (this.veh.heavy ? 'WreckedCar' : 'OverheadBar');
         this.obstacles.push({ id: obId++, dist: d, lane: ln, kind, done: false });
       }
       sfx.play('horn');
-      this.radioText = `🏠 已驶入单向回家返程匝道（剩余 ${rampM}m）！稳住包内货物，❤️>0 跨过家门线即成功入库！`;
+      this.radioText = `🏠 已驶入单向回家返程匝道（剩余 ${rampM}m）！稳住包内货物，没体力可随时点背包食物补给！`;
       this.radioTimer = 4.5;
       pushFloatText(`🏠 驶入返程匝道 · 距家门 ${rampM}m!`, REF_W * 0.5, 292, '#6ee7b7');
     },
@@ -2389,19 +2456,19 @@
         showToast(`已在回家返程匝道上！距家门仅剩 ${Math.max(0, Math.ceil(this.returnRampTotalM - this.returnRampDoneM))}m！`, 2200);
         return;
       }
-      if (this.energy < 18) {
+      if (this.energy < 12) {
         sfx.play('hit');
-        showToast('⚠ 剩余爱心体力不足 18❤️，无法中途折返！快吃食物或冲进前方驿站！', 2800);
+        showToast('⚠ 剩余体力不足 12❤️，请先点击下方背包里的食物恢复体力再折返！', 2800);
         return;
       }
       if (this.energy > 42 && this.homeArmedTimer <= 0) {
         this.homeArmedTimer = 2.8;
         sfx.play('click');
-        showToast('2.8秒内再点一次【🏠 确认折返】即耗 18❤️ 掉头返家（可得 50 经验并保住货物）', 2400);
+        showToast('2.8秒内再点一次【🏠 确认折返】即耗 12❤️ 掉头返家（可得 50 经验并保住货物）', 2400);
         return;
       }
       this.homeArmedTimer = 0;
-      this.energy = Math.max(1, this.energy - 18);
+      this.energy = Math.max(1, this.energy - 12);
       this.homeReturnMode = 'retreat';
       this.pendingExpGain = Math.max(this.pendingExpGain, 50);
       sfx.play('horn');
@@ -2875,6 +2942,27 @@
       if (snap.bag) this.bag.fromSnapshot(snap.bag);
     },
 
+    // V3.1 Zero-Stamina Panting Rescue: if stamina hits 0 while edible food sits in the 2D backpack, pause & prompt player to click food to recover!
+    checkZeroStaminaOrRescue() {
+      if (this.energy > 0.001) return 'ok';
+      this.energy = 0;
+      const hasBagFood = this.countEdiblesInBag() > 0;
+      const hasHeldFood = !!(this.heldItem && this.heldItem.spec && this.heldItem.spec.cat === 'food');
+      if (hasBagFood || hasHeldFood) {
+        if (!this.exhaustedWaitingFood) {
+          this.exhaustedWaitingFood = true;
+          this.exhaustedTimer = 10.0;
+          this.sprintTimer = 0;
+          sfx.play('beep');
+          showToast('🆘 体力耗尽停下喘息！快点击下方背包里发光的食物，立即恢复体力继续前进！', 3800);
+        }
+        return 'rescue';
+      }
+      this.exhaustedWaitingFood = false;
+      this.finishFail('FailedHeartStamina');
+      return 'failed';
+    },
+
     stepTick() {
       if (!this.running) return;
       const dt = FIXED_DT;
@@ -2888,6 +2976,15 @@
         slashArcs[i].life -= dt;
         if (slashArcs[i].life <= 0) slashArcs.splice(i, 1);
       }
+      for (let i = staminaOrbs.length - 1; i >= 0; i--) {
+        staminaOrbs[i].t += dt;
+        if (staminaOrbs[i].t >= staminaOrbs[i].dur) staminaOrbs.splice(i, 1);
+      }
+      if (this.staminaHealFlash > 0) this.staminaHealFlash = Math.max(0, this.staminaHealFlash - dt);
+      if (this.visEnergyTrail === undefined) this.visEnergyTrail = this.energy;
+      if (this.visEnergyTrail > this.energy) this.visEnergyTrail = Math.max(this.energy, this.visEnergyTrail - 26.0 * dt);
+      else this.visEnergyTrail = this.energy;
+
       if (this.comboResetTimer > 0) {
         this.comboResetTimer -= dt;
         if (this.comboResetTimer <= 0) this.comboStep = 0;
@@ -2908,8 +3005,33 @@
       if (this.homeArmedTimer > 0) this.homeArmedTimer = Math.max(0, this.homeArmedTimer - dt);
       if (this.safeGraceTimer > 0) this.safeGraceTimer = Math.max(0, this.safeGraceTimer - dt);
 
-      // GDD V2.3 Sec 07: "爱心、黑雾时间或生命任一归零即失败。与家门线、进食或开箱完成同时发生时，先判失败。"
-      if (this.energy <= 0) { this.energy = 0; this.finishFail('FailedHeartStamina'); return; }
+      // V3.1 Zero-Stamina Panting Rescue State: pause road, Fog H & monster pounces while waiting for player to click backpack food!
+      if (this.exhaustedWaitingFood) {
+        if (this.energy > 0.05) {
+          this.exhaustedWaitingFood = false;
+          this.exhaustedTimer = 0;
+        } else {
+          const hasFood = this.countEdiblesInBag() > 0 || !!(this.heldItem && this.heldItem.spec && this.heldItem.spec.cat === 'food');
+          if (!hasFood) {
+            this.exhaustedWaitingFood = false;
+            this.finishFail('FailedHeartStamina');
+            return;
+          }
+          this.exhaustedTimer -= dt;
+          this.bag.latTimer = 0; this.bag.latAccel = 0;
+          this.bag.step(dt);
+          if (this.exhaustedTimer <= 0) {
+            this.exhaustedWaitingFood = false;
+            this.finishFail('FailedHeartStamina');
+            return;
+          }
+          this.tick++;
+          return;
+        }
+      }
+
+      const preChk = this.checkZeroStaminaOrRescue();
+      if (preChk === 'failed' || preChk === 'rescue') return;
       if (this.fog <= 0)    { this.fog = 0;    this.finishFail('FailedFog'); return; }
       if (this.hp <= 0)     { this.hp = 0;     this.finishFail('FailedHp'); return; }
 
@@ -2953,10 +3075,10 @@
       }
 
       if (this.stunTimer > 0) {
-        // Sec 07: 撞击原地硬直 1 秒，H 减 1 秒，硬直扣 1 点爱心
+        // V3.1 Gentler Collision Stun: 0.75s stun, Fog -0.55s/s, Stamina -0.65❤️/s
         this.stunTimer = Math.max(0, this.stunTimer - dt);
-        this.fog = Math.max(0, this.fog - dt);
-        this.energy = Math.max(0, this.energy - 1.0 * dt);
+        this.fog = Math.max(0, this.fog - 0.55 * dt);
+        this.energy = Math.max(0, this.energy - 0.65 * dt);
       } else if (this.activeStation) {
         // Sec 07 & 11: 进站冻结 H 与里程耗体!
         this.tickAuction(dt);
@@ -2967,7 +3089,8 @@
       }
 
       if (this.repackActive) return;
-      if (this.energy <= 0) { this.energy = 0; this.finishFail('FailedHeartStamina'); return; }
+      const postChk = this.checkZeroStaminaOrRescue();
+      if (postChk === 'failed' || postChk === 'rescue') return;
       if (this.fog <= 0)    { this.fog = 0;    this.finishFail('FailedFog'); return; }
       if (this.hp <= 0)     { this.hp = 0;     this.finishFail('FailedHp'); return; }
 
@@ -3026,8 +3149,8 @@
       else this.dist += dm;
       const curPos = this.onReturnRamp ? this.returnRampDoneM : this.dist;
 
-      // GDD V2.3 Sec 07: Fog H starts at 4s, cap 8s, +1s per 40m forward, sprint adds +0.75s/s!
-      this.fog = Math.min(8.0, this.fog + dm / 40.0 + (sprinting ? 0.75 * dt : 0));
+      // V3.1 Gentler Fog H: starts at 6.5s, cap 10.0s, +1s per 28m forward, sprint adds +0.85s/s!
+      this.fog = Math.min(10.0, this.fog + dm / 28.0 + (sprinting ? 0.85 * dt : 0));
 
       // GDD V2.3 Sec 07, 15, 16 & 24: Exact Mileage Heart Drain + Split-Step Vehicle Durability Breakdown!
       const swiftSave = Math.max(0.45, 1 - 0.20 * this.cardCount('SwiftStride')) * (this.walkerBootsOn ? 0.70 : 1.0);
@@ -3059,6 +3182,11 @@
             profile.selectedVehicle = 'Foot';
             saveProfile();
             this.scrappedMidRunVeh = `${this.veh.name}(Lv.${this.vehLv})`;
+            this.hasVehDur = false;
+            this.veh = VEHICLES.Foot;
+            this.vehLv = getVehLevel('Foot');
+            this.vehRoadDrain = getVehEffRoadDrain('Foot', this.vehLv);
+            this.reconfigureBagWalls();
             return;
           }
           // Sec 16: "车辆到家时恰好报废且女主仍满足回家条件，按到家处理，保留车上合格货物并注销车辆"
@@ -3203,10 +3331,10 @@
       const cardPickingPaused = !this.activeMonster && this.pendingCardChoices.length > 0;
       const allRevealedDone = !this.activeMonster && this.activeChest && this.activeChest.layers >= this.getChestMaxLayers(this.activeChest);
       if (!cardPickingPaused && !allRevealedDone) {
-        // GDD V2.3 Sec 07: 路上停车每停 1 秒，H 减少 1 秒，每秒另减 1 点爱心!
-        this.fog = Math.max(0, this.fog - dt);
+        // V3.1 Gentler Stop Drain: 停车搜箱/战斗每秒仅扣 0.55s 黑雾H 与 0.65❤️ 体力!
+        this.fog = Math.max(0, this.fog - 0.55 * dt);
         const nimbleSave = Math.max(0.35, 1 - 0.35 * this.cardCount('NimbleHands'));
-        this.energy = Math.max(0, this.energy - 1.0 * (this.vehToughMult || 1) * nimbleSave * dt);
+        this.energy = Math.max(0, this.energy - 0.65 * (this.vehToughMult || 1) * nimbleSave * dt);
       }
 
       // Phase A: Fighting Ambush / Road Clash Monster!
@@ -3303,9 +3431,9 @@
       this.activeChest = null; this.chestTray = []; this.layerProg = 0; this.stopAccum = 0;
     },
 
-    // GDD V2.3 Sec 07, 10 & 16: Collision Stun (1.0s stun -> -1s H, -1❤️, -1 Armor/HP, +Vehicle Hit Wear! Shield protects person, NOT vehicle wear!)
+    // V3.1 Gentler Collision Stun (0.75s stun -> -0.4s H, -0.5❤️, 2.2s invulnerability!)
     onHit(reason) {
-      this.sprintTimer = 0; this.stunTimer = 1.00; this.totalHitSec += 1.00; this.bandageTimer = 0;
+      this.sprintTimer = 0; this.stunTimer = 0.75; this.totalHitSec += 0.75; this.bandageTimer = 0;
       this.queuedChestId = -1;
       this.bag.liftId = -1; this.bag.applyBump(); sfx.play('hit');
       if (this.invulnTimer <= 0) {
@@ -3314,16 +3442,15 @@
           pushFloatText('🛡 护甲抵挡伤害 (-1🛡)', REF_W * 0.5, 335, '#ffb870');
         } else {
           this.hp = Math.max(0, this.hp - 1);
-          pushFloatText(`💔 撞击受伤! 生命 ${this.hp}/3 (硬直1s: H-1s, ❤️-1)`, REF_W * 0.5, 335, '#ff4d6d');
+          pushFloatText(`💔 撞击受伤! 生命 ${this.hp}/3 (无敌保护2.2s)`, REF_W * 0.5, 335, '#ff4d6d');
         }
-        // Sec 16: "护甲只保人，不减少机械磨损。车型撞击磨损：自行车8 / 电瓶车6 / 三轮4 / 面包车3"
         if (this.hasVehDur) {
-          const hw = (this.veh.hitWear || 6) * (this.vehWearMult || 1.0);
+          const hw = (this.veh.hitWear || 4) * (this.vehWearMult || 1.0);
           this.applyVehicleWear(hw, true);
         }
-        this.invulnTimer = 1.5;
+        this.invulnTimer = 2.2;
       }
-      this.radioText = `${reason}！硬直 1 秒（H-1s、❤️-1），未固定货物弹起！`; this.radioTimer = 2.6;
+      this.radioText = `${reason}！短暂硬直 0.75 秒，注意稳住包内物资！`; this.radioTimer = 2.4;
     },
 
     beginSettle(exitM) {
@@ -3591,34 +3718,36 @@
       this.shotBeamTimer = 0.15; this.shotTargetLane = best.lane; this.shotTargetDist = Math.max(2, bd);
       sfx.play('shot');
     },
-    // GDD V2.3 Sec 07: Sprint 1.25x for 2.0s, adds +0.75s/s Fog H, costs 8 Heart, 10s cooldown, disabled when <= 8 Heart!
+    // V3.1 Accessible Sprint: 1.25x for 2.0s, adds +0.85s/s Fog H, costs 6❤️, 7s cooldown!
     trySprint() {
-      if (!this.running || this.activeChest || this.activeMonster || this.activeStation || this.repackActive || this.stunTimer > 0 || this.sprintTimer > 0 || this.sprintCd > 0) return;
-      if (this.energy <= 8.05) { showToast('⚠ 剩余❤️爱心不超过 8 点，冲刺已锁定！请先吃食物！'); return; }
-      this.energy -= 8.0; this.sprintTimer = 2.0; this.sprintCd = 10.0; sfx.play('scuff');
+      if (!this.running || this.exhaustedWaitingFood || this.activeChest || this.activeMonster || this.activeStation || this.repackActive || this.stunTimer > 0 || this.sprintTimer > 0 || this.sprintCd > 0) return;
+      if (this.energy <= 6.05) { showToast('⚠ 剩余❤️体力不超过 6 点，请先点击背包里的食物补满体力！'); return; }
+      this.energy -= 6.0; this.sprintTimer = 2.0; this.sprintCd = 7.0; sfx.play('scuff');
     },
     countEdiblesInBag() {
       return this.bag.countAnyOf(['CannedFood', 'CompressedRation', 'Bread', 'Apple', 'SupplyBottle', 'HerbSalve', 'RoastRation', 'RoadJerky', 'WildBerry']);
     },
     trySupply() {
-      if (!this.running || this.repackActive) return;
-      if (this.energy >= this.maxEnergy - 0.05 && this.hp >= 3) {
-        showToast('❤️ 爱心已满，不会误耗包内食物！', 1800);
-        return;
+      if (!this.running || this.repackActive) return false;
+      if (!this.exhaustedWaitingFood && this.energy >= this.maxEnergy - 0.05 && this.hp >= 3) {
+        showToast('❤️ 体力已满，不会误耗包内食物！', 1800);
+        return false;
       }
-      // Prefer eating the food whose heal best fits the current missing hearts without huge waste!
+      // Prefer eating the food whose heal best fits the current missing stamina without huge waste!
       const missing = this.maxEnergy - this.energy;
-      const order = missing >= 30
-        ? ['CannedFood', 'CompressedRation', 'RoastRation', 'RoadJerky', 'HerbSalve', 'Bread', 'Apple', 'WildBerry', 'SupplyBottle']
-        : (missing >= 16
-          ? ['Bread', 'WildBerry', 'CompressedRation', 'CannedFood', 'Apple', 'SupplyBottle', 'HerbSalve']
-          : ['SupplyBottle', 'Apple', 'Bread', 'WildBerry', 'CompressedRation', 'CannedFood', 'HerbSalve']);
+      const order = missing >= 36
+        ? ['CannedFood', 'CompressedRation', 'RoastRation', 'RoadJerky', 'HerbSalve', 'Bread', 'WildBerry', 'Apple', 'SupplyBottle']
+        : (missing >= 24
+          ? ['Bread', 'WildBerry', 'Apple', 'CompressedRation', 'CannedFood', 'SupplyBottle', 'HerbSalve', 'RoadJerky', 'RoastRation']
+          : ['SupplyBottle', 'Apple', 'WildBerry', 'Bread', 'CompressedRation', 'CannedFood', 'HerbSalve', 'RoadJerky', 'RoastRation']);
       for (const id of order) {
-        if (this.bag.consumeFirst(id)) {
-          this.eatFoodSpec(ITEMS[id], false);
-          return;
+        const found = this.bag.items.find(x => this.bag.isSim(x) && x.id === id);
+        if (found) {
+          return this.eatBagFoodById(found.instanceId);
         }
       }
+      showToast('🎒 背包里暂无可食用的食物！注意拾取路两边的苹果、面包或搜蓝色补给箱！', 2200);
+      return false;
     },
     tryBandage() {
       if (!this.running || this.activeMonster || this.stunTimer > 0 || this.bandageTimer > 0 || this.energy >= this.maxEnergy - 4) return;
@@ -4166,6 +4295,42 @@
     }
     ctx.restore();
 
+    // V3.1 Diegetic Character-Side Stamina Callout & Panting Sweat Drops right beside Lin Yao on the highway!
+    if (!sim.activeStation && !sim.activeMonster && !sim.activeChest) {
+      const ePct = Math.max(0, Math.min(1, sim.energy / Math.max(1, sim.maxEnergy || 100)));
+      const showCharStam = sim.exhaustedWaitingFood || sim.staminaHealFlash > 0 || ePct <= 0.85;
+      if (showCharStam) {
+        const cx = Math.min(REF_W - 62, pAv.x + (sim.veh.heavy ? 44 : 30));
+        const cy = pAv.y - jumpPx - 58;
+        ctx.save();
+        if (sim.exhaustedWaitingFood || ePct < 0.35) {
+          const swT = (performance.now() * 0.003) % 1;
+          ctx.fillStyle = `rgba(126, 232, 250, ${(0.88 * (1 - swT)).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(pAv.x - 18, pAv.y - jumpPx - 74 + swT * 18, 3.0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(pAv.x + 17, pAv.y - jumpPx - 70 + ((swT + 0.45) % 1) * 18, 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+        roundRect(ctx, cx, cy, 56, 30, 8);
+        ctx.fillStyle = sim.staminaHealFlash > 0
+          ? 'rgba(16, 78, 54, 0.94)'
+          : (sim.exhaustedWaitingFood || ePct < 0.28 ? 'rgba(104, 16, 30, 0.94)' : 'rgba(12, 32, 40, 0.90)');
+        ctx.fill();
+        ctx.strokeStyle = sim.staminaHealFlash > 0 ? '#58d6a3' : (sim.exhaustedWaitingFood || ePct < 0.28 ? '#ff5d8f' : 'rgba(255, 133, 161, 0.72)');
+        ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = sim.staminaHealFlash > 0 ? '#a7f3d0' : '#ffe3ec';
+        ctx.font = 'bold 10.5px sans-serif';
+        ctx.fillText(sim.exhaustedWaitingFood ? '🆘0❤️喘息' : (sim.staminaHealFlash > 0 ? `+${sim.lastHealAmt}❤️` : `❤️${Math.ceil(sim.energy)}`), cx + 28, cy + 10.5);
+        roundRect(ctx, cx + 6, cy + 20, 44, 5, 2.5);
+        ctx.fillStyle = '#180b10'; ctx.fill();
+        if (ePct > 0.01) {
+          roundRect(ctx, cx + 6, cy + 20, Math.max(4, 44 * ePct), 5, 2.5);
+          ctx.fillStyle = sim.staminaHealFlash > 0 ? '#48e093' : (ePct < 0.28 ? '#ff4d6d' : (ePct < 0.55 ? '#fbbf24' : '#ff5d8f'));
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     // ACTIVE DIRECT CLOSE-QUARTERS MONSTER COMBAT ARENA (Chest Ambush & Road Clash Lv.1 ~ Lv.4)
     monsterBodyRect = null; monsterWeakCircle = null; electricBtnRect = null; ammoBurstBtnRect = null;
     if (sim.activeMonster) {
@@ -4257,33 +4422,33 @@
       ctx.restore();
     }
 
-    // Low Heart-Stamina Crimson Heartbeat Vignette (< 32 ❤️)
-    const heartUrgency = Math.max(0, Math.min(1, (32 - sim.energy) / 26));
+    // Low Heart-Stamina Crimson Heartbeat Vignette (< 38 ❤️ or Exhausted Waiting for Food!)
+    const heartUrgency = sim.exhaustedWaitingFood ? 1.0 : Math.max(0, Math.min(1, (38 - sim.energy) / 30));
     if (heartUrgency > 0.02) {
       const pulse = 0.78 + 0.22 * Math.sin(performance.now() * 0.012);
-      const vg = ctx.createRadialGradient(REF_W*0.5, 340, 115, REF_W*0.5, 420, 395);
+      const vg = ctx.createRadialGradient(REF_W*0.5, 340, 110, REF_W*0.5, 420, 395);
       vg.addColorStop(0, 'rgba(0,0,0,0)');
-      vg.addColorStop(1, `rgba(92, 12, 26, ${(0.58 * heartUrgency * pulse).toFixed(2)})`);
+      vg.addColorStop(1, `rgba(112, 14, 34, ${(0.62 * heartUrgency * pulse).toFixed(2)})`);
       ctx.fillStyle = vg; ctx.fillRect(0, 0, REF_W, ROAD_BOT_Y);
     }
 
-    // Top Status Bar + GDD V2.3 Sec 07 Dual Gauges ("爱心管路程，黑雾 H 管停车")!
-    ctx.fillStyle = 'rgba(11, 30, 37, 0.94)'; ctx.fillRect(0, 0, REF_W, 45);
+    // Top Status Bar + V3.1 FULL-WIDTH HERO STAMINA GAUGE ("突出体力核心 · 背包食物一键点吃")!
+    ctx.fillStyle = 'rgba(11, 30, 37, 0.94)'; ctx.fillRect(0, 0, REF_W, 44);
     ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#f1f6f8';
     const segTitle = sim.onReturnRamp ? '🏠返程匝道' : (sim.seg3 ? '第三段' : (sim.seg2 ? '第二段' : '第一段'));
-    ctx.fillText(`${CHAPTERS[sim.chapter].tab}·${segTitle}`, 12, 22.5);
+    ctx.fillText(`${CHAPTERS[sim.chapter].tab}·${segTitle}`, 12, 22);
 
     const hpHearts = '♥'.repeat(Math.max(0, sim.hp)) + '♡'.repeat(Math.max(0, 3 - sim.hp));
     const shield = sim.armor > 0 ? ` 🛡${sim.armor}` : '';
     const rAmmo = sim.bag.countType('AmmoBox') * 2;
     const bagKg = sim.totalBagMass();
     ctx.fillStyle = '#e2a44c'; ctx.textAlign = 'center';
-    ctx.fillText(`${hpHearts}${shield}  🔫${rAmmo > 0 ? `${sim.ammo}+${rAmmo}` : sim.ammo}  🪙${profile.coins}  🎒${bagKg.toFixed(1)}kg`, 234, 22.5);
+    ctx.fillText(`${hpHearts}${shield}  🔫${rAmmo > 0 ? `${sim.ammo}+${rAmmo}` : sim.ammo}  🪙${profile.coins}  🎒${bagKg.toFixed(1)}kg`, 234, 22);
 
     const nh = sim.nearestHomeInfo();
     ctx.fillStyle = sim.onReturnRamp ? '#58d6a3' : '#6fd9c5'; ctx.textAlign = 'right';
-    ctx.fillText(sim.onReturnRamp ? `🏠家门 ${nh.remM}m` : `🏁${nh.label} ${nh.remM}m`, 439, 22.5);
+    ctx.fillText(sim.onReturnRamp ? `🏠家门 ${nh.remM}m` : `🏁${nh.label} ${nh.remM}m`, 439, 22);
 
     roundRect(ctx, gearPauseRect.x, gearPauseRect.y, gearPauseRect.w, gearPauseRect.h, 7);
     ctx.fillStyle = '#193844'; ctx.fill();
@@ -4292,99 +4457,164 @@
 
     homeRetreatRect = null;
     quickRepairRect = null;
+    const bagEdiblesNow = sim.countEdiblesInBag();
     if (!sim.activeStation) {
-      const heartDanger = sim.energy < 24;
-      const blink = Math.floor(performance.now() / 180) % 2 === 0;
+      const heartDanger = sim.exhaustedWaitingFood || sim.energy < 30;
+      const healGlow = sim.staminaHealFlash > 0;
+      const blink = Math.floor(performance.now() / 170) % 2 === 0;
+      const maxE = sim.maxEnergy || 100;
 
-      // Left Pill: 5-Heart Continuous Stamina Gauge (supports half-heart 110 cap from Visor Endurance!)
-      const vehSave = sim.vehSavePct || 0;
-      roundRect(ctx, 12, 50, 298, 44, 22);
-      ctx.fillStyle = heartDanger ? (blink ? 'rgba(98, 18, 30, 0.96)' : 'rgba(62, 14, 22, 0.96)') : 'rgba(16, 44, 50, 0.96)';
+      // V3.1 Full-Width Hero Stamina Gauge (x: 10, y: 46, w: 470, h: 53)
+      roundRect(ctx, 10, 46, 470, 53, 14);
+      if (healGlow) {
+        ctx.fillStyle = 'rgba(14, 68, 48, 0.97)';
+      } else if (sim.exhaustedWaitingFood) {
+        ctx.fillStyle = blink ? 'rgba(128, 16, 34, 0.98)' : 'rgba(84, 14, 26, 0.98)';
+      } else if (heartDanger) {
+        ctx.fillStyle = blink ? 'rgba(98, 18, 32, 0.97)' : 'rgba(58, 14, 24, 0.97)';
+      } else {
+        ctx.fillStyle = 'rgba(20, 36, 44, 0.97)';
+      }
       ctx.fill();
-      ctx.strokeStyle = heartDanger ? '#ff6b81' : (vehSave >= 15 ? '#58d6a3' : 'rgba(255, 117, 143, 0.55)');
-      ctx.lineWidth = heartDanger ? 2.0 : 1.5;
+      ctx.strokeStyle = healGlow ? '#58d6a3' : (sim.exhaustedWaitingFood ? '#ffe066' : (heartDanger ? '#ff5d8f' : '#ff85a1'));
+      ctx.lineWidth = (healGlow || sim.exhaustedWaitingFood || heartDanger) ? 2.4 : 1.8;
       ctx.stroke();
 
-      const maxE = sim.maxEnergy || 100;
+      // Left Heart Gems Cluster
       const totHearts = Math.max(5, Math.min(8, Math.ceil(maxE / 20)));
-      const hStep = totHearts <= 5 ? 26.5 : (totHearts === 6 ? 22.4 : (totHearts === 7 ? 19.2 : 16.8));
-      const hSize = totHearts <= 5 ? 11.2 : (totHearts === 6 ? 10.0 : 9.0);
-      const hStartX = totHearts <= 5 ? 34 : 30;
+      const hStep = totHearts <= 5 ? 21.5 : (totHearts === 6 ? 18.2 : 15.8);
+      const hSize = totHearts <= 5 ? 9.4 : 8.2;
+      const hStartX = 27;
       for (let i = 0; i < totHearts; i++) {
         const capThis = Math.min(20, Math.max(0, maxE - i * 20));
         const fill = capThis > 0 ? (sim.energy - i * 20) / 20 : 0;
-        drawHeartGaugeIcon(ctx, hStartX + i * hStep, 72, hSize, fill, heartDanger && i === Math.floor(Math.max(0, sim.energy - 0.1) / 20), i >= 5);
+        drawHeartGaugeIcon(ctx, hStartX + i * hStep, 63, hSize, fill, heartDanger && i === Math.floor(Math.max(0, sim.energy - 0.1) / 20), i >= 5);
       }
 
+      // Prominent Numeric Stamina Title
       const dispE = (Math.round(sim.energy * 10) / 10).toFixed((Math.round(sim.energy * 10) % 10 !== 0) ? 1 : 0);
       ctx.textAlign = 'left';
-      ctx.fillStyle = heartDanger ? '#ffffff' : (maxE > 100 ? '#ffe8a3' : '#ffccd5');
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(`❤️ ${dispE}/${maxE}`, 168, 64);
-      ctx.font = 'bold 9.8px sans-serif';
-      ctx.fillStyle = heartDanger ? '#ffd166' : (sim.onReturnRamp ? '#6ee7b7' : (vehSave > 0 ? '#6ee7b7' : '#9ec4cf'));
-      const curDrain = (sim.vehRoadDrain || sim.veh.drain).toFixed(1).replace(/\.0$/, '');
-      ctx.fillText(
-        heartDanger
-          ? '⚠ 快吃食物或准备返程!'
-          : (sim.onReturnRamp ? '🏠返程匝道 · 越线即入库' : `${sim.veh.tab} · 百米耗 ${curDrain}❤️`),
-        168, 81, 134
-      );
+      ctx.fillStyle = healGlow ? '#a7f3d0' : (heartDanger ? '#ffffff' : '#ffe3ec');
+      ctx.font = 'bold 16.5px sans-serif';
+      ctx.fillText(`❤️ 体力 ${dispE} / ${maxE}`, 136, 63);
 
-      // Right Pill: Rearview Mirror Black Fog Distance H ("黑雾剩余时间 H · 管停车", GDD V2.3 Sec 07 & Fig 2!)
-      const fogDanger = sim.fog <= 2.0;
-      const isStopping = !!(sim.activeChest || sim.activeMonster || sim.stunTimer > 0);
-      roundRect(ctx, 316, 50, 162, 44, 14);
-      ctx.fillStyle = fogDanger
-        ? (blink ? 'rgba(92, 18, 34, 0.97)' : 'rgba(54, 14, 24, 0.97)')
-        : 'rgba(18, 34, 46, 0.96)';
+      // Top-Right Status / Bag Food Action Callout Pill (or Fog H when Chest/Monster panel covers sub-strip)
+      const inOverlayCard = !!(sim.activeChest || sim.activeMonster);
+      if (inOverlayCard && !sim.exhaustedWaitingFood) {
+        const fogDanger = sim.fog <= 2.2;
+        roundRect(ctx, 314, 52, 156, 22, 11);
+        ctx.fillStyle = fogDanger ? 'rgba(116, 18, 34, 0.96)' : 'rgba(12, 26, 36, 0.94)';
+        ctx.fill();
+        ctx.strokeStyle = fogDanger ? '#ff5e7e' : '#72efdd'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#e6f7ff'; ctx.font = 'bold 10.5px sans-serif';
+        ctx.fillText(`👁 雾距 ${formatFog(sim.fog)}s${bagEdiblesNow > 0 ? ` · 🍖包内${bagEdiblesNow}` : ''}`, 392, 63);
+      } else {
+        const curDrain = (sim.vehRoadDrain || sim.veh.drain).toFixed(1).replace(/\.0$/, '');
+        let badgeTxt = `${sim.veh.tab} · 百米-${curDrain}❤️`;
+        let badgeBg = 'rgba(14, 54, 48, 0.92)';
+        let badgeBd = '#58d6a3';
+        let badgeFg = '#d1fae5';
+        if (sim.exhaustedWaitingFood) {
+          badgeTxt = `🆘 点背包食物恢复 (${sim.exhaustedTimer.toFixed(1)}s)`;
+          badgeBg = '#ffd166'; badgeBd = '#ffffff'; badgeFg = '#1f0d04';
+        } else if (healGlow) {
+          badgeTxt = `✨ 刚恢复 +${sim.lastHealAmt}❤️!`;
+          badgeBg = '#2ecc71'; badgeBd = '#d1fae5'; badgeFg = '#042012';
+        } else if (heartDanger && bagEdiblesNow > 0) {
+          badgeTxt = `👆 点包内食物(${bagEdiblesNow})补体力!`;
+          badgeBg = '#ffbe0b'; badgeBd = '#fff3b0'; badgeFg = '#241002';
+        } else if (bagEdiblesNow > 0) {
+          badgeTxt = `🍖 包内食物×${bagEdiblesNow} · 点包直吃`;
+        }
+        roundRect(ctx, 294, 52, 176, 22, 11);
+        ctx.fillStyle = badgeBg; ctx.fill();
+        ctx.strokeStyle = badgeBd; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillStyle = badgeFg; ctx.font = 'bold 10.5px sans-serif';
+        ctx.fillText(badgeTxt, 382, 63, 168);
+      }
+
+      // Full-Width Thick Liquid Stamina Bar (448 x 13px) with Smooth White Drain-Trail & 20pt Segment Marks!
+      const barX = 21, barY = 80, barW = 448, barH = 13;
+      roundRect(ctx, barX, barY, barW, barH, 6.5);
+      ctx.fillStyle = 'rgba(8, 14, 20, 0.95)';
       ctx.fill();
-      ctx.strokeStyle = fogDanger ? '#ff5e7e' : (isStopping ? '#f5a623' : '#72efdd');
-      ctx.lineWidth = fogDanger ? 2.0 : 1.5; ctx.stroke();
 
-      // Fog H fill bar along bottom inside pill
-      const fogRatio = Math.max(0, Math.min(1, sim.fog / 8.0));
-      roundRect(ctx, 326, 81, 142, 6, 3);
-      ctx.fillStyle = 'rgba(6, 14, 20, 0.9)'; ctx.fill();
-      if (fogRatio > 0.01) {
-        roundRect(ctx, 326, 81, Math.max(6, 142 * fogRatio), 6, 3);
-        ctx.fillStyle = fogDanger ? '#ff4d6d' : (sim.fog <= 3.5 ? '#f5a623' : '#4cc9f0');
+      const trailRatio = Math.max(0, Math.min(1, (sim.visEnergyTrail ?? sim.energy) / maxE));
+      const curRatio = Math.max(0, Math.min(1, sim.energy / maxE));
+      if (trailRatio > curRatio + 0.004) {
+        roundRect(ctx, barX, barY, Math.max(10, barW * trailRatio), barH, 6.5);
+        ctx.fillStyle = 'rgba(255, 230, 165, 0.68)';
         ctx.fill();
       }
-      ctx.textAlign = 'center';
-      ctx.fillStyle = fogDanger ? '#ffe0e6' : '#e6f7ff';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(`👁 后视镜雾距 ${formatFog(sim.fog)}s`, 397, 62);
-      ctx.font = '9.6px sans-serif';
-      ctx.fillStyle = isStopping ? '#ffd166' : '#9ed8eb';
-      ctx.fillText(isStopping ? '⏸ 停车中 H-1s/秒 · ❤️-1/秒' : '前进+1s/40m · 上限8.0s', 397, 74);
+      if (curRatio > 0.005) {
+        const fillW = Math.max(10, barW * curRatio);
+        roundRect(ctx, barX, barY, fillW, barH, 6.5);
+        const bg = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+        if (healGlow) {
+          bg.addColorStop(0, '#2ecc71'); bg.addColorStop(0.5, '#58d6a3'); bg.addColorStop(1, '#bbf7d0');
+        } else if (curRatio < 0.28) {
+          bg.addColorStop(0, '#d90429'); bg.addColorStop(1, '#ff758f');
+        } else if (curRatio < 0.55) {
+          bg.addColorStop(0, '#f77f00'); bg.addColorStop(1, '#fcbf49');
+        } else {
+          bg.addColorStop(0, '#e63963'); bg.addColorStop(0.55, '#ff5d8f'); bg.addColorStop(1, '#ff9ebb');
+        }
+        ctx.fillStyle = bg;
+        ctx.fill();
+        roundRect(ctx, barX + 3, barY + 1.5, Math.max(4, fillW - 6), 4, 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(8, 16, 22, 0.58)';
+      ctx.lineWidth = 1.2;
+      for (let m = 20; m < maxE; m += 20) {
+        const sx = barX + (m / maxE) * barW;
+        ctx.beginPath(); ctx.moveTo(sx, barY + 1); ctx.lineTo(sx, barY + barH - 1); ctx.stroke();
+      }
     }
 
-    if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest && !sim.activeMonster && !sim.activeStation) {
-      roundRect(ctx, 14, 128, REF_W - 28, 24, 8);
+    if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest && !sim.activeMonster && !sim.activeStation && !sim.exhaustedWaitingFood) {
+      roundRect(ctx, 14, 129, REF_W - 28, 23, 8);
       ctx.fillStyle = 'rgba(10, 24, 30, 0.89)'; ctx.fill();
       ctx.fillStyle = '#ffe09e'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(sim.radioText, REF_W*0.5, 140, REF_W - 40);
+      ctx.fillText(sim.radioText, REF_W*0.5, 140.5, REF_W - 40);
     }
 
-    // Row 3 (y=99): Live Vehicle Durability ("<=10 显还能骑 XXXm") + Quick 🧰RepairKit + Visor Cards + [🏠折返]
+    // Row 3 Compact Secondary Sub-Strip (y=103): [👁雾距 H] + [🔩载具耐久] + [🧰修+30] + [🃏卡] + [🏠折返]
     if (!sim.activeChest && !sim.activeMonster && !sim.activeStation) {
-      const stripY = 99;
-      let curX = 12;
+      const stripY = 103;
+      let curX = 10;
+
+      const fogDanger = sim.fog <= 2.2;
+      const fogW = 108;
+      roundRect(ctx, curX, stripY, fogW, 22, 7);
+      ctx.fillStyle = fogDanger ? 'rgba(96, 18, 34, 0.96)' : 'rgba(15, 32, 42, 0.94)';
+      ctx.fill();
+      ctx.strokeStyle = fogDanger ? '#ff5e7e' : 'rgba(114, 239, 221, 0.55)';
+      ctx.lineWidth = 1.2; ctx.stroke();
+      const fogRatio = Math.max(0, Math.min(1, sim.fog / 10.0));
+      if (fogRatio > 0.01) {
+        roundRect(ctx, curX + 2, stripY + 17, Math.max(5, (fogW - 4) * fogRatio), 3, 1.5);
+        ctx.fillStyle = fogDanger ? '#ff4d6d' : '#4cc9f0'; ctx.fill();
+      }
+      ctx.fillStyle = fogDanger ? '#ffe0e6' : '#d8f3fc';
+      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`👁 雾距 ${formatFog(sim.fog)}s`, curX + fogW * 0.5, stripY + 10);
+      curX += fogW + 5;
 
       if (!sim.onReturnRamp) {
-        homeRetreatRect = { x: 394, y: stripY, w: 84, h: 23 };
-        const canRet = sim.energy >= 18;
+        homeRetreatRect = { x: 400, y: stripY, w: 80, h: 22 };
+        const canRet = sim.energy >= 12;
         roundRect(ctx, homeRetreatRect.x, homeRetreatRect.y, homeRetreatRect.w, homeRetreatRect.h, 7);
         ctx.fillStyle = !canRet ? 'rgba(68,20,24,0.92)' : (sim.homeArmedTimer > 0 ? '#f27d21' : 'rgba(22, 54, 62, 0.94)');
         ctx.fill();
         ctx.strokeStyle = !canRet ? '#ff6b6b' : '#e2a44c'; ctx.lineWidth = 1.2; ctx.stroke();
         ctx.fillStyle = !canRet ? '#ffb3b3' : '#fff3cc';
-        ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(!canRet ? '<18❤️禁折返' : (sim.homeArmedTimer > 0 ? '✓点此确认返家' : '🏠中途折返'), 436, stripY + 11.5);
+        ctx.font = 'bold 9.8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(!canRet ? '<12❤️禁折返' : (sim.homeArmedTimer > 0 ? '✓确认返家' : '🏠中途折返'), 440, stripY + 11);
       }
 
-      const rightLimitX = homeRetreatRect ? (homeRetreatRect.x - 6) : (REF_W - 12);
+      const rightLimitX = homeRetreatRect ? (homeRetreatRect.x - 5) : (REF_W - 10);
       const repKitCnt = sim.bag.countType('RepairKit');
 
       if (sim.hasVehDur) {
@@ -4394,70 +4624,69 @@
         const under10 = sim.vehDur <= 10.05;
         const under20 = sim.vehDur <= 20.05;
         const showRepBtn = repKitCnt > 0 && sim.vehDur < sim.vehMaxDur - 0.5;
-        const maxPillW = rightLimitX - curX - (showRepBtn ? 64 : 0);
-        const pillW = Math.min(maxPillW, 242);
+        const maxPillW = rightLimitX - curX - (showRepBtn ? 60 : 0);
+        const pillW = Math.min(maxPillW, 186);
 
-        roundRect(ctx, curX, stripY, pillW, 23, 8);
+        roundRect(ctx, curX, stripY, pillW, 22, 7);
         ctx.fillStyle = under10
           ? ((Math.floor(performance.now() / 160) % 2) ? 'rgba(122, 18, 24, 0.97)' : 'rgba(72, 14, 18, 0.97)')
           : (under20 ? 'rgba(78, 44, 14, 0.95)' : 'rgba(14, 38, 46, 0.94)');
         ctx.fill();
         ctx.strokeStyle = under10 ? '#ff5e57' : (under20 ? '#f5a623' : '#48e093');
-        ctx.lineWidth = under20 ? 1.7 : 1.3;
+        ctx.lineWidth = under20 ? 1.6 : 1.2;
         ctx.stroke();
 
         if (dRatio > 0.01) {
-          roundRect(ctx, curX + 2, stripY + 2, Math.max(8, (pillW - 4) * dRatio), 19, 6);
+          roundRect(ctx, curX + 2, stripY + 2, Math.max(8, (pillW - 4) * dRatio), 18, 5);
           ctx.fillStyle = under10 ? 'rgba(232, 76, 61, 0.36)' : (under20 ? 'rgba(245, 166, 35, 0.28)' : 'rgba(46, 204, 113, 0.25)');
           ctx.fill();
         }
         ctx.fillStyle = under10 ? '#ffe3e0' : '#e9fbf3';
-        ctx.font = 'bold 10px sans-serif';
+        ctx.font = 'bold 9.8px sans-serif';
         ctx.textAlign = 'center';
         const durTxt = under10
-          ? `⚠ ${sim.veh.tab}耐久${Math.ceil(sim.vehDur)} · 还能骑 ${remRideM}m!`
+          ? `⚠ 耐久${Math.ceil(sim.vehDur)}·还能骑${remRideM}m!`
           : (under20
-            ? `⚠ ${sim.veh.tab}异响 ${Math.ceil(sim.vehDur)}/${sim.vehMaxDur} (还能骑${remRideM}m)`
-            : `🔩 ${sim.veh.tab} 耐久 ${Math.ceil(sim.vehDur)}/${sim.vehMaxDur} (${effW100.toFixed(1)}磨/100m)`);
-        ctx.fillText(durTxt, curX + pillW * 0.5, stripY + 11.5, pillW - 8);
-        curX += pillW + 5;
+            ? `⚠ 异响 ${Math.ceil(sim.vehDur)}/${sim.vehMaxDur} (${remRideM}m)`
+            : `🔩 ${sim.veh.tab}耐久 ${Math.ceil(sim.vehDur)}/${sim.vehMaxDur}`);
+        ctx.fillText(durTxt, curX + pillW * 0.5, stripY + 11, pillW - 8);
+        curX += pillW + 4;
 
-        if (showRepBtn && curX + 58 <= rightLimitX) {
-          quickRepairRect = { x: curX, y: stripY, w: 58, h: 23 };
-          roundRect(ctx, curX, stripY, 58, 23, 7);
+        if (showRepBtn && curX + 56 <= rightLimitX) {
+          quickRepairRect = { x: curX, y: stripY, w: 56, h: 22 };
+          roundRect(ctx, curX, stripY, 56, 22, 7);
           ctx.fillStyle = '#27ae60'; ctx.fill();
           ctx.strokeStyle = '#a7f3d0'; ctx.lineWidth = 1.2; ctx.stroke();
-          ctx.fillStyle = '#052012'; ctx.font = 'bold 10px sans-serif';
-          ctx.fillText('🧰修+30', curX + 29, stripY + 11.5);
-          curX += 63;
+          ctx.fillStyle = '#052012'; ctx.font = 'bold 9.8px sans-serif';
+          ctx.fillText('🧰修+30', curX + 28, stripY + 11);
+          curX += 60;
         }
       } else if (sim.scrappedMidRunVeh) {
-        const pillW = Math.min(rightLimitX - curX, 198);
-        roundRect(ctx, curX, stripY, pillW, 23, 8);
+        const pillW = Math.min(rightLimitX - curX, 168);
+        roundRect(ctx, curX, stripY, pillW, 22, 7);
         ctx.fillStyle = 'rgba(72, 20, 24, 0.94)'; ctx.fill();
-        ctx.strokeStyle = '#ff7668'; ctx.lineWidth = 1.3; ctx.stroke();
-        ctx.fillStyle = '#ffd6cf'; ctx.font = 'bold 9.8px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`💥 ${sim.scrappedMidRunVeh}报废→徒步包`, curX + pillW * 0.5, stripY + 11.5, pillW - 8);
-        curX += pillW + 5;
+        ctx.strokeStyle = '#ff7668'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#ffd6cf'; ctx.font = 'bold 9.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`💥 ${sim.scrappedMidRunVeh}报废→徒步`, curX + pillW * 0.5, stripY + 11, pillW - 8);
+        curX += pillW + 4;
       }
 
-      // Show Equipped Visor Cards + Pending Unbanked Visor Cards drawn this run!
       const visorBadges = [];
       (profile.equippedVisorCards || []).forEach(cid => {
         if (VISOR_CARDS[cid]) visorBadges.push({ txt: `${VISOR_CARDS[cid].icon}${VISOR_CARDS[cid].name}`, bg:'rgba(20, 56, 48, 0.94)', bd:'#58d6a3', fg:'#d1fae5' });
       });
       (sim.pendingVisorCards || []).forEach(pc => {
-        if (VISOR_CARDS[pc.id]) visorBadges.push({ txt: `🃏待带回:${VISOR_CARDS[pc.id].name}`, bg:'rgba(58, 40, 14, 0.95)', bd:'#ffd166', fg:'#ffe680' });
+        if (VISOR_CARDS[pc.id]) visorBadges.push({ txt: `🃏${VISOR_CARDS[pc.id].name}`, bg:'rgba(58, 40, 14, 0.95)', bd:'#ffd166', fg:'#ffe680' });
       });
       for (const vb of visorBadges) {
-        ctx.font = 'bold 9.8px sans-serif';
-        const w = Math.min(118, Math.ceil(ctx.measureText(vb.txt).width) + 12);
+        ctx.font = 'bold 9.5px sans-serif';
+        const w = Math.min(104, Math.ceil(ctx.measureText(vb.txt).width) + 10);
         if (curX + w > rightLimitX) break;
-        roundRect(ctx, curX, stripY, w, 23, 7);
+        roundRect(ctx, curX, stripY, w, 22, 6);
         ctx.fillStyle = vb.bg; ctx.fill();
-        ctx.strokeStyle = vb.bd; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.strokeStyle = vb.bd; ctx.lineWidth = 1.0; ctx.stroke();
         ctx.fillStyle = vb.fg; ctx.textAlign = 'center';
-        ctx.fillText(vb.txt, curX + w * 0.5, stripY + 11.5);
+        ctx.fillText(vb.txt, curX + w * 0.5, stripY + 11);
         curX += w + 4;
       }
     }
@@ -4999,20 +5228,43 @@
       }
     }
 
+    const lunchBonusBag = hasVisorCardEquipped('LunchBox') ? 3 : 0;
+    const nimbleBonusBag = 8 * sim.cardCount('NimbleHands');
+    let primaryFoodScreen = null;
+
     for (const it of sim.bag.items) {
       if (it.state === 'Lost' || it.state === 'Held') continue;
       const p = bagCmToScreen(it.x, it.y), wPx = it.spec.w * sc, hPx = it.spec.h * sc;
+      const isEdible = it.spec.cat === 'food';
+      if (isEdible && (!primaryFoodScreen || p.y < primaryFoodScreen.y)) {
+        primaryFoodScreen = { x: p.x, y: p.y - hPx * 0.5, sp: it.spec };
+      }
+
+      if (isEdible && (sim.exhaustedWaitingFood || sim.energy < 42)) {
+        const glowPulse = 0.55 + 0.35 * Math.sin(performance.now() * 0.011);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(-it.angle);
+        const pad = sim.exhaustedWaitingFood ? 7 : 4.5;
+        roundRect(ctx, -wPx * 0.5 - pad, -hPx * 0.5 - pad, wPx + pad * 2, hPx + pad * 2, 10);
+        ctx.fillStyle = sim.exhaustedWaitingFood ? `rgba(255, 224, 102, ${(0.34 * glowPulse).toFixed(2)})` : `rgba(88, 214, 163, ${(0.24 * glowPulse).toFixed(2)})`;
+        ctx.fill();
+        ctx.restore();
+      }
+
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-it.angle);
       let outline = null;
       if (it.state === 'SlidingOut') outline = (Math.floor(performance.now() / 110) % 2) ? '#e84c3d' : '#ffd166';
+      else if (sim.exhaustedWaitingFood && isEdible) outline = (Math.floor(performance.now() / 140) % 2) ? '#ffe066' : '#48e093';
       else if (it.tipping) outline = (Math.floor(performance.now() / 120) % 2) ? '#e84c3d' : '#e2a44c';
       else if (it.protruding) outline = '#f5a623';
+      else if (isEdible) outline = '#48e093';
       else if (it.consignedCoins > 0) outline = '#ffd166';
       else if (it.isStrapped) outline = '#f27d21';
 
-      ctx.fillStyle = it.spec.fill; ctx.strokeStyle = outline || 'rgba(255,255,255,0.22)'; ctx.lineWidth = outline ? 2.8 : 1.2;
+      ctx.fillStyle = it.spec.fill; ctx.strokeStyle = outline || 'rgba(255,255,255,0.22)'; ctx.lineWidth = outline ? (isEdible && sim.exhaustedWaitingFood ? 3.2 : 2.5) : 1.2;
       if (it.spec.circle) {
-        drawCircleItemShape(ctx, it.id, wPx * 0.5, it.spec.fill, it.spec.acc, outline || 'rgba(255,255,255,0.28)', outline ? 2.8 : 1.4);
+        drawCircleItemShape(ctx, it.id, wPx * 0.5, it.spec.fill, it.spec.acc, outline || 'rgba(255,255,255,0.28)', outline ? 2.6 : 1.4);
       } else {
         roundRect(ctx, -wPx*0.5, -hPx*0.5, wPx, hPx, Math.min(5, hPx*0.22)); ctx.fill(); ctx.stroke();
         ctx.fillStyle = it.spec.acc; ctx.fillRect(-wPx*0.40, -hPx*0.38, wPx*0.80, Math.max(2, hPx*0.14));
@@ -5026,7 +5278,20 @@
       ctx.fillText(it.spec.short, 0, 1);
       ctx.restore();
 
-      // GDD V2.3 Sec 14: Price Tag Badge on Consigned Backpack Items ("贴上价签 · 成功回家核对实物后结算")
+      if (isEdible && it.state !== 'SlidingOut' && (sim.exhaustedWaitingFood || sim.energy < 45)) {
+        const gain = (it.spec.eatEnergy || 20) + lunchBonusBag + nimbleBonusBag;
+        const bobY = Math.sin(performance.now() * 0.009 + it.instanceId) * 2.5;
+        const rotHalfH = it.spec.circle ? wPx * 0.5 : (Math.abs(Math.sin(it.angle)) * wPx * 0.5 + Math.abs(Math.cos(it.angle)) * hPx * 0.5);
+        const tagW = sim.exhaustedWaitingFood ? 84 : 74;
+        const tagY = p.y - rotHalfH - 19 + bobY;
+        roundRect(ctx, p.x - tagW * 0.5, tagY, tagW, 17, 8.5);
+        ctx.fillStyle = sim.exhaustedWaitingFood ? '#ffe066' : '#48e093';
+        ctx.fill();
+        ctx.strokeStyle = '#062014'; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.fillStyle = '#061c10'; ctx.font = 'bold 9.8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`👆点吃+${gain}❤️`, p.x, tagY + 8.8);
+      }
+
       if (it.consignedCoins > 0) {
         roundRect(ctx, p.x - 24, p.y - hPx * 0.5 - 15, 48, 15, 5);
         ctx.fillStyle = '#ffd166'; ctx.fill();
@@ -5042,6 +5307,71 @@
       }
     }
 
+    // V3.1 ZERO-STAMINA PANTING RESCUE BANNER & BOUNCING GOLDEN ARROW POINTING TO BACKPACK FOOD!
+    if (sim.exhaustedWaitingFood && !sim.activeStation) {
+      const cardY = (sim.activeChest || sim.activeMonster) ? 316 : 228;
+      roundRect(ctx, 18, cardY, REF_W - 36, 88, 14);
+      ctx.fillStyle = 'rgba(38, 12, 22, 0.96)';
+      ctx.fill();
+      ctx.strokeStyle = '#ffe066';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffe066';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText(`❤️‍🔥 体力已耗尽！停下喘息待补给 (${sim.exhaustedTimer.toFixed(1)}s)`, REF_W * 0.5, cardY + 24);
+      ctx.fillStyle = '#7ef7b8';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('👇 直接点击下方背包里发光的食物，立即恢复体力继续前进！', REF_W * 0.5, cardY + 50, REF_W - 56);
+      ctx.fillStyle = '#f8d7da';
+      ctx.font = '10.8px sans-serif';
+      ctx.fillText('（道路、怪物与黑雾已暂停保护 · 也可点底部【🍖进食】键或按 Q 键）', REF_W * 0.5, cardY + 72, REF_W - 56);
+
+      if (primaryFoodScreen) {
+        const bob = Math.sin(performance.now() * 0.010) * 5;
+        const startY = cardY + 92;
+        const endY = Math.max(startY + 24, primaryFoodScreen.y - 26 + bob);
+        const endX = primaryFoodScreen.x;
+        ctx.save();
+        ctx.strokeStyle = '#ffe066';
+        ctx.lineWidth = 3.4;
+        ctx.setLineDash([7, 4]);
+        ctx.beginPath();
+        ctx.moveTo(REF_W * 0.5, startY);
+        ctx.quadraticCurveTo(REF_W * 0.5, (startY + endY) * 0.5, endX, endY - 8);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ffe066';
+        ctx.beginPath();
+        ctx.moveTo(endX, endY + 2);
+        ctx.lineTo(endX - 9, endY - 12);
+        ctx.lineTo(endX + 9, endY - 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // V3.1 Rising Stamina Heal Orbs flying from clicked backpack food up into the Hero Stamina Bar!
+    for (const orb of staminaOrbs) {
+      if (orb.t < 0) continue;
+      const u = Math.min(1, orb.t / Math.max(0.1, orb.dur));
+      const inv = 1 - u;
+      const ox = inv * inv * orb.sx + 2 * inv * u * orb.cx + u * u * orb.tx;
+      const oy = inv * inv * orb.sy + 2 * inv * u * orb.cy + u * u * orb.ty;
+      ctx.save();
+      ctx.globalAlpha = Math.sin(u * Math.PI * 0.85 + 0.15);
+      const rg = ctx.createRadialGradient(ox, oy, 1, ox, oy, orb.r * 2.1);
+      rg.addColorStop(0, '#ffffff');
+      rg.addColorStop(0.45, '#58d6a3');
+      rg.addColorStop(1, 'rgba(255, 93, 143, 0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(ox, oy, orb.r * 2.1, 0, Math.PI * 2); ctx.fill();
+      drawHeartGaugeIcon(ctx, ox, oy, orb.r * 0.95, 1.0, false, false);
+      ctx.restore();
+    }
+
     strapBtnRect = null;
     if (sim.bag.strapsBuckled) {
       strapBtnRect = { x: bagLeftPx + innerWPx - 72, y: bagTopPx - 30, w: 88, h: 26 };
@@ -5052,12 +5382,16 @@
     }
 
     const effW = Math.round(sim.bag.rightInnerX - sim.bag.leftInnerX), effH = Math.round(sim.bag.effWallH);
-    ctx.fillStyle = '#9bb2bc'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = sim.exhaustedWaitingFood ? '#ffe066' : '#a8c5cf';
+    ctx.font = sim.exhaustedWaitingFood ? 'bold 11.5px sans-serif' : '11px sans-serif';
+    ctx.textAlign = 'center';
     ctx.fillText(
       strapArmed
         ? '请点击包内一件接触货堆的货物将其固定！'
-        : `${sim.veh.bagTitle} (${effW}×${effH}cm) · ${sim.isSafeRearrange() ? '按住包内物 0.18s 可重排或拖出包外丢弃' : '战斗/临近路况锁定包内整理'}`,
-      REF_W * 0.5, BAG_FLOOR_Y + wtPx + 20
+        : (sim.exhaustedWaitingFood
+          ? '🆘 体力已归零！直接点击背包中发光的食物（苹果/面包/口粮等）立即恢复体力！'
+          : `${sim.veh.bagTitle} (${effW}×${effH}cm) · 点包内食物直接吃补❤️ · 按住货物可重排/拖出丢弃`),
+      REF_W * 0.5, BAG_FLOOR_Y + wtPx + 20, REF_W - 20
     );
 
     // Floating combat & loot texts
@@ -5070,18 +5404,25 @@
       ctx.restore();
     }
 
-    // Bottom Fixed Control Strip (Synced ❤️ Heart Stamina Gauge)
+    // Bottom Fixed Control Strip (Synced ❤️ Stamina Gauge + Direct Bag Food Prompt)
     const maxEBtm = sim.maxEnergy || 100;
     ctx.fillStyle = 'rgba(11, 30, 37, 0.96)'; ctx.fillRect(0, ROAD_BOT_Y, REF_W, REF_H - ROAD_BOT_Y);
-    roundRect(ctx, 18, 728, 454, 13, 6.5); ctx.fillStyle = '#193844'; ctx.fill();
+    roundRect(ctx, 18, 728, 454, 14, 7); ctx.fillStyle = '#193844'; ctx.fill();
     const eRatio = Math.max(0, Math.min(1, sim.energy / maxEBtm));
     if (eRatio > 0.01) {
-      roundRect(ctx, 18, 728, Math.max(12, 454 * eRatio), 13, 6.5);
-      ctx.fillStyle = sim.energy < 26 ? '#ff4d6d' : (sim.energy < 50 ? '#f5a623' : '#ff5d8f'); ctx.fill();
+      roundRect(ctx, 18, 728, Math.max(12, 454 * eRatio), 14, 7);
+      ctx.fillStyle = sim.staminaHealFlash > 0 ? '#48e093' : (sim.energy < 28 ? '#ff4d6d' : (sim.energy < 55 ? '#f5a623' : '#ff5d8f'));
+      ctx.fill();
     }
-    ctx.fillStyle = '#eef5f7'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillStyle = sim.exhaustedWaitingFood ? '#ffe066' : '#eef5f7';
+    ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'right';
     const btmSaveTxt = (sim.vehSavePct || 0) > 0 ? `🛡${sim.veh.tab}Lv.${sim.vehLv || 1}减耗-${sim.vehSavePct}% · ` : '';
-    ctx.fillText(`${btmSaveTxt}❤️ 爱心体力 ${Math.ceil(sim.energy)}/${maxEBtm}（耗尽前必须回家）`, 466, 734.5);
+    ctx.fillText(
+      sim.exhaustedWaitingFood
+        ? `🆘 体力 0/${maxEBtm}！快点击背包里的食物立即恢复！`
+        : `${btmSaveTxt}❤️ 体力 ${Math.ceil(sim.energy)}/${maxEBtm}（没体力随时点背包里的食物恢复）`,
+      466, 735
+    );
 
     const edibles = sim.countEdiblesInBag(), bandages = sim.bag.countType('Bandage');
     const showStationAction = !!(sim.activeStation || (sim.approachStation && !sim.activeChest && !sim.activeMonster));
@@ -5097,8 +5438,14 @@
     }
 
     const defs = [
-      { id:'supply', title:`进食(${edibles})`, sub:'吃包内食物', bg: edibles > 0 && sim.energy < sim.maxEnergy - 1 ? '#1e5245' : '#14303a', fg:'#6fd9c5' },
-      { id:'sprint', title: sim.sprintTimer > 0 ? '冲刺中' : (sim.sprintCd > 0 ? `冷却 ${Math.ceil(sim.sprintCd)}s` : (sim.energy <= 8.05 ? '≤8❤️禁冲' : '冲刺-8❤️')), sub:'1.25× 补雾H', bg: sim.sprintTimer > 0 ? '#f27d21' : '#14303a', fg: sim.energy <= 8.05 ? '#ff9b93' : '#f1f6f8' }
+      {
+        id:'supply',
+        title: sim.exhaustedWaitingFood ? `🆘 点此吃(${edibles})` : `🍖 进食(${edibles})`,
+        sub: sim.exhaustedWaitingFood ? '或直点包内食物' : '也可点包内食物',
+        bg: sim.exhaustedWaitingFood ? '#f59e0b' : (edibles > 0 && sim.energy < sim.maxEnergy - 1 ? '#1e6b52' : '#14303a'),
+        fg: sim.exhaustedWaitingFood ? '#1a0a02' : '#a7f3d0'
+      },
+      { id:'sprint', title: sim.sprintTimer > 0 ? '冲刺中' : (sim.sprintCd > 0 ? `冷却 ${Math.ceil(sim.sprintCd)}s` : (sim.energy <= 6.05 ? '≤6❤️禁冲' : '冲刺-6❤️')), sub:'1.25× 补雾H', bg: sim.sprintTimer > 0 ? '#f27d21' : '#14303a', fg: sim.energy <= 6.05 ? '#ff9b93' : '#f1f6f8' }
     ];
     if (showStationAction) {
       if (sim.activeStation) {
@@ -5331,7 +5678,24 @@
       }
     }
 
-    // Priority 4: Exposed Item inside Backpack (on safe straight road OR while choosing chest loot!)
+    // Priority 3C: V3.1 Direct 1-Tap Food Eating inside the 2D Physics Backpack (works ANYTIME, including at 0 Stamina, Combat, Driving, Chest, Station)!
+    for (let i = sim.bag.items.length - 1; i >= 0; i--) {
+      const it = sim.bag.items[i];
+      if (sim.bag.isSim(it) && it.spec.cat === 'food' && sim.bag.pointInside(it, cm.x, cm.y, 2.4)) {
+        if (sim.exhaustedWaitingFood || !sim.isSafeRearrange() || it.isStrapped) {
+          ptr.intent = 'ui';
+          sim.eatBagFoodById(it.instanceId);
+          return;
+        }
+        ptr.intent = 'bagFoodTapOrRearr';
+        ptr.rearrId = it.instanceId;
+        ptr.rearrTimer = 0;
+        ptr.discardTimer = 0;
+        return;
+      }
+    }
+
+    // Priority 4: Exposed Non-Food Item inside Backpack (on safe straight road OR while choosing chest loot!)
     if (sim.isSafeRearrange()) {
       for (let i = sim.bag.items.length - 1; i >= 0; i--) {
         const it = sim.bag.items[i];
@@ -5449,7 +5813,9 @@
   function endPointer(ev) {
     if (!ptr.active) return;
     const p = clientToRef(ev), cm = screenToBagCm(p.x, p.y);
-    if (ptr.intent === 'chestSlotTapOrDrag' && ptr.pendingChestSlot && !ptr.pendingChestSlot.taken) {
+    if (ptr.intent === 'bagFoodTapOrRearr') {
+      sim.eatBagFoodById(ptr.rearrId);
+    } else if (ptr.intent === 'chestSlotTapOrDrag' && ptr.pendingChestSlot && !ptr.pendingChestSlot.taken) {
       const sl = ptr.pendingChestSlot;
       ptr.pendingChestSlot = null;
       sim.packChestSlot(sl);
@@ -5789,8 +6155,8 @@
       const bRep = document.createElement('button');
       bRep.className = 'btn-craft btn-mini';
       bRep.style.cssText = 'background:#1f7a8c;padding:3px 7px;font-size:10.5px;';
-      bRep.disabled = sim.energy <= 2.05;
-      bRep.textContent = '🧰 用修理包+30耐久(-2❤️)';
+      bRep.disabled = sim.energy <= 1.05;
+      bRep.textContent = '🧰 用修理包+30耐久(-1❤️)';
       bRep.onclick = () => sim.useRepairKitInRun(true);
       qBtns.appendChild(bRep);
     }
@@ -5804,7 +6170,7 @@
     tCraft.className = 'st-tab' + (sim.stationTab === 'craft' ? ' active' : '');
     tBuy.className = 'st-tab' + (sim.stationTab === 'buy' ? ' active' : '');
     tSell.className = 'st-tab' + (sim.stationTab === 'sell' ? ' active' : '');
-    tCraft.textContent = `🔨 模具制作(-2❤️)`;
+    tCraft.textContent = `🔨 模具制作(-1❤️)`;
     tBuy.textContent = st.hasAuction ? `⚖️ 竞拍寄售(${sim.auctionLots.filter(l => l.status === 'open').length})` : '🔒 竞拍(850m开)';
     tSell.textContent = st.hasAuction ? '🏷 卖库存/预约上架' : '🔒 寄售(850m开)';
 
@@ -5828,9 +6194,9 @@
         if (rec.apples > 0) parts.push(`<span style="color:${u.apples >= rec.apples ? '#6ee7b7' : '#fca5a5'}">苹果 ${u.apples}/${rec.apples}</span>`);
         if (rec.pipes > 0)  parts.push(`<span style="color:${u.pipes >= rec.pipes ? '#6ee7b7' : '#fca5a5'}">钢管 ${u.pipes}/${rec.pipes}</span>`);
 
-        const afterCraftFc = sim.computeReturnForecast(rampM, -2.0, 0);
+        const afterCraftFc = sim.computeReturnForecast(rampM, -1.0, 0);
         const warnHeart = unlocked && canMake && afterCraftFc.remHeart <= 0
-          ? `<br><span style="color:#ff8585;font-weight:700;">⚠ 注意：压合扣 2❤️ 后预计返程差 ${Math.abs(afterCraftFc.remHeart).toFixed(1)}❤️（除非做修理包修车或进食）</span>`
+          ? `<br><span style="color:#ff8585;font-weight:700;">⚠ 注意：压合扣 1❤️ 后预计返程差 ${Math.abs(afterCraftFc.remHeart).toFixed(1)}❤️（除非做修理包修车或点包内食物恢复）</span>`
           : '';
 
         row.innerHTML = `
@@ -5843,7 +6209,7 @@
         const btn = document.createElement('button');
         btn.className = 'btn-craft btn-mini';
         btn.disabled = !canMake;
-        btn.textContent = !unlocked ? `需${rec.reqLv}级` : (sim.energy <= 2.05 ? '≤2❤️禁用' : (canMake ? '🔨 压合(-2❤️)' : '包内缺料'));
+        btn.textContent = !unlocked ? `需${rec.reqLv}级` : (sim.energy <= 1.05 ? '≤1❤️禁用' : (canMake ? '🔨 压合(-1❤️)' : '包内缺料'));
         btn.onclick = () => sim.craftMoldAtStation(rec.id);
         actDiv.appendChild(btn);
         row.appendChild(actDiv);
@@ -6437,8 +6803,29 @@
     elModalBody.innerHTML = '';
     const actions = [
       {
-        title: '📐 GDD V2.3 第19节/附录B2 实证：850m 驿站【3耐久自行车 + 35.5❤️】生死返程预演',
-        desc: '复刻文档第 19 节算例：林遥 3 级带【轮毂电机 + 废料×3 + 橡胶×1】停靠 850m 驿站，剩 35.5❤️、自行车仅 3 耐久！站牌拆段算出“骑150m报废+走200m需37.5❤️(差2.0❤️)”；亲手压合修理包(-2❤️)并修车(+30耐久,-2❤️)，见证站牌翻转为“全程骑350m剩2.0❤️保电机到家”！',
+        title: '❤️‍🔥 V3.1 核心实证：体力耗尽(0/100)停下喘息 → 直接点击背包里的食物立即恢复体力继续跑！',
+        desc: '林遥在公路 190m 仅剩 1.2❤️ 体力，背包里装有发光的【面包(+28❤️)】【苹果(+22❤️)】【压缩口粮(+45❤️)】：约 0.2 秒后体力归零触发【体力耗尽·喘息待补给】指引箭头，直接点击背包内任一食物即可飞出能量粒子补满体力无缝继续前进！',
+        btn: '实测0体力点包吃',
+        run: () => {
+          elModal.hidden = true; elSettle.hidden = true; elGarage.hidden = true;
+          profile.selectedVehicle = 'Bicycle';
+          profile.bicycleCrafted = true;
+          profile.vehScrapped.Bicycle = false;
+          profile.vehDur.Bicycle = 88;
+          saveProfile();
+          sim.startRun(1, true);
+          sim.dist = 188; sim.energy = 1.2; sim.visEnergyTrail = 18; sim.fog = 7.4; sim.vehDur = 88;
+          sim.bag.clear(); sim.bag.configure(42, 30, 0, 0);
+          sim.bag.spawn('Z:Bread', 'Bread', -10.5, 3.2, 0, 'Contact');
+          sim.bag.spawn('Z:Apple', 'Apple', 11.2, 4.0, 0, 'Contact');
+          sim.bag.spawn('Z:Rat', 'CompressedRation', 0.5, 3.0, 0, 'Contact');
+          sim.bag.spawn('Z:Pipe', 'SteelPipe', -8.0, 9.2, 0, 'Contact');
+          for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+        }
+      },
+      {
+        title: '📐 GDD V2.3 第19节/附录B2 实证：850m 驿站【3耐久自行车 + 22.8❤️】生死返程预演',
+        desc: '林遥 3 级带【轮毂电机 + 废料×3 + 橡胶×1】停靠 850m 驿站，剩 22.8❤️、自行车仅 3 耐久！站牌拆段算出直接返程还差 0.5❤️；亲手压合修理包(-1❤️)并修车(+30耐久,-1❤️)，见证站牌翻转为“全程骑350m安全保电机到家”！',
         btn: '复刻第19节算例',
         run: () => {
           elModal.hidden = true; elSettle.hidden = true; elGarage.hidden = true;
@@ -6451,7 +6838,7 @@
           profile.equippedVisorCards = [];
           saveProfile();
           sim.startRun(2, true);
-          sim.seg2 = true; sim.dist = 850; sim.energy = 35.5; sim.fog = 5.4; sim.vehDur = 3;
+          sim.seg2 = true; sim.dist = 850; sim.energy = 22.8; sim.fog = 7.2; sim.vehDur = 3;
           sim.bag.clear();
           sim.bag.configure(42, 30, 0, 0);
           sim.bag.spawn('B2:Motor', 'Motor', -10.5, 5.2, 0, 'Contact');
@@ -6460,7 +6847,7 @@
           sim.bag.spawn('B2:Gear', 'Gear', 5.0, 9.6, 0.2, 'Contact');
           for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
           sim.enterStationNow(sim.stations[1]);
-          showToast('📐 已复刻第19节：当前直接返程差 2.0❤️！先压合【修理包(-2❤️)】再点【用修理包+30耐久(-2❤️)】即可剩 2.0❤️ 骑完全程！', 4200);
+          showToast('📐 已复刻第19节：当前直接返程差 0.5❤️！先压合【修理包(-1❤️)】再点【用修理包+30耐久(-1❤️)】即可全程骑完保电机到家！', 4200);
         }
       },
       {
@@ -6880,6 +7267,11 @@
             ptr.hoverTimer += FIXED_DT;
             if (ptr.hoverTimer >= 0.25) { sim.heldAngle = (sim.heldAngle + Math.PI*0.5) % (Math.PI*2); ptr.flipUsed = true; sfx.play('click'); }
           }
+        } else if (ptr.active && ptr.intent === 'bagFoodTapOrRearr') {
+          ptr.rearrTimer += FIXED_DT;
+          if (ptr.rearrTimer >= 0.24 && Math.hypot(ptr.curX - ptr.startX, ptr.curY - ptr.startY) >= 16 && sim.isSafeRearrange() && !sim.exhaustedWaitingFood) {
+            ptr.intent = 'rearrActive'; sim.bag.liftId = ptr.rearrId; sim.bag.liftTarget = screenToBagCm(ptr.curX, ptr.curY); sfx.play('grab');
+          }
         } else if (ptr.active && ptr.intent === 'rearrWait') {
           ptr.rearrTimer += FIXED_DT;
           if (ptr.rearrTimer >= 0.18 && sim.isSafeRearrange()) {
@@ -6899,8 +7291,60 @@
 
   window.echoSetShowcaseState = function(mode) {
     clearRunSnap(); elModal.hidden = true; elToast.hidden = true; elResume.hidden = true; elRepack.hidden = true; hideStationOverlay(); resumeSec = 0; frozenForShot = true;
-    if (mode === 'v30_station_3dur') {
-      // Flagship GDD V2.3 Sec 19 / B2: 850m Relay Station with 35.5❤️ + 3-durability Bicycle -> Split-Step Return Forecast (-2.0❤️ deficit) + Mold Workbench (-2❤️) + Live 2D Bag below!
+    if (mode === 'v31_zero_stamina_eat') {
+      // Flagship V3.1 Showcase 1: Stamina hit 0/100 -> Panting Rescue Banner + Golden Arrow pointing directly to glowing clickable Foods inside the 2D Backpack!
+      profile = Object.assign(defaultProfile(), {
+        charExp: 140, coins: 35,
+        bicycleCrafted: true, selectedVehicle: 'Bicycle',
+        vehDur: { Bicycle: 86, EBike: 100, CargoTrike: 100, Van: 100 },
+        ownedVisorCards: ['LightLoad'], equippedVisorCards: ['LightLoad']
+      });
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1, true);
+      sim.dist = 248; sim.energy = 0; sim.visEnergyTrail = 19; sim.fog = 7.6; sim.vehDur = 86; sim.radioTimer = 0;
+      sim.scatters.forEach(s => { if (s.dist < 265) s.done = true; });
+      sim.scatters.push({ id:981, dist:258, side:1, item:'Bread', done:false, tutorial:false });
+      sim.scatters.sort((a, b) => a.dist - b.dist);
+      sim.bag.clear(); sim.bag.configure(42, 30, 0, 0);
+      sim.bag.spawn('ZS:Pipe', 'SteelPipe', -12.2, 2.3, 0, 'Contact');
+      sim.bag.spawn('ZS:Chain', 'Chain', 12.2, 3.2, 0, 'Contact');
+      sim.bag.spawn('ZS:Bread', 'Bread', -13.0, 8.2, 0, 'Contact');
+      sim.bag.spawn('ZS:Rat', 'CompressedRation', 1.2, 2.8, 0, 'Contact');
+      sim.bag.spawn('ZS:Apple', 'Apple', 14.8, 10.2, 0, 'Contact');
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      sim.exhaustedWaitingFood = true;
+      sim.exhaustedTimer = 9.2;
+      elToast.hidden = true;
+    } else if (mode === 'v31_prominent_stamina') {
+      // Flagship V3.1 Showcase 2: Just clicked Bread (+28❤️) in the 2D Backpack -> Rising ❤️ Stamina Orbs flying into Full-Width Hero Stamina Bar + Emerald Heal Glow + Friendly Plentiful Road!
+      profile = Object.assign(defaultProfile(), {
+        charExp: 340, coins: 52,
+        bicycleCrafted: true, selectedVehicle: 'Bicycle',
+        ownedVisorCards: ['LightLoad', 'LunchBox'],
+        equippedVisorCards: ['LightLoad', 'LunchBox'],
+        far850ReachedEver: true, visorSlotsUnlocked: 2,
+        vehDur: { Bicycle: 91, EBike: 100, CargoTrike: 100, Van: 100 }
+      });
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1, true);
+      sim.dist = 182; sim.energy = 24.0; sim.visEnergyTrail = 24.0; sim.fog = 8.4; sim.vehDur = 91; sim.radioTimer = 0;
+      sim.scatters.forEach(s => { if (s.dist < 184) s.done = true; });
+      sim.scatters.push({ id:985, dist:191, side:-1, item:'Apple', done:false, tutorial:false });
+      sim.scatters.push({ id:986, dist:197, side:1,  item:'Bread', done:false, tutorial:false });
+      sim.scatters.sort((a, b) => a.dist - b.dist);
+      sim.bag.clear(); sim.bag.configure(42, 30, 0, 0);
+      sim.bag.spawn('PS:S6', 'Scrap6', -11.0, 3.2, 0, 'Contact');
+      sim.bag.spawn('PS:R2', 'Rubber2', 3.0, 2.8, 0, 'Contact');
+      const bread = sim.bag.spawn('PS:BreadEat', 'Bread', -8.5, 9.6, 0, 'Contact');
+      sim.bag.spawn('PS:AppleKeep', 'Apple', 12.8, 4.2, 0, 'Contact');
+      sim.bag.spawn('PS:RatKeep', 'CompressedRation', 4.5, 8.8, 0, 'Contact');
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      if (bread) sim.eatBagFoodById(bread.instanceId);
+      staminaOrbs.forEach((o, idx) => { o.t = 0.16 + idx * 0.018; });
+      floatTexts.forEach(f => { f.y -= 10; });
+      elToast.hidden = true;
+    } else if (mode === 'v30_station_3dur') {
+      // Flagship GDD V2.3 Sec 19 / B2: 850m Relay Station with 22.8❤️ + 3-durability Bicycle -> Split-Step Return Forecast (-0.5❤️ deficit) + Mold Workbench (-1❤️) + Live 2D Bag below!
       profile = Object.assign(defaultProfile(), {
         charExp: 320, coins: 64,
         bicycleCrafted: true, selectedVehicle: 'Bicycle',
@@ -6911,7 +7355,7 @@
       });
       elGarage.hidden = true; elSettle.hidden = true;
       sim.startRun(2, true);
-      sim.seg2 = true; sim.dist = 850; sim.energy = 35.5; sim.fog = 5.6; sim.vehDur = 3; sim.radioTimer = 0;
+      sim.seg2 = true; sim.dist = 850; sim.energy = 22.8; sim.fog = 7.4; sim.vehDur = 3; sim.radioTimer = 0;
       sim.bag.clear(); sim.bag.configure(42, 30, 0, 0);
       const mot = sim.bag.spawn('S19:Motor', 'Motor', -10.2, 5.2, 0, 'Contact');
       sim.bag.spawn('S19:S3', 'Scrap3', 4.5, 2.8, 0, 'Contact');
