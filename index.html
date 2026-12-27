@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V2.7 宝箱属性卡与体力返家版)</title>
+<title>末路回声 · Highway Echoes (V2.8 载具升级抗掉体与宝箱属性卡版)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -77,8 +77,25 @@
   .veh-name { font-size: 15.5px; font-weight: 800; color: var(--txt-bright); }
   .veh-stats { font-size: 11.5px; color: var(--txt-muted); line-height: 1.42; margin-top: 3px; }
   .recipe-box {
-    margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08);
+    margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08);
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .veh-upg-box {
+    margin-top: 6px; padding: 7px 9px;
+    background: linear-gradient(90deg, rgba(16, 58, 46, 0.72) 0%, rgba(18, 45, 54, 0.80) 100%);
+    border: 1px solid rgba(88, 214, 163, 0.42);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .veh-upg-txt { font-size: 11px; color: #d8f8e8; line-height: 1.38; }
+  .btn-upg-veh {
+    padding: 8px 11px; font-size: 12px; font-weight: 800;
+    background: linear-gradient(180deg, #2ecc71 0%, #1f9d55 100%);
+    color: #052012; border-radius: 8px; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(46, 204, 113, 0.28);
+  }
+  .btn-upg-veh:disabled {
+    background: var(--bg-card); color: var(--txt-muted); box-shadow: none; cursor: default; transform: none;
   }
   .recipe-txt { font-size: 11.5px; color: var(--rim-amber); font-weight: 700; line-height: 1.38; }
   .btn-craft { padding: 8px 12px; font-size: 12px; background: var(--jacket-orange); color: #fff; white-space: nowrap; }
@@ -206,13 +223,20 @@
     </div>
 
     <div class="card">
-      <div class="sec-head">出行载具（旧车永久保留，大车运量大、小车可走窄道）</div>
+      <div class="row-between" style="margin-bottom:5px;">
+        <div class="sec-head" style="margin:0;">出行载具（带回物资可升级载具 Lv.1~5，让❤️体力条更难掉）</div>
+        <div id="garStarSynergy" style="font-size:10.5px; color:#58d6a3; font-weight:800;"></div>
+      </div>
       <div class="tabs-5" id="vehTabs"></div>
       <div class="row-between">
         <div class="veh-name" id="garVehName">徒步 [已就绪]</div>
         <button class="small-icon-btn" id="btnToggleSeat" hidden style="color:var(--cyan-hint);">腾出右侧25cm接乘客</button>
       </div>
       <div class="veh-stats" id="garVehStats"></div>
+      <div class="veh-upg-box" id="vehUpgradeBox">
+        <div class="veh-upg-txt" id="garVehUpgTxt"></div>
+        <button class="btn-upg-veh" id="btnUpgradeVeh">⬆ 升级载具</button>
+      </div>
       <div class="recipe-box">
         <div class="recipe-txt" id="garRecipeTxt"></div>
         <button class="btn-craft" id="btnCraftVeh">拼装自行车</button>
@@ -238,8 +262,8 @@
 
     <div class="card">
       <ul class="guide-list">
-        <li><b>🃏 宝箱概率抽出属性卡</b> → 碰箱逐格搜寻时<b>有概率惊喜抽出三选一【🃏 属性卡】</b>（零负重不占背包！永久提升本趟<b>❤️体力上限、⚔近战挥砍伤害、⚡车速与省体、🛡护甲减伤、🔍快搜、🎒加高包壁与轻装</b>，重复抽到可叠加上升等级）！</li>
-        <li><b>❤️ 爱心体力条掉光前必须回家</b> → 赶路、负重、搜箱与受击消耗顶部<b>❤️爱心体力条</b>（归零直接力竭失败）；可走 <b>400m/850m/1350m 绿灯回家口</b>、进<b>🔨制作站/⚖️拍卖点</b>搭车回家，或留 <b>≥18❤️</b> 点右上 <b>【🏠 折返回家】</b>！</li>
+        <li><b>🔧 带回物资升级载具 · 体力更难掉</b> → 回家收集的<b>废料与齿轮</b>可在车库将载具升至 <b>Lv.1~Lv.5（★★★★★）</b>，并拼装更高阶车辆！<b>载具越强、等级越高，赶路/搜箱/冲刺/受击掉的❤️体力越少，且上限更高！</b></li>
+        <li><b>🃏 宝箱抽属性卡 & 掉光前回家</b> → 搜箱有概率翻出三选一<b>【🃏 属性卡】</b>叠加本趟属性；❤️体力归零前须通过 <b>绿灯回家口 / 营地回家 / 耗18❤️折返</b> 平安回家！</li>
       </ul>
     </div>
 
@@ -259,6 +283,7 @@
       <div style="background:var(--bg-card); border-radius:10px; padding:9px 12px;">
         <div id="setNextGoal" style="font-size:12px; color:var(--cyan-hint); line-height:1.48; white-space:pre-line;"></div>
       </div>
+      <button class="btn-upg-veh" id="btnSetQuickUpgVeh" hidden style="padding:10px 12px; width:100%; font-size:13px;">⬆ 用本次带回物资升级当前载具（让❤️体力条更难掉！）</button>
       <div class="hub-grid-2" id="setQuickActions">
         <button class="btn-craft" id="btnSetQuickCraft" style="padding:11px;">立即拼装新车</button>
         <button class="btn-craft" id="btnSetQuickEcho" style="padding:11px; background:#c94a38;">去回声柜寄件</button>
@@ -410,12 +435,22 @@
   const AUCTION_NPCS = ['拾荒客·白鸦', '老周徒弟·阿哲', '夜班车手·大刘', '医护兵·陈澄'];
 
   const VEHICLES = {
-    Foot:       { id:'Foot', name:'徒步', tab:'徒步', speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:15.5, bagTitle:'敞口布包', energyLbl:'❤️爱心体力', craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 上滑跳矮栏 / 下滑滑铲 · 注意❤️耗尽前回家', heavy:false },
-    Bicycle:    { id:'Bicycle', name:'自行车', tab:'自行车', speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:11.5, bagTitle:'前车篮', energyLbl:'❤️爱心体力', craftScrap:14, craftGear:0, core:'Chain', hint:'第一章 200m 黄箱第 2 格拿链条 · 骑行显著节省❤️体力', heavy:false },
-    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:10.5, bagTitle:'深车筐', energyLbl:'❤️爱心体力', craftScrap:72, craftGear:4, core:'Motor', hint:'第二章机件箱拿电机 · 自带1护甲，可电击重创怪物', heavy:false },
-    CargoTrike: { id:'CargoTrike', name:'货运三轮车', tab:'货运三轮', speed:9, switchSec:0.38, innerW:70, wallH:42, armor:1, drain:9.5, bagTitle:'后货斗', energyLbl:'❤️爱心体力', craftScrap:144, craftGear:8, core:'RearAxle', hint:'第三章机件箱拿后桥 · 70cm超大货斗抗重负，可吊装大货捆', heavy:true },
-    Van:        { id:'Van', name:'面包车', tab:'面包车', speed:12, switchSec:0.42, innerW:88, wallH:48, armor:2, drain:8.5, bagTitle:'后备厢', energyLbl:'❤️爱心体力', craftScrap:216, craftGear:12, core:'Engine', hint:'第四章机件箱拿发动机 · 自带2护甲，长途远行最省❤️体力', heavy:true }
+    Foot:       { id:'Foot', name:'徒步行装', tab:'徒步', speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:15.5, toughness:1.00, costScale:1.00, bagTitle:'敞口布包', energyLbl:'❤️爱心体力', craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 用带回废料升级行装可显著降低❤️掉体速度', heavy:false },
+    Bicycle:    { id:'Bicycle', name:'自行车', tab:'自行车', speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:11.5, toughness:0.88, costScale:1.25, bagTitle:'前车篮', energyLbl:'❤️爱心体力', craftScrap:14, craftGear:0, core:'Chain', hint:'第一章 200m 黄箱拿链条 · 滑行省力，比徒步抗掉体 +26%', heavy:false },
+    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:9.2, toughness:0.78, costScale:1.55, bagTitle:'深车筐', energyLbl:'❤️爱心体力', craftScrap:72, craftGear:4, core:'Motor', hint:'第二章机件箱拿电机 · 电力驱动抗掉体 +41%，自带1护甲', heavy:false },
+    CargoTrike: { id:'CargoTrike', name:'货运三轮车', tab:'货运三轮', speed:9, switchSec:0.38, innerW:70, wallH:42, armor:1, drain:7.8, toughness:0.70, costScale:1.85, bagTitle:'后货斗', energyLbl:'❤️爱心体力', craftScrap:144, craftGear:8, core:'RearAxle', hint:'第三章机件箱拿后桥 · 重载底盘抗掉体 +50%，70cm大货斗', heavy:true },
+    Van:        { id:'Van', name:'面包车', tab:'面包车', speed:12, switchSec:0.42, innerW:88, wallH:48, armor:2, drain:6.4, toughness:0.62, costScale:2.20, bagTitle:'后备厢', energyLbl:'❤️爱心体力', craftScrap:216, craftGear:12, core:'Engine', hint:'第四章机件箱拿发动机 · 铁壳座舱抗掉体 +59%，自带2护甲', heavy:true }
   };
+
+  // V2.8 Per-Vehicle 5-Level Upgrade Curve (Lv.1..Lv.5: makes ❤️ Heart Stamina progressively harder to drain!)
+  const VEH_MAX_LV = 5;
+  const VEH_UPG_DRAIN_MULT = [1.00, 1.00, 0.84, 0.70, 0.58, 0.48]; // Lv.1=100%, Lv.2=-16%, Lv.3=-30%, Lv.4=-42%, Lv.5=-52%
+  const VEH_UPG_SPEED_MULT = [1.00, 1.00, 1.05, 1.10, 1.15, 1.20];
+  const VEH_UPG_MAX_HEART  = [0,    0,    0,    10,   20,   30];   // Lv.3=+10❤️, Lv.4=+20❤️, Lv.5=+30❤️
+  const VEH_UPG_WALL_CM    = [0,    0,    1,    2,    3,    4];    // +1..+4cm extra bag wall height
+  const VEH_UPG_BASE_SCRAP = [0,    8,    15,   24,   36];         // index = current lv (1..4)
+  const VEH_UPG_BASE_GEAR  = [0,    0,    1,    2,    3];          // Lv.1->2 costs 0 gears so Run 1 loot upgrades immediately!
+  const VEH_UPG_STEP_NAMES = ['', '基础出厂', '轴承减阻', '轻量化车架', '储能飞轮', '远征精工满改'];
 
   const CHAPTERS = {
     1: { id:1, tab:'一 外环', name:'第一章 · 断线外环', core:'Chain', desc:'两侧护栏与废车散落丰富物资。点击宝箱直接开箱（当心惊动 Lv.1~3 潜伏怪），200m 拿链条造自行车。' },
@@ -963,6 +998,7 @@
       hasChain: false, hasMotor: false, hasRearAxle: false, hasEngine: false,
       hasRedTaillight: false, hasRadioCoil: false,
       bicycleCrafted: false, ebikeCrafted: false, trikeCrafted: false, vanCrafted: false,
+      vehLevels: { Foot: 1, Bicycle: 1, EBike: 1, CargoTrike: 1, Van: 1 },
       selectedVehicle: 'Foot', selectedChapter: 1, unlockedChapter: 1, trackedItem: 'Chain',
       vanSeatFolded: false,
       upgGuardrail: false, upgMirror: false, upgFirstAid: false,
@@ -977,6 +1013,10 @@
       const p = raw ? Object.assign(defaultProfile(), JSON.parse(raw)) : defaultProfile();
       if (!Array.isArray(p.unlockedRecipes)) p.unlockedRecipes = ['bp_ration', 'bp_carving'];
       if (typeof p.coins !== 'number') p.coins = 45;
+      if (!p.vehLevels || typeof p.vehLevels !== 'object') p.vehLevels = { Foot: 1, Bicycle: 1, EBike: 1, CargoTrike: 1, Van: 1 };
+      ['Foot', 'Bicycle', 'EBike', 'CargoTrike', 'Van'].forEach(k => {
+        p.vehLevels[k] = Math.max(1, Math.min(VEH_MAX_LV, Math.floor(p.vehLevels[k] || 1)));
+      });
       return p;
     } catch { return defaultProfile(); }
   })();
@@ -1044,6 +1084,58 @@
     else if (vid === 'CargoTrike') { profile.hasRearAxle = false; profile.trikeCrafted = true; profile.trackedItem = 'Engine'; }
     else if (vid === 'Van') { profile.hasEngine = false; profile.vanCrafted = true; }
     profile.selectedVehicle = vid; saveProfile();
+    return true;
+  }
+
+  // V2.8 Vehicle Upgrade & Stamina Drain Resistance Helpers
+  function getVehLevel(vid) {
+    return Math.max(1, Math.min(VEH_MAX_LV, (profile.vehLevels && profile.vehLevels[vid]) || 1));
+  }
+  function getTotalGarageExtraStars() {
+    return ['Foot', 'Bicycle', 'EBike', 'CargoTrike', 'Van'].reduce((acc, k) => acc + (getVehLevel(k) - 1), 0);
+  }
+  function getOtherVehSynergyMult(vid) {
+    const otherStars = Math.max(0, getTotalGarageExtraStars() - (getVehLevel(vid) - 1));
+    return Math.max(0.82, 1 - 0.015 * otherStars); // Early upgrades permanently grant -1.5%/star drain synergy to all vehicles!
+  }
+  function getVehEffRoadDrain(vid, lvOverride = null) {
+    const v = VEHICLES[vid] || VEHICLES.Foot;
+    const lv = lvOverride || getVehLevel(vid);
+    return v.drain * VEH_UPG_DRAIN_MULT[lv] * getOtherVehSynergyMult(vid);
+  }
+  function getVehAllToughMult(vid, lvOverride = null) {
+    const v = VEHICLES[vid] || VEHICLES.Foot;
+    const lv = lvOverride || getVehLevel(vid);
+    return Math.max(0.24, (v.toughness || 1) * VEH_UPG_DRAIN_MULT[lv] * getOtherVehSynergyMult(vid));
+  }
+  function getVehStaminaSavePct(vid, lvOverride = null) {
+    const eff = getVehEffRoadDrain(vid, lvOverride);
+    return Math.max(0, Math.round((1 - eff / VEHICLES.Foot.drain) * 100));
+  }
+  function getVehStarsStr(lv) {
+    return '★'.repeat(lv) + '☆'.repeat(Math.max(0, VEH_MAX_LV - lv));
+  }
+  function getVehUpgradeCost(vid) {
+    const lv = getVehLevel(vid);
+    if (lv >= VEH_MAX_LV) return null;
+    const v = VEHICLES[vid] || VEHICLES.Foot;
+    const scrap = Math.round(VEH_UPG_BASE_SCRAP[lv] * (v.costScale || 1));
+    const gears = VEH_UPG_BASE_GEAR[lv];
+    return { fromLv: lv, toLv: lv + 1, scrap, gears };
+  }
+  function canUpgradeVeh(vid) {
+    if (!isVehUnlocked(vid)) return false;
+    const c = getVehUpgradeCost(vid);
+    if (!c) return false;
+    return profile.scrap >= c.scrap && profile.gears >= c.gears;
+  }
+  function upgradeVeh(vid) {
+    if (!canUpgradeVeh(vid)) return false;
+    const c = getVehUpgradeCost(vid);
+    profile.scrap -= c.scrap;
+    profile.gears -= c.gears;
+    profile.vehLevels[vid] = c.toLv;
+    saveProfile();
     return true;
   }
 
@@ -1148,9 +1240,14 @@
     startRun(customChap = null) {
       if (!isVehUnlocked(profile.selectedVehicle)) profile.selectedVehicle = 'Foot';
       this.veh = VEHICLES[profile.selectedVehicle];
+      this.vehLv = getVehLevel(this.veh.id);
+      this.vehRoadDrain = getVehEffRoadDrain(this.veh.id, this.vehLv);
+      this.vehToughMult = getVehAllToughMult(this.veh.id, this.vehLv);
+      this.vehSavePct = getVehStaminaSavePct(this.veh.id, this.vehLv);
+      const startMaxE = 100 + VEH_UPG_MAX_HEART[this.vehLv];
       this.chapter = customChap || Math.min(profile.unlockedChapter, Math.max(1, profile.selectedChapter));
       this.running = true; this.settlingExit = false; this.outcome = 'Running'; this.report = null;
-      this.tick = 0; this.dist = 0; this.fog = 4.5; this.energy = 100; this.maxEnergy = 100; this.slowTimer = 0;
+      this.tick = 0; this.dist = 0; this.fog = 4.5; this.energy = startMaxE; this.maxEnergy = startMaxE; this.slowTimer = 0;
       this.hp = 3; this.armor = this.veh.armor; this.ammo = 8;
       this.attrStacks = {}; this.claimedCardsOrder = []; this.pendingCardChoices = []; this.cardDrawFlash = 0; this.cardGuardCm = 0;
       this.lane = 0; this.fromLane = 0; this.targetLane = 0; this.visLane = 0;
@@ -1175,7 +1272,7 @@
 
       const partCm = (this.veh.id === 'Van' && profile.vanSeatFolded) ? 25 : 0;
       this.bag.clear();
-      this.bag.configure(this.veh.innerW, this.veh.wallH, profile.upgGuardrail ? 4 : 0, partCm);
+      this.bag.configure(this.veh.innerW, this.veh.wallH, (profile.upgGuardrail ? 4 : 0) + VEH_UPG_WALL_CM[this.vehLv], partCm);
       this.bag.spawn('Init:Bottle', 'SupplyBottle', this.bag.rightInnerX - 4.2, 7.1, 0, 'Contact');
       if (profile.upgFirstAid) this.bag.spawn('Init:Bandage', 'Bandage', this.bag.leftInnerX + 4.5, 2.6, 0, 'Contact');
       for (let i = 0; i < 15; i++) this.bag.step(FIXED_DT);
@@ -1343,7 +1440,7 @@
     cardCount(id) { return this.attrStacks[id] || 0; },
     reconfigureBagWalls() {
       const partCm = (this.veh.id === 'Van' && profile.vanSeatFolded) ? 25 : 0;
-      const bonusH = (profile.upgGuardrail ? 4 : 0) + this.tempGuardCm + this.cardGuardCm;
+      const bonusH = (profile.upgGuardrail ? 4 : 0) + VEH_UPG_WALL_CM[this.vehLv || 1] + this.tempGuardCm + this.cardGuardCm;
       this.bag.configure(this.veh.innerW, this.veh.wallH, bonusH, partCm);
     },
     triggerChestCardDraw(ch) {
@@ -1454,7 +1551,8 @@
 
     curSpeed() {
       if (!this.running || this.settlingExit || this.stunTimer > 0 || this.activeChest || this.activeStation || this.activeMonster) return 0;
-      let s = this.veh.speed * (this.walkerBootsOn ? 1.12 : 1.0) * (1 + 0.10 * this.cardCount('SwiftStride'));
+      const upgSpd = VEH_UPG_SPEED_MULT[this.vehLv || 1] || 1.0;
+      let s = this.veh.speed * upgSpd * (this.walkerBootsOn ? 1.12 : 1.0) * (1 + 0.10 * this.cardCount('SwiftStride'));
       if (this.sprintTimer > 0) s *= 1.25;
       else if (this.slowTimer > 0) s *= 0.75;
       if (this.maneuver === 'Brake') s *= 0.5;
@@ -2037,7 +2135,7 @@
 
       if (this.stunTimer > 0) {
         this.stunTimer = Math.max(0, this.stunTimer - dt);
-        this.energy = Math.max(0, this.energy - 3.0 * dt);
+        this.energy = Math.max(0, this.energy - 3.0 * (this.vehToughMult || 1) * dt);
       } else if (this.activeStation) {
         // Inside Camp Light: Heart Stamina drain is PAUSED while player crafts, auctions, or chooses to return home!
         this.tickAuction(dt);
@@ -2098,11 +2196,12 @@
       const prev = this.dist, dm = this.curSpeed() * dt;
       this.dist += dm;
 
-      // V2.6 + V2.7 Heart Stamina Travel & Cargo-Weight Drain (modulated by SwiftStride & GravityPack Attribute Cards!)
+      // V2.6 + V2.7 + V2.8 Heart Stamina Travel & Cargo-Weight Drain (Vehicle Tier & Upgrade Lv.1..5 make stamina much harder to drop!)
       const gravMult = Math.max(0, 1 - 0.65 * this.cardCount('GravityPack'));
-      const weightMult = 1 + Math.min(0.45, this.totalBagMass() * 0.045) * gravMult;
+      const weightMult = 1 + Math.min(0.45, this.totalBagMass() * 0.045) * gravMult * (this.vehToughMult || 1);
       const swiftSave = Math.max(0.45, 1 - 0.20 * this.cardCount('SwiftStride'));
-      const drainRate = this.veh.drain * weightMult * swiftSave * (this.walkerBootsOn ? 0.70 : 1.0);
+      const baseRoadDrain = this.vehRoadDrain || this.veh.drain;
+      const drainRate = Math.max(1.2, baseRoadDrain * weightMult * swiftSave * (this.walkerBootsOn ? 0.70 : 1.0));
       this.energy = Math.max(0, this.energy - (drainRate / 100) * dm);
 
       if (this.chapter !== 5) {
@@ -2213,7 +2312,7 @@
       const cardPickingPaused = !this.activeMonster && this.pendingCardChoices.length > 0;
       if (!cardPickingPaused) {
         const nimbleSave = Math.max(0.30, 1 - 0.35 * this.cardCount('NimbleHands'));
-        this.energy = Math.max(0, this.energy - 3.2 * nimbleSave * dt);
+        this.energy = Math.max(0, this.energy - 3.2 * (this.vehToughMult || 1) * nimbleSave * dt);
       }
 
       // Phase A: Fighting Ambush / Road Clash Monster!
@@ -2231,7 +2330,7 @@
             pushFloatText(`${m.spec.name}扑击! 护甲🛡-1`, REF_W * 0.5, 340, '#ffb870');
           } else {
             const aegisRed = Math.max(0.35, 1 - 0.30 * this.cardCount('IronAegis'));
-            const hitCost = Math.max(4, Math.round((14 + m.level * 4) * aegisRed));
+            const hitCost = Math.max(4, Math.round((14 + m.level * 4) * (this.vehToughMult || 1) * aegisRed));
             this.energy = Math.max(0, this.energy - hitCost);
             pushFloatText(`💔 ${m.spec.name}扑击! ❤️-${hitCost}`, REF_W * 0.5, 340, '#ff4d6d');
           }
@@ -2326,7 +2425,7 @@
           pushFloatText('🛡 护甲抵挡碰撞 (-1🛡)', REF_W * 0.5, 335, '#ffb870');
         } else {
           const aegisRed = Math.max(0.35, 1 - 0.30 * this.cardCount('IronAegis'));
-          const dmgE = Math.max(6, Math.round(20 * aegisRed));
+          const dmgE = Math.max(5, Math.round(20 * (this.vehToughMult || 1) * aegisRed));
           this.energy = Math.max(0, this.energy - dmgE);
           pushFloatText(`💔 碰撞受创 ❤️-${dmgE}!`, REF_W * 0.5, 335, '#ff4d6d');
         }
@@ -2499,8 +2598,9 @@
     },
     trySprint() {
       if (!this.running || this.activeChest || this.activeMonster || this.stunTimer > 0 || this.sprintTimer > 0 || this.sprintCd > 0) return;
-      if (this.energy < 22) { showToast('剩余❤️爱心体力不足 22，冲刺太危险！快吃补给或回家！'); return; }
-      this.energy -= 15; this.sprintTimer = 2.2; this.sprintCd = 9.0; sfx.play('scuff');
+      const sprintCost = Math.max(6, Math.round(15 * (this.vehToughMult || 1)));
+      if (this.energy < sprintCost + 6) { showToast(`剩余❤️爱心体力不足 ${sprintCost + 6}，冲刺太危险！快吃补给或回家！`); return; }
+      this.energy -= sprintCost; this.sprintTimer = 2.2; this.sprintCd = 9.0; sfx.play('scuff');
     },
     countEdiblesInBag() {
       return this.bag.countAnyOf(['HerbSalve', 'RoastRation', 'RoadJerky', 'SupplyBottle', 'WildBerry']);
@@ -3107,12 +3207,14 @@
       const heartDanger = sim.energy < 26;
       const blink = Math.floor(performance.now() / 180) % 2 === 0;
 
-      // Left-Center 5-Heart Continuous Stamina Pill
+      // Left-Center 5-Heart Continuous Stamina Pill (V2.8: Emerald-reinforced frame & resistance badge when vehicle/upgrades reduce drain!)
+      const vehSave = sim.vehSavePct || 0;
+      const vehLv = sim.vehLv || 1;
       roundRect(ctx, 14, 52, 336, 44, 22);
-      ctx.fillStyle = heartDanger ? (blink ? 'rgba(98, 18, 30, 0.96)' : 'rgba(62, 14, 22, 0.96)') : 'rgba(18, 43, 52, 0.95)';
+      ctx.fillStyle = heartDanger ? (blink ? 'rgba(98, 18, 30, 0.96)' : 'rgba(62, 14, 22, 0.96)') : 'rgba(16, 44, 50, 0.96)';
       ctx.fill();
-      ctx.strokeStyle = heartDanger ? '#ff6b81' : 'rgba(255, 117, 143, 0.55)';
-      ctx.lineWidth = heartDanger ? 2.0 : 1.5;
+      ctx.strokeStyle = heartDanger ? '#ff6b81' : (vehSave >= 15 ? '#58d6a3' : 'rgba(255, 117, 143, 0.55)');
+      ctx.lineWidth = heartDanger ? 2.0 : (vehSave >= 15 ? 1.8 : 1.5);
       ctx.stroke();
 
       const maxE = sim.maxEnergy || 100;
@@ -3130,8 +3232,13 @@
       ctx.font = 'bold 13.5px sans-serif';
       ctx.fillText(`体力 ${Math.ceil(sim.energy)}/${maxE}`, 186, 66);
       ctx.font = 'bold 10px sans-serif';
-      ctx.fillStyle = heartDanger ? '#ffd166' : '#9ec4cf';
-      ctx.fillText(heartDanger ? '⚠ 快吃食物或立即回家!' : '掉光前必须赶到回家点', 186, 83);
+      ctx.fillStyle = heartDanger ? '#ffd166' : (vehSave > 0 ? '#6ee7b7' : '#9ec4cf');
+      ctx.fillText(
+        heartDanger
+          ? '⚠ 快吃食物或立即回家!'
+          : (vehSave > 0 ? `🛡${sim.veh.tab}Lv.${vehLv} 抗掉体-${vehSave}%` : '掉光前必须赶到回家点'),
+        186, 83
+      );
 
       // Right Tactical "🏠 折返回家" Button (Requires >= 18 ❤️ return stamina!)
       homeRetreatRect = { x: 356, y: 52, w: 120, h: 44 };
@@ -3732,7 +3839,8 @@
       ctx.fillStyle = sim.energy < 26 ? '#ff4d6d' : (sim.energy < 50 ? '#f5a623' : '#ff5d8f'); ctx.fill();
     }
     ctx.fillStyle = '#eef5f7'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'right';
-    ctx.fillText(`❤️ 爱心体力 ${Math.ceil(sim.energy)}/${maxEBtm}（耗尽前必须回家）`, 466, 734.5);
+    const btmSaveTxt = (sim.vehSavePct || 0) > 0 ? `🛡${sim.veh.tab}Lv.${sim.vehLv || 1}减耗-${sim.vehSavePct}% · ` : '';
+    ctx.fillText(`${btmSaveTxt}❤️ 爱心体力 ${Math.ceil(sim.energy)}/${maxEBtm}（耗尽前必须回家）`, 466, 734.5);
 
     const edibles = sim.countEdiblesInBag(), bandages = sim.bag.countType('Bandage');
     const showStationAction = !!(sim.activeStation || (sim.approachStation && !sim.activeChest && !sim.activeMonster));
@@ -4399,12 +4507,17 @@
     document.getElementById('garChapDesc').textContent = selChap.desc;
     document.getElementById('btnStartRun').textContent = `发动上路 · 进入${selChap.name.split('·')[1].trim()}`;
 
+    const totExtraStars = getTotalGarageExtraStars();
+    document.getElementById('garStarSynergy').textContent = totExtraStars > 0
+      ? `★ 总改装+${totExtraStars}星（旧车共鸣省体）`
+      : '每次回家带回废料即可强化';
+
     const vRoot = document.getElementById('vehTabs'); vRoot.innerHTML = '';
     ['Foot', 'Bicycle', 'EBike', 'CargoTrike', 'Van'].forEach(vid => {
-      const v = VEHICLES[vid], unl = isVehUnlocked(vid);
+      const v = VEHICLES[vid], unl = isVehUnlocked(vid), vlv = getVehLevel(vid);
       const b = document.createElement('button');
       b.className = 'tab-btn' + (profile.selectedVehicle === vid ? ' active' : '') + (!unl ? ' locked' : '');
-      b.textContent = v.tab;
+      b.textContent = unl ? `${v.tab} Lv.${vlv}` : v.tab;
       b.onclick = () => {
         sfx.play('click');
         if (unl) { profile.selectedVehicle = vid; saveProfile(); refreshGarage(); }
@@ -4414,11 +4527,49 @@
     });
 
     const curV = VEHICLES[profile.selectedVehicle];
-    const wh = curV.wallH + (profile.upgGuardrail ? 4 : 0);
+    const curLv = getVehLevel(curV.id);
+    const wh = curV.wallH + (profile.upgGuardrail ? 4 : 0) + VEH_UPG_WALL_CM[curLv];
     const effW = (curV.id === 'Van' && profile.vanSeatFolded) ? 63 : curV.innerW;
-    document.getElementById('garVehName').textContent = `${curV.name}  [已就绪]`;
-    document.getElementById('garVehStats').textContent =
-      `巡航 ${curV.speed} m/s | 换道 ${curV.switchSec.toFixed(2)}s | 护甲 ${curV.armor} | 百米耗能 ${curV.drain} | 截面 ${effW}×${wh}cm`;
+    const effSpd = (curV.speed * VEH_UPG_SPEED_MULT[curLv]).toFixed(1).replace(/\.0$/, '');
+    const effDrain = getVehEffRoadDrain(curV.id, curLv);
+    const savePct = getVehStaminaSavePct(curV.id, curLv);
+    const startMaxH = 100 + VEH_UPG_MAX_HEART[curLv];
+    const estRangeM = Math.round((startMaxH / Math.max(1.2, effDrain)) * 100);
+
+    document.getElementById('garVehName').textContent =
+      `${curV.name} · Lv.${curLv} ${getVehStarsStr(curLv)} (${VEH_UPG_STEP_NAMES[curLv]})`;
+    document.getElementById('garVehStats').innerHTML =
+      `巡航 <b>${effSpd} m/s</b> | 截面 <b>${effW}×${wh}cm</b> | 护甲 <b>${curV.armor}</b> | 开局体力 <b>❤️${startMaxH}</b> | 抗掉体 <b style="color:#58d6a3">-${savePct}%</b>（百米耗 ${effDrain.toFixed(1)}❤️ · 续航~${estRangeM}m）`;
+
+    // V2.8 Per-Vehicle Upgrade Box (upgrade with collected Scrap & Gears -> stamina drops much slower!)
+    const upgCost = getVehUpgradeCost(curV.id);
+    const upgTxtEl = document.getElementById('garVehUpgTxt');
+    const btnUpg = document.getElementById('btnUpgradeVeh');
+    if (!upgCost) {
+      upgTxtEl.innerHTML = `<b style="color:#6ee7b7">★ ${curV.name} 已达 Lv.5 远征满改！</b><br>全场景❤️体力抗掉 <b>-${savePct}%</b> · 开局上限 <b>❤️${startMaxH}</b> · 包壁+${VEH_UPG_WALL_CM[curLv]}cm`;
+      btnUpg.disabled = true;
+      btnUpg.textContent = 'Lv.5 已满级✓';
+    } else {
+      const nextDrain = getVehEffRoadDrain(curV.id, upgCost.toLv);
+      const nextSave = getVehStaminaSavePct(curV.id, upgCost.toLv);
+      const nextMaxH = 100 + VEH_UPG_MAX_HEART[upgCost.toLv];
+      const extraBonus = nextMaxH > startMaxH ? ` · 上限❤️${startMaxH}→${nextMaxH}` : ' · 车速+5% · 包壁+1cm';
+      const gearPart = upgCost.gears > 0 ? ` · 齿轮 ${profile.gears}/${upgCost.gears}` : '';
+      upgTxtEl.innerHTML =
+        `<b>🔧 升级至 Lv.${upgCost.toLv}（${VEH_UPG_STEP_NAMES[upgCost.toLv]}）</b>：抗掉体 <b style="color:#6ee7b7">-${savePct}% → -${nextSave}%</b>（百米 ${effDrain.toFixed(1)}→${nextDrain.toFixed(1)}❤️${extraBonus}）<br>` +
+        `消耗带回物资：废料 <b>${profile.scrap}/${upgCost.scrap}</b>${gearPart}（搜箱/冲刺/受击掉体同步降低）`;
+      const canUpg = canUpgradeVeh(curV.id);
+      btnUpg.disabled = !canUpg;
+      btnUpg.textContent = canUpg ? `⬆ 升级 Lv.${upgCost.toLv}` : '物资不足';
+      btnUpg.onclick = () => {
+        if (upgradeVeh(curV.id)) {
+          sfx.play('extract');
+          const ns = getVehStaminaSavePct(curV.id);
+          showToast(`🔧【${curV.name}】已升至 Lv.${upgCost.toLv}！❤️爱心体力条抗衰减达 -${ns}%，掉体明显更慢了！`, 2800);
+          refreshGarage();
+        }
+      };
+    }
 
     const seatBtn = document.getElementById('btnToggleSeat');
     seatBtn.hidden = curV.id !== 'Van';
@@ -4520,6 +4671,19 @@
     elModal.hidden = false; elModalTitle.textContent = '🧪 策划原型验证台（边境制作 / 拍卖 / 战斗跳测）';
     elModalBody.innerHTML = '';
     const actions = [
+      {
+        title: '🔧 实测带回物资升级载具：连升 Lv.1→Lv.5，体验❤️体力条显著更难掉！',
+        desc: '预发带回的车库物资（废料 96、齿轮 8、链条×1），可在车库一键升级载具等级或拼装新车，直观对比升级前后❤️爱心体力抗掉百分比与超长续航！',
+        btn: '实测升级载具',
+        run: () => {
+          elModal.hidden = true; elSettle.hidden = true; elGarage.hidden = false;
+          profile.scrap = Math.max(profile.scrap, 96);
+          profile.gears = Math.max(profile.gears, 8);
+          if (!profile.bicycleCrafted) profile.hasChain = true;
+          saveProfile(); sfx.play('extract'); refreshGarage();
+          showToast('已模拟带回 96 废料 + 8 齿轮 + 链条！请点击【⬆ 升级 Lv.X】或【拼装自行车】体验体力耐掉强化！', 3400);
+        }
+      },
       {
         title: '🃏 实测宝箱抽出属性卡：三选一激活属性 + 6颗心上限/高伤斩/加高包壁！',
         desc: '直接打开 200m 宝箱触发【🃏 属性卡三选一抽取】（选卡期间暂停掉体力，零负重不占背包）！挑选强心扩容/狂战重刃/扩容稳固等属性卡后，可立即体验属性飙升与叠加！',
@@ -4704,6 +4868,24 @@
       document.getElementById('setNextGoal').textContent =
         `车库当前库存：废料 ${profile.scrap} | 齿轮 ${profile.gears} | 药品 ${profile.medPacks}\n` +
         `距离制造【${nv.name}】：${(diffS===0 && diffG===0 && hasCore) ? '材料已齐，可立即拼装！' : `还差 ${diffS} 废料、${diffG} 齿轮` + (hasCore ? '' : `、核心件【${ITEMS[nv.core].short}】`)}`;
+    }
+
+    const qUpg = document.getElementById('btnSetQuickUpgVeh');
+    const curVid = profile.selectedVehicle;
+    const uCost = getVehUpgradeCost(curVid);
+    if (uCost && canUpgradeVeh(curVid)) {
+      const nextSave = getVehStaminaSavePct(curVid, uCost.toLv);
+      qUpg.hidden = false;
+      qUpg.textContent = `⬆ 用物资升级【${VEHICLES[curVid].name} Lv.${uCost.fromLv}→Lv.${uCost.toLv}】（耗 ${uCost.scrap}废料${uCost.gears ? `+${uCost.gears}齿轮` : ''} · ❤️抗掉体 -${nextSave}%！）`;
+      qUpg.onclick = () => {
+        if (upgradeVeh(curVid)) {
+          sfx.play('extract');
+          showToast(`🔧【${VEHICLES[curVid].name}】已升至 Lv.${uCost.toLv}！下一趟❤️体力条抗掉提升至 -${nextSave}%！`, 2800);
+          showSettlement();
+        }
+      };
+    } else {
+      qUpg.hidden = true;
     }
 
     const qCraft = document.getElementById('btnSetQuickCraft');
@@ -5067,6 +5249,37 @@
       elToast.hidden = true;
       floatTexts.length = 0;
       pushFloatText('🃏 6颗心上限(114/120❤️) · 护甲🛡2 · 挥砍伤害+1 · 包壁+5cm!', REF_W * 0.5, 318, '#7ef7b8');
+    } else if (mode === 'veh_upgrade_garage') {
+      profile = Object.assign(defaultProfile(), {
+        scrap: 34, gears: 3, medPacks: 2, coins: 68,
+        bicycleCrafted: true, selectedVehicle: 'Bicycle',
+        vehLevels: { Foot: 2, Bicycle: 2, EBike: 1, CargoTrike: 1, Van: 1 },
+        echoUnlocked: true, totalRuns: 3, totalExtractions: 3
+      });
+      elSettle.hidden = true; elModal.hidden = true; elGarage.hidden = false;
+      refreshGarage();
+      elToast.hidden = true;
+    } else if (mode === 'veh_stamina_tough') {
+      profile = Object.assign(defaultProfile(), {
+        scrap: 28, gears: 2, coins: 75,
+        bicycleCrafted: true, selectedVehicle: 'Bicycle',
+        vehLevels: { Foot: 2, Bicycle: 4, EBike: 1, CargoTrike: 1, Van: 1 }
+      });
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      sim.dist = 312; sim.energy = 114; sim.radioTimer = 0; // Riding Lv.4 Bicycle: 312m traveled and STILL 114/120 ❤️ left!
+      sim.scatters.forEach(s => { if (s.dist < 316) s.done = true; });
+      sim.scatters.push({ id:981, dist:322, side:-1, item:'RoadJerky', done:false, tutorial:false });
+      sim.scatters.push({ id:982, dist:324, side:1,  item:'Scrap6', done:false, tutorial:false });
+      sim.scatters.sort((a, b) => a.dist - b.dist);
+      sim.bag.spawn('DemoVT:Chain', 'Chain', -9.0, 2.8, 0, 'Contact');
+      sim.bag.spawn('DemoVT:Tail', 'RedTaillight', 4.0, 3.3, 0, 'Contact');
+      sim.bag.spawn('DemoVT:Gear', 'Gear', -9.0, 9.8, 0.2, 'Contact');
+      sim.bag.spawn('DemoVT:S6', 'Scrap6', 2.0, 9.8, 0, 'Contact');
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      elToast.hidden = true;
+      floatTexts.length = 0;
+      pushFloatText('🛡 自行车 Lv.4 强化：全场景❤️体力抗掉 -58%！跑312m仍剩114/120❤️', REF_W * 0.5, 316, '#6ee7b7');
     } else if (mode === 'auction') {
       profile = defaultProfile(); profile.coins = 86;
       elGarage.hidden = true; elSettle.hidden = true;
