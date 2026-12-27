@@ -1,0 +1,2757 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>末路回声 · Highway Echoes (V2.1 物理背包可玩原型)</title>
+<style>
+  :root {
+    --bg-deep: #0b1e25;
+    --bg-panel: #122b34;
+    --bg-card: #193844;
+    --rim-amber: #e2a44c;
+    --jacket-orange: #f27d21;
+    --safe-green: #2ecc71;
+    --danger-red: #e84c3d;
+    --cyan-hint: #6fd9c5;
+    --txt-bright: #f1f6f8;
+    --txt-muted: #9bb2bc;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; overscroll-behavior: none;
+    background: #061116; color: var(--txt-bright);
+    font-family: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    display: grid; place-items: center;
+  }
+  #stage {
+    position: relative;
+    width: min(100vw, 58.61vh);
+    width: min(100vw, 58.61dvh);
+    height: min(100vh, 170.61vw);
+    height: min(100dvh, 170.61vw);
+    max-width: 540px; max-height: 921px;
+    background: var(--bg-deep);
+    box-shadow: 0 16px 64px rgba(0,0,0,0.78);
+    overflow: hidden;
+  }
+  canvas#gameCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block; touch-action: none;
+  }
+  .overlay-screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    padding: 10px 13px; gap: 7.5px;
+    background: linear-gradient(180deg, rgba(9,24,30,0.92) 0%, rgba(12,30,38,0.86) 55%, rgba(9,23,29,0.96) 100%);
+    z-index: 10; overflow-y: auto;
+  }
+  .overlay-screen[hidden] { display: none !important; }
+  .card {
+    background: rgba(18, 43, 52, 0.95);
+    border: 1px solid rgba(111, 217, 197, 0.16);
+    border-radius: 11px;
+    padding: 9.5px 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+  }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .title-brand { font-size: 19px; font-weight: 800; color: var(--jacket-orange); letter-spacing: 0.8px; }
+  .quote-line { font-size: 11px; color: var(--txt-muted); font-style: italic; margin-top: 2px; }
+  .inv-bar { font-size: 12px; font-weight: 700; color: var(--cyan-hint); margin-top: 5px; line-height: 1.38; }
+  .sec-head { font-size: 12px; font-weight: 700; color: var(--txt-muted); margin-bottom: 6px; }
+  .tabs-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 7px; }
+  button {
+    font-family: inherit; border: none; border-radius: 8px; cursor: pointer;
+    font-weight: 700; transition: transform 0.08s ease, filter 0.12s ease;
+  }
+  button:active { transform: scale(0.97); }
+  .tab-btn {
+    padding: 6px 2px; font-size: 11.5px; background: var(--bg-card); color: var(--txt-bright);
+    border: 1px solid rgba(255,255,255,0.08); white-space: nowrap;
+  }
+  .tab-btn.active { background: var(--jacket-orange); color: #fff; border-color: #ffb067; }
+  .tab-btn.chap-active { background: #1e6b52; color: #fff; border-color: #58d6a3; }
+  .tab-btn.locked { opacity: 0.52; color: var(--txt-muted); }
+  .veh-name { font-size: 15.5px; font-weight: 800; color: var(--txt-bright); }
+  .veh-stats { font-size: 11.5px; color: var(--txt-muted); line-height: 1.42; margin-top: 3px; }
+  .recipe-box {
+    margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .recipe-txt { font-size: 11.5px; color: var(--rim-amber); font-weight: 700; line-height: 1.38; }
+  .btn-craft { padding: 8px 12px; font-size: 12px; background: var(--jacket-orange); color: #fff; white-space: nowrap; }
+  .btn-craft:disabled { background: var(--bg-card); color: var(--txt-muted); cursor: default; transform: none; }
+  .track-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 6px; }
+  .track-btn {
+    padding: 5px 2px; font-size: 11px; background: var(--bg-card); color: var(--cyan-hint);
+    border: 1px solid rgba(111,217,197,0.18);
+  }
+  .track-btn.active { background: rgba(111,217,197,0.22); border-color: var(--cyan-hint); color: #fff; }
+  .hub-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .hub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hub-btn {
+    background: var(--bg-panel); color: var(--txt-bright); padding: 8.5px 8px;
+    text-align: left; border: 1px solid rgba(226,164,76,0.24); line-height: 1.32; font-size: 12px;
+  }
+  .hub-btn small { display: block; font-weight: 500; font-size: 10.5px; color: var(--txt-muted); margin-top: 2px; }
+  .guide-list { font-size: 11px; color: var(--txt-muted); line-height: 1.46; margin: 0; padding-left: 14px; }
+  .cta-start {
+    margin-top: auto; padding: 13.5px 14px; font-size: 17px; font-weight: 800;
+    background: linear-gradient(90deg, #e56b17 0%, #f59432 100%);
+    color: #fff; border-radius: 11px; letter-spacing: 0.8px;
+    box-shadow: 0 6px 18px rgba(242, 125, 33, 0.38);
+  }
+  .small-icon-btn { background: var(--bg-card); color: var(--txt-bright); padding: 5px 9px; font-size: 11.5px; }
+
+  #modalBackdrop {
+    position: absolute; inset: 0; z-index: 30;
+    background: rgba(3, 10, 14, 0.80);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  #modalBackdrop[hidden] { display: none !important; }
+  .modal-sheet {
+    width: 100%; max-height: 88%; overflow-y: auto;
+    background: var(--bg-panel); border: 1px solid rgba(226,164,76,0.35);
+    border-radius: 14px; padding: 13px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .modal-item {
+    background: var(--bg-card); border-radius: 10px; padding: 9px 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 9px;
+  }
+  .modal-item h4 { margin: 0 0 3px 0; font-size: 13.5px; color: var(--txt-bright); }
+  .modal-item p { margin: 0; font-size: 11.5px; color: var(--txt-muted); line-height: 1.4; }
+  .modal-item .warn { color: var(--rim-amber); font-size: 11px; font-weight: 700; margin-top: 3px; }
+
+  #resumeOverlay {
+    position: absolute; inset: 0; z-index: 35;
+    background: rgba(5, 14, 18, 0.76);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; pointer-events: auto;
+  }
+  #resumeOverlay[hidden] { display: none !important; }
+
+  #toast {
+    position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+    background: rgba(11, 30, 37, 0.96); border: 1px solid var(--rim-amber);
+    color: #ffe29e; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+    z-index: 45; pointer-events: none; text-align: center; max-width: 88%;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+  }
+  #toast[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gameCanvas" width="490" height="836"></canvas>
+
+  <!-- GARAGE SCREEN -->
+  <section id="garageScreen" class="overlay-screen">
+    <div class="card">
+      <div class="row-between">
+        <div class="title-brand">末路回声 · HIGHWAY ECHOES</div>
+        <div style="display:flex; gap:5px;">
+          <button class="small-icon-btn" id="btnOpenLab" style="color:var(--rim-amber); border:1px solid rgba(226,164,76,0.35);">🧪 验证台</button>
+          <button class="small-icon-btn" id="btnOpenSettingsGarage">⚙ 设置</button>
+        </div>
+      </div>
+      <div class="quote-line">“姐，你先别关尾灯。我这条路上，只看得见你那一点红。”</div>
+      <div class="inv-bar" id="garInvBar">库存：废料 0  |  齿轮 0  |  药品 0</div>
+    </div>
+
+    <!-- Chapter selector (5 chapters, 400 / 850 / 1350m) -->
+    <div class="card">
+      <div class="row-between" style="margin-bottom:5px;">
+        <div class="sec-head" style="margin:0;">公路章节（400m / 850m / 1350m 三处绿灯出口）</div>
+        <div id="garChapBadge" style="font-size:11px; color:var(--cyan-hint); font-weight:700;"></div>
+      </div>
+      <div class="tabs-5" id="chapTabs"></div>
+      <div class="veh-stats" id="garChapDesc" style="color:var(--txt-bright);"></div>
+    </div>
+
+    <!-- Vehicle selector (5 vehicles) -->
+    <div class="card">
+      <div class="sec-head">出行载具（旧车永久保留，大车运量大、小车可走窄道）</div>
+      <div class="tabs-5" id="vehTabs"></div>
+      <div class="row-between">
+        <div class="veh-name" id="garVehName">徒步 [已就绪]</div>
+        <button class="small-icon-btn" id="btnToggleSeat" hidden style="color:var(--cyan-hint);">放倒右侧座椅(接人)</button>
+      </div>
+      <div class="veh-stats" id="garVehStats"></div>
+      <div class="recipe-box">
+        <div class="recipe-txt" id="garRecipeTxt"></div>
+        <button class="btn-craft" id="btnCraftVeh">拼装自行车</button>
+      </div>
+    </div>
+
+    <!-- Route tracker -->
+    <div class="card">
+      <div class="sec-head">路书缺件追踪（标出目标箱颜色、所在层与撤离口）</div>
+      <div class="veh-stats" id="garTrackDesc" style="color:var(--txt-bright)"></div>
+      <div class="track-btns" id="trackBtns"></div>
+    </div>
+
+    <div class="hub-grid-2">
+      <button class="hub-btn" id="btnOpenUpgrades">
+        🔧 永久改装工坊
+        <small id="garUpgSub">加高围挡 / 观察镜 / 急救夹</small>
+      </button>
+      <button class="hub-btn" id="btnOpenEcho">
+        📮 平行公路回声柜
+        <small id="garEchoSub">首次撤离后开启寄件互助</small>
+      </button>
+    </div>
+
+    <div class="card">
+      <ul class="guide-list">
+        <li><b>路边散件起手</b> → 拖进敞口背包（包口悬停 0.25s 或按 R 长件转 90°；绝不误换道）</li>
+        <li><b>空白路面起手</b> → 左右滑换道（A/D）、上滑跳/抬轮/货台吊装/破障（W）、下滑滑铲/制动（S）</li>
+        <li><b>搜箱与撤离</b> → 按住【搜箱】（E）逐层入包；400m/850m 默认撤离，右划右道鸣笛远行</li>
+      </ul>
+    </div>
+
+    <button class="cta-start" id="btnStartRun">发动上路 · 进入断线外环</button>
+  </section>
+
+  <!-- SETTLEMENT SCREEN -->
+  <section id="settleScreen" class="overlay-screen" hidden>
+    <div class="card" style="flex:1; display:flex; flex-direction:column; gap:9px;">
+      <div id="setTitle" style="font-size:21px; font-weight:800; color:var(--safe-green);">绿灯站撤离成功</div>
+      <div id="setSub" style="font-size:12px; color:var(--txt-muted); line-height:1.45;"></div>
+      <div id="setEndingBox" hidden style="background:linear-gradient(90deg,#3d2614,#1a3a34); border:1px solid var(--rim-amber); border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.55; color:#ffe6ba;"></div>
+      <div style="background:var(--bg-deep); border-radius:10px; padding:10px 12px; flex:1; overflow-y:auto;">
+        <div style="font-size:12px; font-weight:700; color:var(--rim-amber); margin-bottom:5px;">本次结算清单（越线 0.5 秒纯重力拍定快照）</div>
+        <div id="setManifest" style="font-size:12.5px; line-height:1.58; white-space:pre-line;"></div>
+      </div>
+      <div style="background:var(--bg-card); border-radius:10px; padding:9px 12px;">
+        <div id="setNextGoal" style="font-size:12px; color:var(--cyan-hint); line-height:1.48; white-space:pre-line;"></div>
+      </div>
+      <div class="hub-grid-2" id="setQuickActions">
+        <button class="btn-craft" id="btnSetQuickCraft" style="padding:11px;">立即拼装新车</button>
+        <button class="btn-craft" id="btnSetQuickEcho" style="padding:11px; background:#c94a38;">去回声柜寄件</button>
+      </div>
+      <div class="hub-grid-2">
+        <button class="small-icon-btn" id="btnSetGarage" style="padding:13px; font-size:14px;">返回站台车库</button>
+        <button class="cta-start" id="btnSetRetry" style="margin:0; padding:13px; font-size:15px; background:var(--safe-green); color:#082016; box-shadow:none;">整备再跑一趟</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESUME 3-SEC COUNTDOWN OVERLAY (GDD Section 18) -->
+  <div id="resumeOverlay" hidden>
+    <div style="font-size:15px; color:var(--txt-bright); font-weight:700;">已恢复中断时的背包堆形与朝向</div>
+    <div id="resumeNum" style="font-size:44px; color:var(--rim-amber); font-weight:900;">3</div>
+    <div style="font-size:12px; color:var(--txt-muted);">物理模拟即将继续…</div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" hidden>
+    <div class="modal-sheet">
+      <div class="row-between">
+        <div id="modalTitle" style="font-size:16.5px; font-weight:800; color:var(--rim-amber);">工坊</div>
+        <button class="small-icon-btn" id="btnCloseModal">关闭</button>
+      </div>
+      <div id="modalBody" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. GDD V2.1 FULL 5-CHAPTER & 5-VEHICLE CATALOG
+  // =========================================================================
+  const REF_W = 490, REF_H = 836, FIXED_DT = 1 / 60;
+
+  const ITEMS = {
+    Scrap3:       { id:'Scrap3', name:'废料 3份', short:'废料×3', w:11, h:5,  mass:0.60, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:3,  gear:0, med:0, fill:'#b4713a', acc:'#df9f67' },
+    Scrap6:       { id:'Scrap6', name:'废料 6份', short:'废料×6', w:16, h:6,  mass:1.20, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:6,  gear:0, med:0, fill:'#a86430', acc:'#d99459' },
+    Scrap12:      { id:'Scrap12',name:'废料 12份',short:'废料×12',w:22, h:8,  mass:2.40, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:12, gear:0, med:0, fill:'#8f5224', acc:'#ca8449' },
+    Gear:         { id:'Gear',   name:'齿轮',     short:'齿轮',   w:8,  h:8,  mass:0.45, fric:0.20, circle:true,  core:false, comm:false, temp:false, scrap:0,  gear:1, med:0, fill:'#5b6e78', acc:'#c5d5dd' },
+    Chain:        { id:'Chain',  name:'链条卷',   short:'链条',   w:12, h:6,  mass:0.70, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, fill:'#435c69', acc:'#f2c14e' },
+    SupplyBottle: { id:'SupplyBottle', name:'补给瓶', short:'水×1', w:6, h:14, mass:0.50, fric:0.45, circle:false, core:false, comm:false, temp:true, scrap:0, gear:0, med:0, fill:'#3f97cc', acc:'#d8f1ff' },
+    AmmoBox:      { id:'AmmoBox',name:'弹盒(2发)',short:'弹盒×2', w:6,  h:4,  mass:0.10, fric:0.45, circle:false, core:false, comm:false, temp:true,  scrap:0,  gear:0, med:0, fill:'#c49a3a', acc:'#ffe08c' },
+    Bandage:      { id:'Bandage',name:'急救绷带', short:'绷带',   w:7,  h:5,  mass:0.10, fric:0.45, circle:false, core:false, comm:true,  temp:true,  scrap:0,  gear:0, med:0, fill:'#d8dce0', acc:'#e05347' },
+    RedTaillight: { id:'RedTaillight', name:'红尾灯', short:'红尾灯', w:9, h:7, mass:0.35, fric:0.45, circle:false, core:false, comm:true, temp:false, scrap:0, gear:0, med:0, fill:'#c73e2d', acc:'#ff9085' },
+    MedPack:      { id:'MedPack',name:'急救药品', short:'药品',   w:8,  h:5,  mass:0.25, fric:0.45, circle:false, core:false, comm:true,  temp:false, scrap:0,  gear:0, med:1, fill:'#4fa383', acc:'#d8f7ea' },
+    RadioCoil:    { id:'RadioCoil',name:'电台线圈',short:'线圈',  w:10, h:8,  mass:0.50, fric:0.45, circle:false, core:false, comm:true,  temp:false, scrap:0,  gear:0, med:0, fill:'#d67b29', acc:'#ffd099' },
+    StrapRoll:    { id:'StrapRoll',name:'绑带卷', short:'绑带',   w:6,  h:4,  mass:0.10, fric:0.45, circle:false, core:false, comm:false, temp:true,  scrap:0,  gear:0, med:0, fill:'#e68a2e', acc:'#fff0c2' },
+    Motor:        { id:'Motor',  name:'轮毂电机', short:'电机',   w:17, h:12, mass:3.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, fill:'#2b5f70', acc:'#7ed4e6' },
+    RearAxle:     { id:'RearAxle',name:'三轮后桥',short:'后桥',   w:28, h:7,  mass:4.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, fill:'#3e5561', acc:'#b2cbd6' },
+    Engine:       { id:'Engine', name:'发动机',   short:'发动机', w:24, h:17, mass:6.00, fric:0.45, circle:false, core:true,  comm:false, temp:false, scrap:0,  gear:0, med:0, fill:'#245c69', acc:'#87c5d4' },
+    TrikeBundle:  { id:'TrikeBundle',name:'三轮专用货捆',short:'大货捆(30料+2齿)', w:38, h:19, mass:6.90, fric:0.45, circle:false, core:false, comm:false, temp:false, scrap:30, gear:2, med:0, fill:'#8a582e', acc:'#eac086' }
+  };
+
+  const VEHICLES = {
+    Foot:       { id:'Foot', name:'徒步', tab:'徒步', speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:10, bagTitle:'敞口布包', energyLbl:'体力', craftScrap:0, craftGear:0, core:null, hint:'初始可用 · 上滑跳矮栏 / 下滑滑铲', heavy:false },
+    Bicycle:    { id:'Bicycle', name:'自行车', tab:'自行车', speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:7, bagTitle:'前车篮', energyLbl:'踏频体力', craftScrap:14, craftGear:0, core:'Chain', hint:'第一章 200m 黄箱第 2 层拿链条', heavy:false },
+    EBike:      { id:'EBike', name:'电瓶车', tab:'电瓶车', speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:8, bagTitle:'深车筐', energyLbl:'电量', craftScrap:72, craftGear:4, core:'Motor', hint:'第二章机件箱第 3 层拿电机 · 可耗 10 电量放电开封条箱', heavy:false },
+    CargoTrike: { id:'CargoTrike', name:'货运三轮车', tab:'货运三轮', speed:9, switchSec:0.38, innerW:70, wallH:42, armor:1, drain:7, bagTitle:'后货斗', energyLbl:'电量', craftScrap:144, craftGear:8, core:'RearAxle', hint:'第三章机件箱拿后桥 · 货台可吊装 38×19 大货捆，下滑制动', heavy:true },
+    Van:        { id:'Van', name:'面包车', tab:'面包车', speed:12, switchSec:0.42, innerW:88, wallH:48, armor:2, drain:6, bagTitle:'后备厢', energyLbl:'油量', craftScrap:216, craftGear:12, core:'Engine', hint:'第四章机件箱拿发动机 · 上滑破轻障(-1甲)，可腾右侧25cm接乘客', heavy:true }
+  };
+
+  const CHAPTERS = {
+    1: { id:1, tab:'一 外环', name:'第一章 · 断线外环', core:'Chain', desc:'所有车都停着，收音机传来妹妹呼吸。200m 找链条修自行车，320m 决定是否为红尾灯留下。' },
+    2: { id:2, tab:'二 隧道', name:'第二章 · 停电隧道', core:'Motor', desc:'隧道两排反光牌只有一排连着绿地灯（寄尾灯后林禾红光引路）。660m/1165m 机件箱产轮毂电机。' },
+    3: { id:3, tab:'三 货场', name:'第三章 · 倒雨货场', core:'RearAxle', desc:'雨滴从地面升起，飘出绑带卷。机件箱产三轮后桥；骑三轮车可在 995m 货台吊装大货捆(30料+2齿)。' },
+    4: { id:4, tab:'四 长坡', name:'第四章 · 追车长坡', core:'Engine', desc:'无敌逆行拖车用前灯扫道，打碎警灯(2发)可获额外物资。660m/1165m 机件箱产面包车发动机。' },
+    5: { id:5, tab:'五 归途', name:'第五章 · 归途收费站', core:'Engine', desc:'导航语音静默，凭连续地灯与伙伴灯号辨路。开面包车腾出右侧 25cm 可在 1165m 接上失联乘客迎向重逢。' }
+  };
+
+  const CHESTS = {
+    BlueSupply:       { title:'蓝色补给箱', color:'#2e86c1', layers:[['SupplyBottle'], ['AmmoBox'], ['Bandage']] },
+    FirstBikeToolbox: { title:'首辆车工具箱', color:'#e0a82e', layers:[['Scrap3'], ['Chain'], ['Gear']] },
+    YellowToolbox:    { title:'黄色工具箱', color:'#e0a82e', layers:[['Scrap6'], ['Gear'], ['Scrap12']] },
+    RedRescue:        { title:'红色救援箱', color:'#c93b2b', layers:[['Bandage'], ['AmmoBox'], ['RedTaillight']] },
+    WhiteMedical:     { title:'白色医疗箱', color:'#dfe8ec', layers:[['MedPack'], ['Bandage'], ['MedPack','MedPack']] },
+    BlackMachine:     { title:'黑色机件箱', color:'#2b3d46', layers:[['Scrap6'], ['Gear'], ['Motor']] },
+    OrangeSealed:     { title:'橙色封条箱', color:'#e06d22', layers:[['Scrap6'], ['Gear'], ['RadioCoil']] },
+    TrikeDock:        { title:'三轮货台吊机', color:'#9a6635', layers:[['TrikeBundle']] },
+    PassengerBay:     { title:'应急救援接人点', color:'#2ea87e', layers:[[]] }
+  };
+
+  function formatFog(h) {
+    if (h <= 0) return "0.0";
+    if (h < 0.1) return "<0.1";
+    return (Math.floor(h * 10) / 10).toFixed(1);
+  }
+
+  // =========================================================================
+  // 2. PROCEDURAL WEB AUDIO SYNTHESIZER
+  // =========================================================================
+  class SoundEngine {
+    constructor() { this.ctx = null; this.enabled = true; this.lastThud = 0; this.lastBeep = 0; }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    }
+    tone(freq, dur, type='sine', gain=0.13, slideTo=null) {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+      g.gain.setValueAtTime(gain, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + dur);
+    }
+    play(cue) {
+      if (!this.enabled) return;
+      const now = performance.now();
+      switch (cue) {
+        case 'click': this.tone(660, 0.05, 'triangle', 0.09); break;
+        case 'scuff': this.tone(185, 0.10, 'triangle', 0.11, 95); break;
+        case 'grab':  this.tone(440, 0.09, 'sine', 0.12, 780); break;
+        case 'thud':
+          if (now - this.lastThud < 110) return;
+          this.lastThud = now;
+          this.tone(115, 0.11, 'sine', 0.15, 58);
+          break;
+        case 'clink': this.tone(1320, 0.12, 'triangle', 0.10, 960); break;
+        case 'layer': this.tone(740, 0.11, 'sine', 0.12); setTimeout(() => this.tone(1110, 0.15, 'sine', 0.12), 65); break;
+        case 'shot':  this.tone(215, 0.13, 'sawtooth', 0.17, 55); break;
+        case 'hit':   this.tone(95, 0.28, 'sawtooth', 0.21, 40); break;
+        case 'horn':  this.tone(415, 0.12, 'sawtooth', 0.13); setTimeout(() => this.tone(494, 0.16, 'sawtooth', 0.14), 175); break;
+        case 'extract': [523, 659, 784].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, 'triangle', 0.13), i * 85)); break;
+        case 'beep':
+          if (now - this.lastBeep < 360) return;
+          this.lastBeep = now;
+          this.tone(920, 0.10, 'sine', 0.10);
+          break;
+      }
+    }
+  }
+  const sfx = new SoundEngine();
+
+  // =========================================================================
+  // 3. DETERMINISTIC 2D RIGID-BODY OPEN-TOP BACKPACK SOLVER (cm units)
+  // =========================================================================
+  class BagPhysics2D {
+    constructor() { this.wallThick = 2.4; this.clear(); this.configure(34, 28, 0, 0); }
+    configure(innerW, wallH, bonusH, partitionCm = 0) {
+      this.baseInnerW = innerW;
+      this.baseWallH = wallH;
+      this.bonusWallH = bonusH;
+      this.partitionCm = Math.max(0, Math.min(innerW * 0.45, partitionCm));
+      this.leftInnerX = -innerW * 0.5;
+      this.rightInnerX = innerW * 0.5 - this.partitionCm;
+      this.effWallH = wallH + bonusH;
+      this.lastDropX = Math.max(this.leftInnerX + 3, Math.min(this.rightInnerX - 3, this.lastDropX || 0));
+    }
+    trySetPartition(cm) {
+      if (cm > 0) {
+        const limitX = this.baseInnerW * 0.5 - cm;
+        for (const it of this.items) {
+          if (!this.isSim(it)) continue;
+          if (this.getAabb(it).maxX > limitX + 0.2) return false; // GDD Section 18: 隔板前有货则拒绝放座椅
+        }
+      }
+      this.partitionCm = cm;
+      this.rightInnerX = this.baseInnerW * 0.5 - this.partitionCm;
+      this.lastDropX = Math.max(this.leftInnerX + 3, Math.min(this.rightInnerX - 3, this.lastDropX));
+      this.wakeAll();
+      return true;
+    }
+    clear() {
+      this.items = [];
+      this.consumed = new Set();
+      this.nextId = 1;
+      this.settledStraps = 0;
+      this.strapsBuckled = false;
+      this.strappedId = -1;
+      this.partitionCm = 0;
+      this.latAccel = 0; this.latTimer = 0;
+      this.liftId = -1; this.liftTarget = { x:0, y:0 };
+      this.lastDropX = 0; this.balanceNorm = 0;
+      this.impactCount = 0; this.tippingPulse = false;
+      this.supportedSet = new Set();
+    }
+    spawn(sourceKey, itemId, x, y, angle=0, state='Contact', vx=0, vy=0) {
+      if (sourceKey) {
+        if (this.consumed.has(sourceKey)) return null;
+        this.consumed.add(sourceKey);
+      }
+      const spec = ITEMS[itemId];
+      const mass = Math.max(0.05, spec.mass);
+      const inertia = spec.circle ? 0.5 * mass * (spec.w * 0.5) ** 2 : (mass * (spec.w ** 2 + spec.h ** 2)) / 12;
+      const it = {
+        instanceId: this.nextId++, sourceKey: sourceKey || '', id: itemId, spec,
+        state, x, y, angle, vx, vy, omega: 0,
+        mass, invMass: 1 / mass, inertia, invInertia: 1 / Math.max(0.1, inertia),
+        isStrapped: false, usedRescue: false, rescueTimer: 0, settleTimer: 0, sleepTimer: 0,
+        protruding: false, tipping: false
+      };
+      this.items.push(it);
+      this.wakeAll();
+      return it;
+    }
+    wakeAll() { for (const it of this.items) it.sleepTimer = 0; }
+    isSim(it) { return it.state === 'FreeFall' || it.state === 'Contact' || it.state === 'Strapped'; }
+    getAabb(it) {
+      if (it.spec.circle) {
+        const r = it.spec.w * 0.5;
+        return { minX: it.x - r, maxX: it.x + r, minY: it.y - r, maxY: it.y + r };
+      }
+      const c = Math.abs(Math.cos(it.angle)), s = Math.abs(Math.sin(it.angle));
+      const ex = it.spec.w * 0.5 * c + it.spec.h * 0.5 * s;
+      const ey = it.spec.w * 0.5 * s + it.spec.h * 0.5 * c;
+      return { minX: it.x - ex, maxX: it.x + ex, minY: it.y - ey, maxY: it.y + ey };
+    }
+    clampDropX(spec, angle, rawX) {
+      const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+      const hw = spec.circle ? spec.w * 0.5 : (spec.w * 0.5 * c + spec.h * 0.5 * s);
+      const span = this.rightInnerX - this.leftInnerX;
+      const minX = this.leftInnerX + Math.min(hw + 0.5, span * 0.45);
+      const maxX = this.rightInnerX - Math.min(hw + 0.5, span * 0.45);
+      return minX > maxX ? (this.leftInnerX + this.rightInnerX) * 0.5 : Math.max(minX, Math.min(maxX, rawX));
+    }
+    computeDropY(spec, angle, dropX) {
+      const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+      const hw = spec.circle ? spec.w * 0.5 : (spec.w * 0.5 * c + spec.h * 0.5 * s);
+      const hh = spec.circle ? spec.w * 0.5 : (spec.w * 0.5 * s + spec.h * 0.5 * c);
+      let topY = 2;
+      for (const o of this.items) {
+        if (!this.isSim(o)) continue;
+        const b = this.getAabb(o);
+        if (b.maxX >= dropX - hw - 1.5 && b.minX <= dropX + hw + 1.5 && b.maxY > topY) topY = b.maxY;
+      }
+      return Math.max(this.effWallH + hh + 1.5, topY + hh + 2.0);
+    }
+    releaseHeld(it, rawX, angle, carryVx) {
+      it.angle = angle;
+      const x = this.clampDropX(it.spec, angle, rawX);
+      this.lastDropX = x; it.x = x; it.y = this.computeDropY(it.spec, angle, x);
+      it.vx = Math.max(-55, Math.min(55, carryVx || 0));
+      it.vy = -35; it.omega = 0; it.state = 'FreeFall';
+      this.wakeAll();
+    }
+    countType(id) {
+      let n = 0;
+      for (const it of this.items) if (it.id === id && this.isSim(it)) n++;
+      return n;
+    }
+    consumeFirst(id) {
+      let best = -1, lowY = 1e9;
+      for (let i = 0; i < this.items.length; i++) {
+        const it = this.items[i];
+        if (it.id === id && this.isSim(it) && it.y < lowY) { lowY = it.y; best = i; }
+      }
+      if (best < 0) return false;
+      if (this.strappedId === this.items[best].instanceId) this.strappedId = -1;
+      this.items.splice(best, 1);
+      this.wakeAll();
+      return true;
+    }
+    applyLaneInertia(delta, rapid) {
+      const g = rapid ? 0.45 : 0.18;
+      this.latAccel = -Math.sign(delta) * g * 980;
+      this.latTimer = rapid ? 0.20 : 0.15;
+      this.wakeAll();
+    }
+    applyBump() {
+      for (const it of this.items) {
+        if (this.isSim(it) && !it.isStrapped) { it.vx *= 1.08; it.vy += 90; it.sleepTimer = 0; }
+      }
+    }
+    tryStrap(instanceId) {
+      if (!this.strapsBuckled || this.strappedId >= 0) return false;
+      const it = this.items.find(x => x.instanceId === instanceId);
+      if (!it || !this.isSim(it) || it.isStrapped) return false;
+      if (it.x < this.leftInnerX || it.x > this.rightInnerX || !this.supportedSet.has(instanceId)) return false;
+      it.isStrapped = true; it.state = 'Strapped';
+      it.invMass = 0; it.invInertia = 0; it.vx = 0; it.vy = 0; it.omega = 0;
+      this.strappedId = instanceId;
+      return true;
+    }
+    pointInside(it, px, py, pad=0) {
+      if (it.spec.circle) {
+        const r = it.spec.w * 0.5 + pad;
+        return (px - it.x) ** 2 + (py - it.y) ** 2 <= r * r;
+      }
+      const c = Math.cos(it.angle), s = Math.sin(it.angle);
+      const dx = px - it.x, dy = py - it.y;
+      const lx = dx * c + dy * s, ly = -dx * s + dy * c;
+      return Math.abs(lx) <= it.spec.w * 0.5 + pad && Math.abs(ly) <= it.spec.h * 0.5 + pad;
+    }
+    toSnapshot() {
+      return {
+        baseInnerW: this.baseInnerW, baseWallH: this.baseWallH, bonusWallH: this.bonusWallH,
+        partitionCm: this.partitionCm, lastDropX: this.lastDropX, nextId: this.nextId,
+        settledStraps: this.settledStraps, strapsBuckled: this.strapsBuckled, strappedId: this.strappedId,
+        consumed: [...this.consumed],
+        items: this.items.filter(it => it.state !== 'Held' && it.state !== 'Lost').map(it => ({
+          instanceId: it.instanceId, sourceKey: it.sourceKey, id: it.id, state: it.state,
+          x: it.x, y: it.y, angle: it.angle, vx: it.vx, vy: it.vy, omega: it.omega,
+          isStrapped: it.isStrapped, usedRescue: it.usedRescue, rescueTimer: it.rescueTimer
+        }))
+      };
+    }
+    fromSnapshot(s) {
+      this.clear();
+      this.configure(s.baseInnerW, s.baseWallH, s.bonusWallH, s.partitionCm || 0);
+      this.lastDropX = s.lastDropX || 0; this.nextId = s.nextId || 1;
+      this.settledStraps = s.settledStraps || 0; this.strapsBuckled = !!s.strapsBuckled;
+      this.strappedId = s.strappedId ?? -1;
+      (s.consumed || []).forEach(k => this.consumed.add(k));
+      for (const raw of (s.items || [])) {
+        const spec = ITEMS[raw.id]; if (!spec) continue;
+        const mass = Math.max(0.05, spec.mass);
+        const inertia = spec.circle ? 0.5 * mass * (spec.w * 0.5) ** 2 : (mass * (spec.w ** 2 + spec.h ** 2)) / 12;
+        this.items.push({
+          instanceId: raw.instanceId, sourceKey: raw.sourceKey, id: raw.id, spec,
+          state: raw.state, x: raw.x, y: raw.y, angle: raw.angle, vx: raw.vx, vy: raw.vy, omega: raw.omega,
+          mass, invMass: raw.isStrapped ? 0 : 1/mass, inertia, invInertia: raw.isStrapped ? 0 : 1/Math.max(0.1, inertia),
+          isStrapped: !!raw.isStrapped, usedRescue: !!raw.usedRescue, rescueTimer: raw.rescueTimer || 0,
+          settleTimer: 0, sleepTimer: 0, protruding: false, tipping: false
+        });
+      }
+      this.step(0.0001);
+    }
+    step(dt) {
+      this.impactCount = 0; this.tippingPulse = false;
+      const subDt = dt / 4;
+      let lastContacts = [], lastBodies = [];
+      for (let s = 0; s < 4; s++) {
+        const res = this.stepSub(subDt);
+        lastContacts = res.contacts; lastBodies = res.bodies;
+      }
+      if (this.latTimer > 0) {
+        this.latTimer -= dt;
+        if (this.latTimer <= 0) { this.latTimer = 0; this.latAccel = 0; }
+      }
+      this.updateStates(dt, lastBodies, lastContacts);
+    }
+    stepSub(subDt) {
+      const wallH = this.effWallH, wt = this.wallThick;
+      const midX = (this.leftInnerX + this.rightInnerX) * 0.5;
+      const halfSpan = (this.rightInnerX - this.leftInnerX) * 0.5;
+      const bodies = [
+        { idx:-1, x:midX, y:-3, angle:0, hw:halfSpan + wt + 1.5, hh:3, r:0, circle:false, invM:0, invI:0, fric:0.52 },
+        { idx:-2, x:this.leftInnerX - wt*0.5, y:wallH*0.5, angle:0, hw:wt*0.5, hh:wallH*0.5, r:0, circle:false, invM:0, invI:0, fric:0.40 },
+        { idx:-3, x:this.rightInnerX + wt*0.5, y:wallH*0.5, angle:0, hw:wt*0.5, hh:wallH*0.5, r:0, circle:false, invM:0, invI:0, fric:0.40 }
+      ];
+      const ax = this.latTimer > 0 ? this.latAccel : 0;
+      for (let i = 0; i < this.items.length; i++) {
+        const it = this.items[i];
+        if (!this.isSim(it)) continue;
+        if (!it.isStrapped && it.invMass > 0) {
+          if (it.instanceId === this.liftId) {
+            const dx = (this.liftTarget.x - it.x) * 16, dy = (this.liftTarget.y - it.y) * 16;
+            const mag = Math.hypot(dx, dy);
+            const scale = mag > 220 ? 220 / mag : 1;
+            it.vx = it.vx * 0.55 + dx * scale * 0.45;
+            it.vy = it.vy * 0.55 + dy * scale * 0.45;
+            it.omega *= 0.8;
+          } else if (it.sleepTimer < 0.35) {
+            it.vx = (it.vx + ax * subDt) * 0.998;
+            it.vy = (it.vy - 980 * subDt) * 0.998;
+            it.omega *= it.spec.circle ? 0.996 : 0.992;
+          }
+        }
+        bodies.push({
+          idx:i, x:it.x, y:it.y, angle:it.angle, hw:it.spec.w*0.5, hh:it.spec.h*0.5,
+          r:it.spec.w*0.5, circle:it.spec.circle, invM:it.invMass, invI:it.invInertia, fric:it.spec.fric
+        });
+      }
+      const contacts = [];
+      for (let a = 0; a < bodies.length; a++) {
+        for (let b = a + 1; b < bodies.length; b++) {
+          if (bodies[a].invM === 0 && bodies[b].invM === 0) continue;
+          this.detect(a, bodies[a], b, bodies[b], contacts);
+        }
+      }
+      for (const cp of contacts) {
+        const bA = bodies[cp.a], bB = bodies[cp.b];
+        const rAx = cp.px - bA.x, rAy = cp.py - bA.y, rBx = cp.px - bB.x, rBy = cp.py - bB.y;
+        const rnA = rAx * cp.ny - rAy * cp.nx, rnB = rBx * cp.ny - rBy * cp.nx;
+        const kN = bA.invM + bB.invM + bA.invI * rnA * rnA + bB.invI * rnB * rnB;
+        cp.massN = kN > 1e-6 ? 1 / kN : 0;
+        const tx = -cp.ny, ty = cp.nx;
+        const rtA = rAx * ty - rAy * tx, rtB = rBx * ty - rBy * tx;
+        const kT = bA.invM + bB.invM + bA.invI * rtA * rtA + bB.invI * rtB * rtB;
+        cp.massT = kT > 1e-6 ? 1 / kT : 0;
+        const itA = bA.idx >= 0 ? this.items[bA.idx] : null, itB = bB.idx >= 0 ? this.items[bB.idx] : null;
+        const vAx = itA ? itA.vx - itA.omega * rAy : 0, vAy = itA ? itA.vy + itA.omega * rAx : 0;
+        const vBx = itB ? itB.vx - itB.omega * rBy : 0, vBy = itB ? itB.vy + itB.omega * rBx : 0;
+        const vn = (vBx - vAx) * cp.nx + (vBy - vAy) * cp.ny;
+        if (vn < -45) { cp.restBias = -0.05 * vn; this.impactCount++; } else cp.restBias = 0;
+        cp.bias = (0.22 / subDt) * Math.max(0, cp.pen - 0.03);
+        cp.accN = 0; cp.accT = 0;
+      }
+      for (let iter = 0; iter < 10; iter++) {
+        for (const cp of contacts) {
+          const bA = bodies[cp.a], bB = bodies[cp.b];
+          const itA = bA.idx >= 0 ? this.items[bA.idx] : null, itB = bB.idx >= 0 ? this.items[bB.idx] : null;
+          const rAx = cp.px - bA.x, rAy = cp.py - bA.y, rBx = cp.px - bB.x, rBy = cp.py - bB.y;
+          let dvx = (itB ? itB.vx - itB.omega * rBy : 0) - (itA ? itA.vx - itA.omega * rAy : 0);
+          let dvy = (itB ? itB.vy + itB.omega * rBx : 0) - (itA ? itA.vy + itA.omega * rAx : 0);
+          const vn = dvx * cp.nx + dvy * cp.ny;
+          let dPn = cp.massN * (-vn + Math.max(cp.bias, cp.restBias));
+          const pn0 = cp.accN; cp.accN = Math.max(0, pn0 + dPn); dPn = cp.accN - pn0;
+          const Pnx = cp.nx * dPn, Pny = cp.ny * dPn;
+          if (itA && bA.invM > 0) { itA.vx -= Pnx * bA.invM; itA.vy -= Pny * bA.invM; itA.omega -= bA.invI * (rAx * Pny - rAy * Pnx); }
+          if (itB && bB.invM > 0) { itB.vx += Pnx * bB.invM; itB.vy += Pny * bB.invM; itB.omega += bB.invI * (rBx * Pny - rBy * Pnx); }
+
+          dvx = (itB ? itB.vx - itB.omega * rBy : 0) - (itA ? itA.vx - itA.omega * rAy : 0);
+          dvy = (itB ? itB.vy + itB.omega * rBx : 0) - (itA ? itA.vy + itA.omega * rAx : 0);
+          const tx = -cp.ny, ty = cp.nx, vt = dvx * tx + dvy * ty;
+          let dPt = cp.massT * (-vt);
+          const maxPt = cp.fric * cp.accN, pt0 = cp.accT;
+          cp.accT = Math.max(-maxPt, Math.min(maxPt, pt0 + dPt)); dPt = cp.accT - pt0;
+          const Ptx = tx * dPt, Pty = ty * dPt;
+          if (itA && bA.invM > 0) { itA.vx -= Ptx * bA.invM; itA.vy -= Pty * bA.invM; itA.omega -= bA.invI * (rAx * Pty - rAy * Ptx); }
+          if (itB && bB.invM > 0) { itB.vx += Ptx * bB.invM; itB.vy += Pty * bB.invM; itB.omega += bB.invI * (rBx * Pty - rBy * Ptx); }
+        }
+      }
+      for (const it of this.items) {
+        if (!this.isSim(it) || it.isStrapped || it.invMass <= 0) continue;
+        const sp = Math.hypot(it.vx, it.vy);
+        if (sp > 650) { it.vx = it.vx / sp * 650; it.vy = it.vy / sp * 650; }
+        it.omega = Math.max(-14, Math.min(14, it.omega));
+        it.x += it.vx * subDt; it.y += it.vy * subDt; it.angle += it.omega * subDt;
+      }
+      for (let p = 0; p < 4; p++) {
+        for (const cp of contacts) {
+          const bA = bodies[cp.a], bB = bodies[cp.b], tot = bA.invM + bB.invM;
+          if (tot <= 0) continue;
+          const itA = bA.idx >= 0 ? this.items[bA.idx] : null, itB = bB.idx >= 0 ? this.items[bB.idx] : null;
+          const axP = itA ? itA.x : bA.x, ayP = itA ? itA.y : bA.y, bxP = itB ? itB.x : bB.x, byP = itB ? itB.y : bB.y;
+          const moved = ((bxP - bB.x) - (axP - bA.x)) * cp.nx + ((byP - bB.y) - (ayP - bA.y)) * cp.ny;
+          const rem = cp.pen - moved;
+          if (rem <= 0.04) continue;
+          const corr = Math.min(rem - 0.04, 0.8) * 0.45 / tot;
+          if (itA && bA.invM > 0) { itA.x -= cp.nx * corr * bA.invM; itA.y -= cp.ny * corr * bA.invM; }
+          if (itB && bB.invM > 0) { itB.x += cp.nx * corr * bB.invM; itB.y += cp.ny * corr * bB.invM; }
+        }
+      }
+      return { bodies, contacts };
+    }
+    updateStates(dt, bodies, contacts) {
+      const roots = new Set(), adj = new Map();
+      for (const it of this.items) {
+        if (this.isSim(it)) { adj.set(it.instanceId, []); if (it.isStrapped) roots.add(it.instanceId); }
+      }
+      for (const cp of contacts) {
+        if (cp.pen <= 0 && cp.accN <= 0) continue;
+        const bA = bodies[cp.a], bB = bodies[cp.b];
+        if (bA.idx < 0 && bB.idx >= 0) roots.add(this.items[bB.idx].instanceId);
+        else if (bB.idx < 0 && bA.idx >= 0) roots.add(this.items[bA.idx].instanceId);
+        else if (bA.idx >= 0 && bB.idx >= 0) {
+          const iA = this.items[bA.idx].instanceId, iB = this.items[bB.idx].instanceId;
+          adj.get(iA).push(iB); adj.get(iB).push(iA);
+        }
+      }
+      const sup = new Set(roots), q = [...roots];
+      while (q.length) {
+        const cur = q.shift();
+        for (const nb of (adj.get(cur) || [])) if (!sup.has(nb)) { sup.add(nb); q.push(nb); }
+      }
+      this.supportedSet = sup;
+
+      const leftOut = this.leftInnerX - this.wallThick, rightOut = this.rightInnerX + this.wallThick;
+      let wx = 0, tm = 0;
+      const readyStraps = [];
+      for (const it of this.items) {
+        if (it.state === 'SlidingOut') {
+          it.rescueTimer -= dt;
+          it.x += Math.sign(it.x || -1) * 7 * dt;
+          it.y -= 24 * dt;
+          if (it.rescueTimer <= 0) { it.rescueTimer = 0; it.state = 'Lost'; }
+          continue;
+        }
+        if (!this.isSim(it)) continue;
+        const b = this.getAabb(it);
+        if (!it.isStrapped && (b.maxX < leftOut || b.minX > rightOut || b.maxY < -3.5)) {
+          if (this.liftId === it.instanceId) this.liftId = -1;
+          if (!it.usedRescue && b.maxY >= -3.5) {
+            it.usedRescue = true; it.state = 'SlidingOut'; it.rescueTimer = 0.60;
+            it.vx = 0; it.vy = 0; it.omega = 0; this.tippingPulse = true;
+          } else it.state = 'Lost';
+          continue;
+        }
+        if (!it.isStrapped) it.state = sup.has(it.instanceId) ? 'Contact' : 'FreeFall';
+        it.protruding = b.maxY > this.effWallH + 0.25;
+        const prevTip = it.tipping;
+        it.tipping = (it.x < this.leftInnerX && it.vx < -1.5) || (it.x > this.rightInnerX && it.vx > 1.5);
+        if (it.tipping && !prevTip) this.tippingPulse = true;
+
+        if (!it.isStrapped && it.state === 'Contact' && (it.vx*it.vx + it.vy*it.vy) < 4 && Math.abs(it.omega) < 0.15 && this.latTimer <= 0 && this.liftId !== it.instanceId) {
+          it.sleepTimer += dt;
+          if (it.sleepTimer >= 0.35) { it.vx = 0; it.vy = 0; it.omega = 0; }
+        } else it.sleepTimer = 0;
+
+        if (it.id === 'StrapRoll' && !this.strapsBuckled && it.state === 'Contact' && it.x >= this.leftInnerX && it.x <= this.rightInnerX && (it.vx*it.vx + it.vy*it.vy) < 196) {
+          it.settleTimer += dt;
+          if (it.settleTimer >= 0.16) readyStraps.push(it.instanceId);
+        } else it.settleTimer = 0;
+
+        if (it.x >= this.leftInnerX && it.x <= this.rightInnerX) {
+          const mid = (this.leftInnerX + this.rightInnerX) * 0.5;
+          wx += (it.x - mid) * it.mass; tm += it.mass;
+        }
+      }
+      const halfEff = Math.max(5, (this.rightInnerX - this.leftInnerX) * 0.5);
+      this.balanceNorm = tm > 0.01 ? Math.max(-1, Math.min(1, wx / (tm * halfEff))) : 0;
+
+      if (!this.strapsBuckled && (this.settledStraps + readyStraps.length) >= 2) {
+        let need = 2 - this.settledStraps;
+        for (const sid of readyStraps) {
+          if (need <= 0) break;
+          const idx = this.items.findIndex(x => x.instanceId === sid);
+          if (idx >= 0) { this.items.splice(idx, 1); this.settledStraps++; need--; }
+        }
+        if (this.strapsBuckled === false && this.settledStraps >= 2) { this.strapsBuckled = true; this.wakeAll(); }
+      }
+    }
+    evaluateRetained() {
+      return this.items.filter(it => {
+        if (it.isStrapped || it.state === 'Strapped') return true;
+        if (it.state !== 'Contact' && it.state !== 'FreeFall') return false;
+        return it.x >= this.leftInnerX && it.x <= this.rightInnerX && it.y >= -0.5 && this.supportedSet.has(it.instanceId);
+      });
+    }
+    detect(iA, a, iB, b, out) {
+      const fric = Math.sqrt(a.fric * b.fric);
+      if (a.circle && b.circle) {
+        const dx = b.x - a.x, dy = b.y - a.y, rs = a.r + b.r, d2 = dx*dx + dy*dy;
+        if (d2 >= rs*rs) return;
+        const d = Math.sqrt(d2), nx = d > 1e-5 ? dx/d : 0, ny = d > 1e-5 ? dy/d : 1;
+        out.push({ a:iA, b:iB, px:a.x + nx*a.r, py:a.y + ny*a.r, nx, ny, pen:rs - d, fric });
+      } else if (!a.circle && b.circle) {
+        const c = this.boxCircle(a, b);
+        if (c) out.push({ a:iA, b:iB, px:c.px, py:c.py, nx:c.nx, ny:c.ny, pen:c.pen, fric });
+      } else if (a.circle && !b.circle) {
+        const c = this.boxCircle(b, a);
+        if (c) out.push({ a:iA, b:iB, px:c.px, py:c.py, nx:-c.nx, ny:-c.ny, pen:c.pen, fric });
+      } else this.boxBox(iA, a, iB, b, fric, out);
+    }
+    boxCircle(box, cir) {
+      const c = Math.cos(box.angle), s = Math.sin(box.angle);
+      const rx = cir.x - box.x, ry = cir.y - box.y;
+      const lx = rx * c + ry * s, ly = -rx * s + ry * c;
+      let cx = Math.max(-box.hw, Math.min(box.hw, lx)), cy = Math.max(-box.hh, Math.min(box.hh, ly));
+      const dx = lx - cx, dy = ly - cy, d2 = dx*dx + dy*dy;
+      if (d2 > cir.r * cir.r) return null;
+      if (d2 > 1e-7) {
+        const d = Math.sqrt(d2), lnx = dx/d, lny = dy/d;
+        return { px: box.x + c*cx - s*cy, py: box.y + s*cx + c*cy, nx: c*lnx - s*lny, ny: s*lnx + c*lny, pen: cir.r - d };
+      }
+      const ex = box.hw - Math.abs(lx), ey = box.hh - Math.abs(ly);
+      let lnx = 0, lny = 0, pen = 0;
+      if (ex < ey) { const sg = lx >= 0 ? 1 : -1; lnx = sg; cx = sg * box.hw; pen = cir.r + ex; }
+      else { const sg = ly >= 0 ? 1 : -1; lny = sg; cy = sg * box.hh; pen = cir.r + ey; }
+      return { px: box.x + c*cx - s*cy, py: box.y + s*cx + c*cy, nx: c*lnx - s*lny, ny: s*lnx + c*lny, pen };
+    }
+    boxBox(iA, a, iB, b, fric, out) {
+      const uAx = Math.cos(a.angle), uAy = Math.sin(a.angle), vAx = -uAy, vAy = uAx;
+      const uBx = Math.cos(b.angle), uBy = Math.sin(b.angle), vBx = -uBy, vBy = uBx;
+      const dx = b.x - a.x, dy = b.y - a.y, ms = a.hw + a.hh + b.hw + b.hh;
+      if (dx*dx + dy*dy > ms*ms) return;
+      const axes = [[uAx,uAy],[vAx,vAy],[uBx,uBy],[vBx,vBy]];
+      let best = -1, minPen = 1e9, bnx = 0, bny = 0;
+      for (let i = 0; i < 4; i++) {
+        let ax = axes[i][0], ay = axes[i][1];
+        if (ax*dx + ay*dy < 0) { ax = -ax; ay = -ay; }
+        const pA = a.hw * Math.abs(uAx*ax + uAy*ay) + a.hh * Math.abs(vAx*ax + vAy*ay);
+        const pB = b.hw * Math.abs(uBx*ax + uBy*ay) + b.hh * Math.abs(vBx*ax + vBy*ay);
+        const pen = (pA + pB) - Math.abs(dx*ax + dy*ay);
+        if (pen <= 0) return;
+        if (pen < minPen * 0.99 + 0.001) { minPen = pen; best = i; bnx = ax; bny = ay; }
+      }
+      const refA = best < 2, rB = refA ? a : b, incB = refA ? b : a;
+      const uRx = refA ? uAx : uBx, uRy = refA ? uAy : uBy, vRx = refA ? vAx : vBx, vRy = refA ? vAy : vBy;
+      const uIx = refA ? uBx : uAx, uIy = refA ? uBy : uAy, vIx = refA ? vBx : vAx, vIy = refA ? vBy : vAy;
+      let rnx = refA ? bnx : -bnx, rny = refA ? bny : -bny, sx, sy, extF, extS;
+      if (Math.abs(rnx*uRx + rny*uRy) >= Math.abs(rnx*vRx + rny*vRy)) {
+        const sg = (rnx*uRx + rny*uRy) >= 0 ? 1 : -1;
+        rnx = uRx*sg; rny = uRy*sg; sx = vRx; sy = vRy; extF = rB.hw; extS = rB.hh;
+      } else {
+        const sg = (rnx*vRx + rny*vRy) >= 0 ? 1 : -1;
+        rnx = vRx*sg; rny = vRy*sg; sx = uRx; sy = uRy; extF = rB.hh; extS = rB.hw;
+      }
+      const dU = rnx*uIx + rny*uIy, dV = rnx*vIx + rny*vIy;
+      let p1, p2;
+      if (Math.abs(dU) >= Math.abs(dV)) {
+        const sg = dU > 0 ? -1 : 1, fx = incB.x + uIx*sg*incB.hw, fy = incB.y + uIy*sg*incB.hw;
+        p1 = { x: fx + vIx*incB.hh, y: fy + vIy*incB.hh }; p2 = { x: fx - vIx*incB.hh, y: fy - vIy*incB.hh };
+      } else {
+        const sg = dV > 0 ? -1 : 1, fx = incB.x + vIx*sg*incB.hh, fy = incB.y + vIy*sg*incB.hh;
+        p1 = { x: fx + uIx*incB.hw, y: fy + uIy*incB.hw }; p2 = { x: fx - uIx*incB.hw, y: fy - uIy*incB.hw };
+      }
+      const clip = (v0, v1, nx, ny, off) => {
+        const res = [], d0 = v0.x*nx + v0.y*ny - off, d1 = v1.x*nx + v1.y*ny - off;
+        if (d0 <= 0) res.push(v0);
+        if (d1 <= 0) res.push(v1);
+        if (d0 * d1 < 0) { const t = d0 / (d0 - d1); res.push({ x: v0.x + (v1.x - v0.x)*t, y: v0.y + (v1.y - v0.y)*t }); }
+        return res;
+      };
+      let seg = clip(p1, p2, sx, sy, rB.x*sx + rB.y*sy + extS); if (seg.length < 2) return;
+      seg = clip(seg[0], seg[1], -sx, -sy, -(rB.x*sx + rB.y*sy) + extS); if (seg.length < 2) return;
+      const fOff = rB.x*rnx + rB.y*rny + extF;
+      for (const pt of seg) {
+        const sep = pt.x*rnx + pt.y*rny - fOff;
+        if (sep <= 0.001) out.push({ a:iA, b:iB, px:pt.x, py:pt.y, nx:bnx, ny:bny, pen:-sep, fric });
+      }
+    }
+  }
+
+  // =========================================================================
+  // 4. PERSISTENT PROFILE, SNAPSHOT & 5-CHAPTER SIMULATION
+  // =========================================================================
+  const SAVE_KEY = 'HighwayEchoes_Profile_V22';
+  const SNAP_KEY = 'HighwayEchoes_RunSnap_V22';
+
+  function defaultProfile() {
+    return {
+      scrap: 0, gears: 0, medPacks: 0,
+      hasChain: false, hasMotor: false, hasRearAxle: false, hasEngine: false,
+      hasRedTaillight: false, hasRadioCoil: false,
+      bicycleCrafted: false, ebikeCrafted: false, trikeCrafted: false, vanCrafted: false,
+      selectedVehicle: 'Foot', selectedChapter: 1, unlockedChapter: 1, trackedItem: 'Chain',
+      vanSeatFolded: false,
+      upgGuardrail: false, upgMirror: false, upgFirstAid: false,
+      echoUnlocked: false, mailedSister: false, mailedZhou: false, mailedNurse: false, rescuedPassenger: false,
+      endingReached: false, totalRuns: 0, totalExtractions: 0,
+      leftHand: false, tapSearch: false, autoAbort: false, expandHotzone: false, soundOn: true
+    };
+  }
+  let profile = (() => {
+    try { const raw = localStorage.getItem(SAVE_KEY); return raw ? Object.assign(defaultProfile(), JSON.parse(raw)) : defaultProfile(); }
+    catch { return defaultProfile(); }
+  })();
+  function saveProfile() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); } catch {} }
+  function clearRunSnap() { try { localStorage.removeItem(SNAP_KEY); } catch {} }
+  sfx.enabled = profile.soundOn;
+
+  function isVehUnlocked(vid) {
+    if (vid === 'Foot') return true;
+    if (vid === 'Bicycle') return profile.bicycleCrafted;
+    if (vid === 'EBike') return profile.ebikeCrafted;
+    if (vid === 'CargoTrike') return profile.trikeCrafted;
+    if (vid === 'Van') return profile.vanCrafted;
+    return false;
+  }
+  function ownsCore(coreId) {
+    if (coreId === 'Chain') return profile.hasChain || profile.bicycleCrafted;
+    if (coreId === 'Motor') return profile.hasMotor || profile.ebikeCrafted;
+    if (coreId === 'RearAxle') return profile.hasRearAxle || profile.trikeCrafted;
+    if (coreId === 'Engine') return profile.hasEngine || profile.vanCrafted;
+    return true;
+  }
+  function getNextCraftTarget() {
+    if (!profile.bicycleCrafted) return 'Bicycle';
+    if (!profile.ebikeCrafted) return 'EBike';
+    if (!profile.trikeCrafted) return 'CargoTrike';
+    return 'Van';
+  }
+  function canCraftVeh(vid) {
+    if (isVehUnlocked(vid)) return false;
+    const v = VEHICLES[vid];
+    if (profile.scrap < v.craftScrap || profile.gears < v.craftGear) return false;
+    return !v.core || ownsCore(v.core);
+  }
+  function craftVeh(vid) {
+    if (!canCraftVeh(vid)) return false;
+    const v = VEHICLES[vid];
+    profile.scrap -= v.craftScrap; profile.gears -= v.craftGear;
+    if (vid === 'Bicycle') { profile.hasChain = false; profile.bicycleCrafted = true; profile.trackedItem = profile.mailedSister ? 'Motor' : 'RedTaillight'; }
+    else if (vid === 'EBike') { profile.hasMotor = false; profile.ebikeCrafted = true; profile.trackedItem = 'RearAxle'; }
+    else if (vid === 'CargoTrike') { profile.hasRearAxle = false; profile.trikeCrafted = true; profile.trackedItem = 'Engine'; }
+    else if (vid === 'Van') { profile.hasEngine = false; profile.vanCrafted = true; }
+    profile.selectedVehicle = vid;
+    saveProfile();
+    return true;
+  }
+
+  const sim = {
+    bag: new BagPhysics2D(),
+    running: false, settlingExit: false, settleTicks: 0, pendingExitM: 400,
+    outcome: 'Running', report: null,
+    chapter: 1, veh: VEHICLES.Foot, tick: 0, dist: 0, fog: 4.0, energy: 100, slowTimer: 0,
+    hp: 3, armor: 0, ammo: 6,
+    lane: 0, fromLane: 0, targetLane: 0, visLane: 0, laneElapsed: 0, laneDur: 0, queuedLane: 0, lastSwitchSec: -10,
+    maneuver: 'None', manElapsed: 0, manDur: 0, brakeCd: 0,
+    sprintTimer: 0, sprintCd: 0, stunTimer: 0, invulnTimer: 0, shootCd: 0, bandageTimer: 0,
+    searchHeld: false, activeChest: null, approachChest: null, layerProg: 0, searchDropX: 0, preFlip90: false,
+    stopAccum: 0, lastStopSec: 0, totalHitSec: 0,
+    heldItem: null, heldAngle: 0, heldTimer: 0,
+    seg2: false, seg3: false, far400: false, far850: false, passengerAboard: false,
+    radioText: '', radioTimer: 0, shotBeamTimer: 0, shotTargetLane: 0, shotTargetDist: 10,
+    trailer: null, // Chapter 4 Oncoming Reverse Trailer
+    scatters: [], chests: [], enemies: [], obstacles: [],
+
+    nextExitM() { return this.seg3 ? 1350 : (this.seg2 ? 850 : 400); },
+
+    startRun(customChap = null) {
+      if (!isVehUnlocked(profile.selectedVehicle)) profile.selectedVehicle = 'Foot';
+      this.veh = VEHICLES[profile.selectedVehicle];
+      this.chapter = customChap || Math.min(profile.unlockedChapter, Math.max(1, profile.selectedChapter));
+      this.running = true; this.settlingExit = false; this.outcome = 'Running'; this.report = null;
+      this.tick = 0; this.dist = 0; this.fog = 4.0; this.energy = 100; this.slowTimer = 0;
+      this.hp = 3; this.armor = this.veh.armor; this.ammo = 6;
+      this.lane = 0; this.fromLane = 0; this.targetLane = 0; this.visLane = 0;
+      this.laneElapsed = 0; this.laneDur = 0; this.queuedLane = 0; this.lastSwitchSec = -10;
+      this.maneuver = 'None'; this.manElapsed = 0; this.manDur = 0; this.brakeCd = 0;
+      this.sprintTimer = 0; this.sprintCd = 0; this.stunTimer = 0; this.invulnTimer = 0; this.shootCd = 0; this.bandageTimer = 0;
+      this.searchHeld = false; this.activeChest = null; this.approachChest = null; this.layerProg = 0; this.searchDropX = 0; this.preFlip90 = false;
+      this.stopAccum = 0; this.lastStopSec = 0; this.totalHitSec = 0;
+      this.heldItem = null; this.heldAngle = 0; this.heldTimer = 0;
+      this.seg2 = false; this.seg3 = false; this.far400 = false; this.far850 = false; this.passengerAboard = false;
+      this.shotBeamTimer = 0;
+
+      const partCm = (this.veh.id === 'Van' && profile.vanSeatFolded) ? 25 : 0;
+      this.bag.clear();
+      this.bag.configure(this.veh.innerW, this.veh.wallH, profile.upgGuardrail ? 4 : 0, partCm);
+      this.bag.spawn('Init:Bottle', 'SupplyBottle', this.bag.rightInnerX - 4.2, 7.1, 0, 'Contact');
+      if (profile.upgFirstAid) this.bag.spawn('Init:Bandage', 'Bandage', this.bag.leftInnerX + 4.5, 2.6, 0, 'Contact');
+      for (let i = 0; i < 15; i++) this.bag.step(FIXED_DT);
+
+      const chapNames = {
+        1: '广播：地球人口迁移已完成。前方 400 米，绿灯收费口允许离开。',
+        2: profile.mailedZhou ? '老周电台预告：560m 左道黄箱、右道守卫橙箱！隧道认准连续绿地灯！' : '停电隧道：假绿牌会引向废车，认准地面连续绿灯带！',
+        3: '倒雨货场：雨滴正逆着重力升起，失重飘浮的绑带卷可随手拖入！',
+        4: '追车长坡：逆行拖车正在扫射车道，避开前灯光带，打碎警灯可开支路！',
+        5: '归途收费站：导航语音已静默。循连续绿地灯与伙伴灯号冲向 1350m 尽头！'
+      };
+      this.radioText = chapNames[this.chapter]; this.radioTimer = 5.2;
+      this.buildChapterRoad(this.chapter);
+    },
+
+    buildChapterRoad(chap) {
+      const needBike = !profile.bicycleCrafted && !profile.hasChain;
+      const safe1 = ((profile.totalRuns + chap) % 2 === 0) ? -1 : 1;
+      const safe2 = -safe1;
+      const strapBoost = chap === 3;
+
+      this.scatters = [
+        { id:1,  dist:20,   side:-1, item:'Scrap3', done:false, tutorial: profile.totalExtractions === 0 && chap === 1 },
+        { id:2,  dist:122,  side:1,  item: strapBoost ? 'StrapRoll' : 'AmmoBox', done:false, tutorial:false },
+        { id:3,  dist:258,  side:-1, item:'Scrap3', done:false, tutorial:false },
+        { id:4,  dist:278,  side:1,  item:'StrapRoll', done:false, tutorial:false },
+        { id:5,  dist:428,  side:-1, item:'StrapRoll', done:false, tutorial:false },
+        { id:6,  dist:436,  side:1,  item:'AmmoBox', done:false, tutorial:false },
+        { id:7,  dist:708,  side:-1, item:'Scrap6', done:false, tutorial:false },
+        { id:8,  dist:718,  side:1,  item:'SupplyBottle', done:false, tutorial:false },
+        { id:9,  dist:908,  side:-1, item: strapBoost ? 'StrapRoll' : 'AmmoBox', done:false, tutorial:false },
+        { id:10, dist:924,  side:1,  item:'Scrap6', done:false, tutorial:false },
+        { id:11, dist:1228, side:-1, item:'Scrap12', done:false, tutorial:false }
+      ];
+
+      this.chests = [
+        // Segment 1 (0..400m)
+        { id:1, dist:80,  lane:1,  type:'BlueSupply', layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:2, dist:200, lane:0,  type: (chap === 1 && needBike) ? 'FirstBikeToolbox' : 'YellowToolbox', layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:3, dist:320, lane:-1, type: chap === 1 ? 'RedRescue' : 'WhiteMedical', layers:0, passed:false, guardId:-1, pairId:-1 },
+        // Segment 2 (400..850m)
+        { id:4, dist:470, lane:0,  type:'BlueSupply', layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:5, dist:560, lane:-1, type:'YellowToolbox', layers:0, passed:false, guardId:-1, pairId:6 },
+        { id:6, dist:560, lane:1,  type:'OrangeSealed', layers:0, passed:false, guardId:3, pairId:5 },
+        { id:7, dist:660, lane:safe1, type: chap === 1 ? 'YellowToolbox' : 'BlackMachine', layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:8, dist:770, lane:1,  type:'WhiteMedical', layers:0, passed:false, guardId:-1, pairId:-1 },
+        // Segment 3 (850..1350m)
+        { id:9,  dist:910,  lane:-1, type:'BlueSupply', layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:10, dist:995,  lane:0,  type: (chap === 3 && this.veh.id === 'CargoTrike') ? 'TrikeDock' : 'YellowToolbox', layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:11, dist:1165, lane:safe2, type: (chap === 5 && this.veh.id === 'Van') ? 'PassengerBay' : (chap >= 2 && chap <= 4 ? 'BlackMachine' : 'RedRescue'), layers:0, passed:false, guardId:-1, pairId:-1 },
+        { id:12, dist:1270, lane:1,  type:'YellowToolbox', layers:0, passed:false, guardId:-1, pairId:-1 }
+      ];
+
+      this.enemies = [
+        { id:1, dist:242,  lane:0,  type:'Borrower', hp:1, maxHp:1, done:false },
+        { id:2, dist:512,  lane:0,  type:'Borrower', hp:1, maxHp:1, done:false },
+        { id:3, dist:556,  lane:1,  type:'ChestWarden', hp:3, maxHp:3, done:false },
+        { id:4, dist:742,  lane:0,  type:'CrossingDog', hp:2, maxHp:2, done:false },
+        { id:5, dist:1052, lane:-1, type:'CrossingDog', hp:2, maxHp:2, done:false }
+      ];
+
+      this.obstacles = [
+        { id:1, dist:58,   lane: profile.bicycleCrafted ? 0 : -1, kind:'LowBarrier', done:false },
+        { id:2, dist:158,  lane: this.veh.heavy ? -1 : 1, kind: this.veh.heavy ? 'WreckedCar' : 'OverheadBar', done:false },
+        { id:3, dist:615,  lane: -safe1, kind:'TunnelFake', safeLane: safe1, done:false },
+        { id:4, dist:618,  lane: 0, kind:'LowBarrier', done:false },
+        { id:5, dist:1095, lane: -safe2, kind: (chap === 2 || chap === 5) ? 'TunnelFake' : 'WreckedCar', safeLane: safe2, done:false }
+      ];
+
+      // Chapter 4 Oncoming Reverse Trailer boss encounter (930m .. 1130m)
+      this.trailer = chap === 4 ? {
+        sweeps: [
+          { dist:965,  lane:0,  sirenHp:2, done:false },
+          { dist:1035, lane:-1, sirenHp:2, done:false },
+          { dist:1105, lane:1,  sirenHp:2, done:false }
+        ]
+      } : null;
+    },
+
+    getChestLayerSpec(ch, lIdx) {
+      if (ch.type === 'TrikeDock') return ['TrikeBundle'];
+      if (ch.type === 'PassengerBay') return [];
+      if (ch.type === 'BlackMachine' && lIdx === 2) {
+        const coreByChap = CHAPTERS[this.chapter].core || 'Motor';
+        if (ownsCore(coreByChap) || this.bag.countType(coreByChap) > 0) return ['Gear', 'Gear'];
+        return [coreByChap];
+      }
+      return CHESTS[ch.type].layers[lIdx];
+    },
+    getChestLayerCost(ch, lIdx) {
+      if (ch.type === 'TrikeDock') return 4.0;     // GDD Section 11: 停 4 秒吊入三轮专用大货捆
+      if (ch.type === 'PassengerBay') return 3.0;  // GDD Section 15: 进救援道停 3 秒接人
+      return [1.0, 2.0, 3.0][lIdx];
+    },
+    getChestMaxLayers(ch) {
+      return (ch.type === 'TrikeDock' || ch.type === 'PassengerBay') ? 1 : 3;
+    },
+
+    curSpeed() {
+      if (!this.running || this.settlingExit || this.stunTimer > 0 || this.activeChest) return 0;
+      let s = this.veh.speed;
+      if (this.sprintTimer > 0) s *= 1.25;
+      else if (this.slowTimer > 0) s *= 0.75;
+      if (this.maneuver === 'Brake') s *= 0.5;
+      return s;
+    },
+    totalAmmo() { return this.ammo + this.bag.countType('AmmoBox') * 2; },
+
+    saveMidRunSnap() {
+      if (!this.running || this.settlingExit) return;
+      try {
+        const snap = {
+          chapter: this.chapter, vehId: this.veh.id, tick: this.tick, dist: this.dist, fog: this.fog,
+          energy: this.energy, slowTimer: this.slowTimer, hp: this.hp, armor: this.armor, ammo: this.ammo,
+          lane: this.lane, seg2: this.seg2, seg3: this.seg3, passengerAboard: this.passengerAboard,
+          doneScatters: this.scatters.filter(s => s.done).map(s => s.id),
+          chestStates: this.chests.map(c => [c.id, c.layers, c.passed]),
+          deadEnemies: this.enemies.filter(e => e.done || e.hp <= 0).map(e => e.id),
+          doneObs: this.obstacles.filter(o => o.done).map(o => o.id),
+          bag: this.bag.toSnapshot()
+        };
+        localStorage.setItem(SNAP_KEY, JSON.stringify(snap));
+      } catch {}
+    },
+
+    restoreMidRunSnap(snap) {
+      profile.selectedVehicle = snap.vehId || 'Foot';
+      this.startRun(snap.chapter || 1);
+      this.tick = snap.tick || 0; this.dist = snap.dist || 0; this.fog = snap.fog ?? 4.0;
+      this.energy = snap.energy ?? 100; this.slowTimer = snap.slowTimer || 0;
+      this.hp = snap.hp ?? 3; this.armor = snap.armor ?? 0; this.ammo = snap.ammo ?? 6;
+      this.lane = this.fromLane = this.targetLane = this.visLane = snap.lane || 0;
+      this.seg2 = !!snap.seg2; this.seg3 = !!snap.seg3; this.passengerAboard = !!snap.passengerAboard;
+      const ds = new Set(snap.doneScatters || []);
+      this.scatters.forEach(s => { if (ds.has(s.id)) s.done = true; });
+      (snap.chestStates || []).forEach(([id, ly, pa]) => {
+        const c = this.chests.find(x => x.id === id); if (c) { c.layers = ly; c.passed = pa; }
+      });
+      const de = new Set(snap.deadEnemies || []);
+      this.enemies.forEach(e => { if (de.has(e.id)) { e.hp = 0; e.done = true; } });
+      const dob = new Set(snap.doneObs || []);
+      this.obstacles.forEach(o => { if (dob.has(o.id)) o.done = true; });
+      if (snap.bag) this.bag.fromSnapshot(snap.bag);
+    },
+
+    stepTick() {
+      if (!this.running) return;
+      const dt = FIXED_DT;
+
+      if (this.settlingExit) {
+        this.bag.latTimer = 0; this.bag.latAccel = 0; this.bag.liftId = -1;
+        this.bag.step(dt);
+        this.settleTicks--; this.tick++;
+        if (this.settleTicks <= 0) this.finishExtract(this.pendingExitM);
+        return;
+      }
+
+      if (this.hp <= 0) { this.finishFail('FailedHp'); return; }
+      if (this.fog <= 0) { this.fog = 0; this.finishFail('FailedFog'); return; }
+
+      if (this.radioTimer > 0) this.radioTimer -= dt;
+      if (this.shotBeamTimer > 0) this.shotBeamTimer -= dt;
+      if (this.shootCd > 0) this.shootCd = Math.max(0, this.shootCd - dt);
+      if (this.sprintCd > 0) this.sprintCd = Math.max(0, this.sprintCd - dt);
+      if (this.invulnTimer > 0) this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+      if (this.brakeCd > 0) this.brakeCd = Math.max(0, this.brakeCd - dt);
+
+      if (this.heldItem) {
+        this.heldTimer -= dt;
+        if (this.heldTimer <= 0) { this.heldItem.state = 'Lost'; this.heldItem = null; }
+      }
+      if (this.bandageTimer > 0) {
+        if (this.activeChest) this.bandageTimer = 0;
+        else {
+          this.bandageTimer -= dt;
+          if (this.bandageTimer <= 0) {
+            this.bandageTimer = 0;
+            if (this.hp < 3 && this.bag.consumeFirst('Bandage')) this.hp++;
+          }
+        }
+      }
+
+      if (this.stunTimer > 0) {
+        this.stunTimer = Math.max(0, this.stunTimer - dt);
+        this.fog -= dt;
+      } else if (this.activeChest) {
+        this.stepChestSearch(dt);
+      } else {
+        this.stepCruise(dt);
+      }
+
+      if (this.hp <= 0) { this.finishFail('FailedHp'); return; }
+      if (this.fog <= 0) { this.fog = 0; this.finishFail('FailedFog'); return; }
+
+      const prevImp = this.bag.impactCount;
+      this.bag.step(dt);
+      if (this.bag.impactCount > prevImp) sfx.play('thud');
+      if (this.bag.tippingPulse) sfx.play('clink');
+      if (this.fog > 0 && this.fog < 2.1) sfx.play('beep');
+
+      if (!this.seg2 && this.dist >= 400) {
+        if (this.far400 && this.targetLane === 1 && this.lane === 1) {
+          this.seg2 = true; sfx.play('horn');
+          if (this.chapter !== 5) { this.radioText = '越过 400m 收费口进入第二段（400 - 850m）！全部货物继续承担风险！'; this.radioTimer = 3.8; }
+        } else { this.dist = 400; this.beginSettle(400); }
+      } else if (this.seg2 && !this.seg3 && this.dist >= 850) {
+        if (this.far850 && this.targetLane === 1 && this.lane === 1) {
+          this.seg3 = true; sfx.play('horn');
+          if (this.chapter !== 5) { this.radioText = '越过 850m 收费口冲向 1350m 章节终点（+36废料+2齿轮）！'; this.radioTimer = 3.8; }
+        } else { this.dist = 850; this.beginSettle(850); }
+      } else if (this.seg3 && this.dist >= 1350) {
+        this.dist = 1350; this.beginSettle(1350);
+      }
+
+      if (this.tick % 90 === 0) this.saveMidRunSnap();
+      this.tick++;
+    },
+
+    stepCruise(dt) {
+      if (this.laneDur > 0) {
+        this.laneElapsed += dt;
+        const t = Math.min(1, this.laneElapsed / this.laneDur);
+        this.visLane = this.fromLane + (this.targetLane - this.fromLane) * t;
+        if (t >= 0.5) this.lane = this.targetLane;
+        if (t >= 1) {
+          this.lane = this.targetLane; this.fromLane = this.targetLane; this.visLane = this.targetLane;
+          this.laneDur = 0; this.laneElapsed = 0;
+          if (this.queuedLane !== 0) { const q = this.queuedLane; this.queuedLane = 0; this.startSwitch(q); }
+        }
+      }
+      if (this.maneuver !== 'None') {
+        this.manElapsed += dt;
+        if (this.manElapsed >= this.manDur) {
+          if (this.maneuver === 'Brake') this.brakeCd = 2.0;
+          this.maneuver = 'None'; this.manElapsed = 0;
+        }
+      }
+      const sprinting = this.sprintTimer > 0;
+      if (sprinting) this.sprintTimer = Math.max(0, this.sprintTimer - dt);
+
+      const prev = this.dist, dm = this.curSpeed() * dt;
+      this.dist += dm;
+
+      if (this.slowTimer > 0) {
+        this.slowTimer -= dt;
+        if (this.slowTimer <= 0) { this.slowTimer = 0; this.energy = Math.min(100, this.energy + 20); }
+      } else {
+        this.fog = Math.min(8.0, this.fog + dm / 40.0 + (sprinting ? 0.75 * dt : 0));
+        this.energy = Math.max(0, this.energy - (this.veh.drain / 100) * dm);
+        if (this.energy <= 0) { this.sprintTimer = 0; this.slowTimer = 5.0; }
+      }
+
+      if (this.chapter !== 5) {
+        if (prev < 305 && this.dist >= 305 && this.chapter === 1) {
+          this.radioText = '收音机（林禾）：“姐……你先别关尾灯，前方红色救援箱要 6 秒……”'; this.radioTimer = 4.5;
+        } else if (prev < 580 && this.dist >= 580) {
+          const tf = this.obstacles.find(o => o.kind === 'TunnelFake' && o.dist < 700);
+          if (tf) {
+            const dir = tf.safeLane < 0 ? '左道' : '右道';
+            this.radioText = profile.mailedSister
+              ? `林禾红尾灯亮起：“看见红光走${dir}连续地灯！别信白牌假广播！”`
+              : `隧道假广播正在呼喊你的名字！认准${dir}连续绿色地灯！`;
+            this.radioTimer = 4.5;
+          }
+        }
+      }
+
+      for (const sc of this.scatters) if (!sc.done && this.dist > sc.dist + this.veh.speed * 0.25 + 1.8) sc.done = true;
+
+      for (const en of this.enemies) {
+        if (!en.done && en.hp > 0 && prev < en.dist && this.dist >= en.dist) {
+          en.done = true;
+          if (this.lane === en.lane) {
+            if (en.type === 'CrossingDog') {
+              const jumped = !this.veh.heavy && this.maneuver === 'Jump' && this.manElapsed >= 0.1 && this.manElapsed <= 0.6;
+              if (jumped || this.maneuver === 'Brake') continue;
+            }
+            this.onHit('撞上拦路目标'); return;
+          }
+        }
+      }
+
+      if (this.trailer) {
+        for (const sw of this.trailer.sweeps) {
+          if (!sw.done && prev < sw.dist && this.dist >= sw.dist) {
+            sw.done = true;
+            if (this.lane === sw.lane) { this.onHit('被逆行拖车扫中'); return; }
+          }
+        }
+      }
+
+      for (const ob of this.obstacles) {
+        if (!ob.done && prev < ob.dist && this.dist >= ob.dist) {
+          ob.done = true;
+          if (this.lane === ob.lane) {
+            if (ob.kind === 'LowBarrier') {
+              if (!this.veh.heavy && this.maneuver === 'Jump' && this.manElapsed >= 0.1 && this.manElapsed <= 0.6) continue;
+              if (this.veh.heavy && this.maneuver === 'Jump' && this.armor > 0) { this.armor--; continue; }
+            } else if (ob.kind === 'OverheadBar') {
+              if (!this.veh.heavy && this.maneuver === 'Slide' && this.manElapsed <= 0.55) continue;
+            }
+            this.onHit(ob.kind === 'TunnelFake' ? '误入无地灯白牌假匝道撞上废车' : '撞上公路路障'); return;
+          }
+        }
+      }
+
+      const prevSec = 3.0 + (profile.upgMirror ? 1.0 : 0);
+      const prevDist = Math.max(22, this.veh.speed * prevSec);
+      this.approachChest = null;
+      let bestScore = 1e9;
+      for (const ch of this.chests) {
+        const maxL = this.getChestMaxLayers(ch);
+        if (ch.passed || ch.layers >= maxL) continue;
+        if (prev <= ch.dist && this.dist >= ch.dist) {
+          let guardAlive = ch.guardId > 0 && this.isEnemyAlive(ch.guardId);
+          // GDD Section 11: 电瓶车可花 10 点电量放电打开侧门绕过守卫
+          if (guardAlive && this.searchHeld && this.veh.id === 'EBike' && this.energy >= 10 && this.lane === ch.lane) {
+            this.energy -= 10;
+            const gEn = this.enemies.find(e => e.id === ch.guardId); if (gEn) { gEn.hp = 0; gEn.done = true; }
+            guardAlive = false;
+            showToast('电瓶车放电 (-10电量) 打开侧门绕过封条守卫！');
+          }
+          if (ch.type === 'PassengerBay' && this.bag.partitionCm < 24) {
+            if (!this.bag.trySetPartition(25)) {
+              ch.passed = true;
+              showToast('后备厢右侧 25cm 有货物阻挡，未能放倒座椅接人！');
+              continue;
+            }
+          }
+          if (this.searchHeld && this.lane === ch.lane && this.laneDur <= 0 && this.maneuver === 'None' && !guardAlive) {
+            this.dist = ch.dist; this.sprintTimer = 0; this.activeChest = ch;
+            this.layerProg = 0; this.stopAccum = 0; this.bag.liftId = -1;
+            return;
+          } else ch.passed = true;
+        } else if (ch.dist > this.dist && (ch.dist - this.dist) <= prevDist) {
+          const sc = (ch.dist - this.dist) + (ch.lane === this.lane ? 0 : 0.6);
+          if (sc < bestScore) { bestScore = sc; this.approachChest = ch; }
+        }
+      }
+    },
+
+    stepChestSearch(dt) {
+      this.fog -= dt; this.stopAccum += dt; this.lastStopSec = this.stopAccum;
+      const maxL = this.getChestMaxLayers(this.activeChest);
+      if (!this.searchHeld || this.activeChest.layers >= maxL) { this.leaveChest(); return; }
+      const need = this.getChestLayerCost(this.activeChest, this.activeChest.layers);
+      if (profile.autoAbort && this.layerProg <= 0.001 && this.fog <= need) {
+        this.searchHeld = false; this.leaveChest(); return;
+      }
+      this.layerProg += dt;
+      if (this.layerProg >= need - 1e-5) {
+        const lIdx = this.activeChest.layers++;
+        this.layerProg = 0;
+        sfx.play('layer');
+        if (this.activeChest.type === 'PassengerBay') {
+          this.passengerAboard = true;
+          showToast('失联乘客已上车！隔板升起（剩余宽度 63cm），护送至终点！');
+        } else {
+          const drops = this.getChestLayerSpec(this.activeChest, lIdx);
+          drops.forEach((id, i) => {
+            const sp = ITEMS[id];
+            const elongated = !sp.circle && Math.abs(sp.w - sp.h) >= 1.5;
+            const ang = (this.preFlip90 && elongated) ? Math.PI * 0.5 : 0;
+            const off = drops.length > 1 ? (i === 0 ? -1 : 1) * (sp.w * 0.55 + 0.8) : 0;
+            const tx = this.bag.clampDropX(sp, ang, this.searchDropX + off);
+            this.bag.lastDropX = tx;
+            const sy = this.bag.computeDropY(sp, ang, tx);
+            this.bag.spawn(`Ch${this.activeChest.id}:L${lIdx}:${i}`, id, tx, sy, ang, 'FreeFall', 0, -30);
+          });
+        }
+        this.preFlip90 = false;
+        if (this.activeChest.layers >= maxL) { this.searchHeld = false; this.leaveChest(); }
+      }
+    },
+
+    leaveChest() {
+      if (this.activeChest) {
+        this.activeChest.passed = true;
+        if (this.activeChest.pairId > 0) {
+          const p = this.chests.find(c => c.id === this.activeChest.pairId);
+          if (p) p.passed = true;
+        }
+      }
+      this.activeChest = null; this.layerProg = 0; this.stopAccum = 0;
+    },
+
+    onHit(reason) {
+      this.sprintTimer = 0; this.stunTimer = 1.0; this.totalHitSec += 1.0; this.bandageTimer = 0;
+      this.bag.liftId = -1; this.bag.applyBump(); sfx.play('hit');
+      if (this.invulnTimer <= 0) {
+        if (this.armor > 0) this.armor--; else this.hp--;
+        this.invulnTimer = 1.5;
+      }
+      this.radioText = `${reason}！停顿 1 秒，未固定货物弹起！`; this.radioTimer = 2.6;
+    },
+
+    beginSettle(exitM) {
+      clearRunSnap();
+      this.settlingExit = true; this.pendingExitM = exitM; this.settleTicks = 30;
+      this.searchHeld = false; this.activeChest = null; this.sprintTimer = 0;
+      if (this.heldItem) { this.heldItem.state = 'Lost'; this.heldItem = null; }
+    },
+
+    finishExtract(exitM) {
+      this.running = false; this.outcome = 'Extracted';
+      const bScrap = exitM >= 1345 ? 36 : (exitM >= 845 ? 18 : 8);
+      const bGear  = exitM >= 1345 ? 2  : (exitM >= 845 ? 1  : 0);
+      const retained = this.bag.evaluateRetained();
+      let totS = bScrap, totG = bGear, totM = 0;
+      const keptIds = [], notes = [];
+      for (const it of retained) {
+        if (it.spec.temp) continue;
+        keptIds.push(it.id);
+        totS += it.spec.scrap; totG += it.spec.gear; totM += it.spec.med;
+        if (it.id === 'Chain' && !profile.bicycleCrafted) { profile.hasChain = true; notes.push('带回核心件【链条】，可拼装自行车！'); }
+        if (it.id === 'Motor' && !profile.ebikeCrafted)   { profile.hasMotor = true; notes.push('带回核心件【轮毂电机】，可拼装电瓶车！'); }
+        if (it.id === 'RearAxle' && !profile.trikeCrafted){ profile.hasRearAxle = true; notes.push('带回核心件【三轮后桥】，可拼装货运三轮车！'); }
+        if (it.id === 'Engine' && !profile.vanCrafted)    { profile.hasEngine = true; notes.push('带回核心件【发动机】，可拼装面包车！'); }
+        if (it.id === 'RedTaillight') { profile.hasRedTaillight = true; notes.push('带回【红尾灯】，可在回声柜寄给妹妹林禾！'); }
+        if (it.id === 'RadioCoil')    { profile.hasRadioCoil = true; notes.push('带回【电台线圈】，可在回声柜寄给修理工老周！'); }
+        if (it.id === 'TrikeBundle')  { notes.push('三轮大货捆拆算：+30 废料、+2 齿轮！'); }
+      }
+      if (this.passengerAboard) {
+        profile.rescuedPassenger = true;
+        notes.push('成功接回【失联乘客】！车库已挂上故乡路牌并解锁专属车漆！');
+      }
+      let endingStory = '';
+      if (exitM >= 1345) {
+        if (this.chapter >= profile.unlockedChapter && profile.unlockedChapter < 5) {
+          profile.unlockedChapter++;
+          notes.push(`点亮章节路标！已开启【${CHAPTERS[profile.unlockedChapter].name}】！`);
+        }
+        if (this.chapter === 5) {
+          profile.endingReached = true;
+          endingStory = this.veh.id === 'Van'
+            ? '【终章重逢】隔离带对向亮起成排车灯。林遥刚关掉面包车引擎，妹妹林禾就敲响了车窗。镜头停在开场那把扳手上，旁边多了一杯还热着的水。'
+            : '【终章重逢】绿灯同时亮起，身侧第一次传来真实的发动机声。妹妹林禾从收费亭里跑出来抱住林遥——开场那把扳手旁，多了一杯还热着的水。';
+        }
+      }
+      profile.scrap += totS; profile.gears += totG; profile.medPacks += totM;
+      profile.totalRuns++; profile.totalExtractions++; profile.echoUnlocked = true;
+      saveProfile();
+      sfx.play('extract');
+      this.report = { ok:true, exitM, fog:this.fog, bScrap, bGear, totS, totG, totM, keptIds, notes, endingStory };
+      showSettlement();
+    },
+
+    finishFail(why) {
+      clearRunSnap();
+      this.running = false; this.outcome = why;
+      if (this.heldItem) { this.heldItem.state = 'Lost'; this.heldItem = null; }
+      let inG = 0, inS = 0;
+      for (const it of this.bag.items) {
+        if (this.bag.isSim(it) && it.x >= this.bag.leftInnerX && it.x <= this.bag.rightInnerX) {
+          inG += it.spec.gear; inS += it.spec.scrap;
+        }
+      }
+      const insG = inG > 0 ? 1 : 0, insS = insG > 0 ? 0 : Math.min(6, inS);
+      profile.gears += insG; profile.scrap += insS; profile.totalRuns++;
+      saveProfile(); sfx.play('hit');
+      const notes = [insG > 0 ? '失败保险：保住包内 1 枚齿轮。' : (insS > 0 ? `失败保险：保住包内 ${insS} 份废料。` : '包内无可保基础材料，已造车辆与库存永久保留。')];
+      const summary = why === 'FailedFog'
+        ? `黑雾追上（里程 ${Math.round(this.dist)}m）。最近一次停车耗时 ${this.lastStopSec.toFixed(1)}s，碰撞硬直损失 ${this.totalHitSec.toFixed(1)}s。`
+        : `护甲与生命耗尽（里程 ${Math.round(this.dist)}m）。累计碰撞硬直损失 ${this.totalHitSec.toFixed(1)}s。`;
+      this.report = { ok:false, why, summary, totS:insS, totG:insG, totM:0, keptIds:[], notes, endingStory:'' };
+      showSettlement();
+    },
+
+    isEnemyAlive(id) { const e = this.enemies.find(x => x.id === id); return !!(e && !e.done && e.hp > 0); },
+
+    swipeLane(delta) {
+      if (!this.running || this.settlingExit || this.activeChest || this.stunTimer > 0) return;
+      delta = delta < 0 ? -1 : 1;
+      if (!this.seg2 && this.dist >= 340 && this.dist < 400) {
+        if (delta > 0 && this.targetLane >= 0) { this.far400 = true; sfx.play('horn'); }
+        else if (delta < 0) this.far400 = false;
+      } else if (this.seg2 && !this.seg3 && this.dist >= 790 && this.dist < 850) {
+        if (delta > 0 && this.targetLane >= 0) { this.far850 = true; sfx.play('horn'); }
+        else if (delta < 0) this.far850 = false;
+      }
+      if (this.searchHeld && !this.activeChest) this.searchHeld = false;
+      if (this.laneDur > 0) { this.queuedLane = delta; return; }
+      this.startSwitch(delta);
+    },
+    startSwitch(delta) {
+      const next = Math.max(-1, Math.min(1, this.targetLane + delta));
+      if (next === this.targetLane) return;
+      const nowSec = this.tick * FIXED_DT, rapid = (nowSec - this.lastSwitchSec) < 0.70;
+      this.lastSwitchSec = nowSec;
+      this.fromLane = this.targetLane; this.targetLane = next;
+      this.laneElapsed = 0; this.laneDur = this.veh.switchSec;
+      this.bag.applyLaneInertia(delta, rapid);
+      sfx.play('scuff');
+    },
+    swipeVert(dir) {
+      if (!this.running || this.settlingExit || this.activeChest || this.stunTimer > 0 || this.maneuver !== 'None') return;
+      if (dir > 0) {
+        // CargoTrike up-swipe near TrikeDock auto-reserves ramp loading!
+        if (this.veh.id === 'CargoTrike' && this.approachChest && this.approachChest.type === 'TrikeDock') {
+          this.searchHeld = true; showToast('已放下三轮装卸板，到货台自动吊装大货捆！'); sfx.play('click'); return;
+        }
+        this.maneuver = 'Jump'; this.manElapsed = 0; this.manDur = 0.70; sfx.play('scuff');
+      } else if (this.veh.heavy) {
+        if (this.brakeCd <= 0) { this.maneuver = 'Brake'; this.manElapsed = 0; this.manDur = 0.80; sfx.play('scuff'); }
+      } else { this.maneuver = 'Slide'; this.manElapsed = 0; this.manDur = 0.65; sfx.play('scuff'); }
+    },
+    tryShoot() {
+      if (!this.running || this.activeChest || this.stunTimer > 0 || this.shootCd > 0) return;
+      let best = null, bd = 1e9, isSiren = false;
+      for (const en of this.enemies) {
+        if (en.done || en.hp <= 0 || en.lane !== this.lane) continue;
+        const ah = en.dist - this.dist;
+        if (ah >= -0.5 && ah <= 24 && ah < bd) { bd = ah; best = en; }
+      }
+      if (!best && this.trailer) {
+        for (const sw of this.trailer.sweeps) {
+          if (sw.done || sw.sirenHp <= 0) continue;
+          const ah = sw.dist - this.dist;
+          if (ah > 0 && ah <= 26 && ah < bd) { bd = ah; best = sw; isSiren = true; }
+        }
+      }
+      if (!best) return;
+      if (this.ammo <= 0) { if (!this.bag.consumeFirst('AmmoBox')) return; this.ammo += 2; }
+      this.ammo--;
+      if (this.ammo === 0 && this.bag.countType('AmmoBox') > 0 && this.bag.consumeFirst('AmmoBox')) this.ammo += 2;
+      this.shootCd = 0.30;
+      if (isSiren) {
+        best.sirenHp--;
+        if (best.sirenHp <= 0) {
+          best.done = true;
+          this.scatters.push({ id: 90 + Math.round(best.dist), dist: this.dist + 14, side: 1, item: 'Scrap6', done: false, tutorial: false });
+          showToast('击碎逆行拖车警灯！支路散件已敞开！');
+        }
+      } else {
+        best.hp--; if (best.hp <= 0) best.done = true;
+      }
+      this.shotBeamTimer = 0.16; this.shotTargetLane = best.lane; this.shotTargetDist = Math.max(2, bd);
+      sfx.play('shot');
+    },
+    trySprint() {
+      if (!this.running || this.activeChest || this.stunTimer > 0 || this.sprintTimer > 0 || this.sprintCd > 0 || this.slowTimer > 0 || this.energy < 25) return;
+      this.energy -= 20; this.sprintTimer = 2.0; this.sprintCd = 10.0; sfx.play('scuff');
+    },
+    trySupply() {
+      if (!this.running || (this.energy >= 99.9 && this.slowTimer <= 0)) return;
+      if (!this.bag.consumeFirst('SupplyBottle')) return;
+      this.slowTimer = 0; this.energy = Math.min(100, this.energy + 30); sfx.play('click');
+    },
+    tryBandage() {
+      if (!this.running || this.activeChest || this.stunTimer > 0 || this.bandageTimer > 0 || this.hp >= 3) return;
+      if (this.bag.countType('Bandage') <= 0) return;
+      this.bandageTimer = 2.0; sfx.play('click');
+    },
+    isScatterVisible(sc) {
+      if (!sc || sc.done || this.activeChest) return false;
+      const ah = sc.dist - this.dist, maxAh = Math.max(15, this.veh.speed * 1.25 * 1.8);
+      return ah <= maxAh && ah >= -Math.max(2.2, this.veh.speed * 0.25);
+    },
+    isSafeRearrange() {
+      if (this.activeChest || this.searchHeld || this.stunTimer > 0) return false;
+      const look = Math.max(8, this.curSpeed() * 1.0);
+      for (const o of this.obstacles) if (!o.done && o.dist >= this.dist && o.dist - this.dist <= look) return false;
+      for (const e of this.enemies) if (!e.done && e.hp > 0 && e.dist >= this.dist && e.dist - this.dist <= look) return false;
+      return (this.nextExitM() - this.dist) > look;
+    }
+  };
+
+  // =========================================================================
+  // 5. CANVAS RENDERER (3-Lane Highway + Vehicles + Inverted Rain + 2D Bag)
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const BAG_FLOOR_Y = 674, HORIZON_Y = 186, PLAYER_Y = 456, ROAD_BOT_Y = 716;
+
+  function getBagScale() { return Math.max(2.75, Math.min(6.15, 214 / Math.max(34, sim.bag.baseInnerW || 34))); }
+  function bagCmToScreen(xCm, yCm) { const sc = getBagScale(); return { x: REF_W * 0.5 + xCm * sc, y: BAG_FLOOR_Y - yCm * sc }; }
+  function screenToBagCm(sx, sy) { const sc = getBagScale(); return { x: (sx - REF_W * 0.5) / sc, y: (BAG_FLOOR_Y - sy) / sc }; }
+  function projectRoad(laneFloat, zMeters, heightMeters = 0) {
+    const zClamped = Math.max(-6.5, zMeters), persp = 11.0 / (11.0 + zClamped);
+    const yGround = HORIZON_Y + (PLAYER_Y - HORIZON_Y) * persp;
+    const x = REF_W * 0.5 + (laneFloat - sim.visLane * 0.18) * 74 * persp;
+    const y = yGround - heightMeters * 58 * persp;
+    return { x, y, scale: persp };
+  }
+
+  let scatterHandles = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null, strapArmed = false;
+  const gearPauseRect = { x: 446, y: 7, w: 34, h: 32 };
+  const ptr = {
+    active:false, intent:'none', startX:0, startY:0, prevX:0, prevY:0, curX:0, curY:0,
+    swipeDone:false, searchDownX:0, crossedMouth:false, lastMouthX:0, hoverTimer:0, flipUsed:false, carryVx:0,
+    rearrId:-1, rearrTimer:0, discardTimer:0, confirmDiscardId:-1
+  };
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, Math.abs(w)*0.5, Math.abs(h)*0.5);
+    ctx.beginPath(); ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr); ctx.arcTo(x, y, x + w, y, rr); ctx.closePath();
+  }
+  function drawGearShape(ctx, r) {
+    const teeth = 10; ctx.beginPath();
+    for (let i = 0; i < teeth * 4; i++) {
+      const ang = (i / (teeth * 4)) * Math.PI * 2, rad = (i % 4 < 2) ? r : r * 0.82;
+      const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  function renderFrame() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const targetW = Math.round(REF_W * dpr), targetH = Math.round(REF_H * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) { canvas.width = targetW; canvas.height = targetH; }
+    ctx.save(); ctx.scale(dpr, dpr);
+
+    // Chapter atmospheric sky tint
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, HORIZON_Y + 12);
+    if (sim.chapter === 2) { skyGrad.addColorStop(0, '#071015'); skyGrad.addColorStop(1, '#1f323b'); }
+    else if (sim.chapter === 3) { skyGrad.addColorStop(0, '#10222e'); skyGrad.addColorStop(0.7, '#2d4b5a'); skyGrad.addColorStop(1, '#587682'); }
+    else { skyGrad.addColorStop(0, '#102129'); skyGrad.addColorStop(0.52, '#2a3d42'); skyGrad.addColorStop(0.84, '#7d5b3b'); skyGrad.addColorStop(1, '#a9743f'); }
+    ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, REF_W, HORIZON_Y + 12);
+
+    ctx.fillStyle = '#1b2c33';
+    ctx.beginPath(); ctx.moveTo(0, HORIZON_Y + 4);
+    ctx.lineTo(0, 156); ctx.lineTo(118, 134); ctx.lineTo(232, 172); ctx.lineTo(368, 138); ctx.lineTo(490, 160); ctx.lineTo(490, HORIZON_Y + 4);
+    ctx.closePath(); ctx.fill();
+
+    // Parallel oncoming lights unlocked per completed chapter (GDD Section 01 & 13: 每打通一章对向车道多一组车灯)
+    const litHeadlights = Math.max(0, profile.unlockedChapter - 1) + (sim.chapter === 5 && sim.dist > 1100 ? 4 : 0);
+    for (let h = 0; h < litHeadlights; h++) {
+      const hx = 28 + h * 18, hy = HORIZON_Y - 2 + (h % 2) * 3;
+      ctx.fillStyle = '#ffe9a6';
+      ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx + 5, hy, 2.2, 0, Math.PI*2); ctx.fill();
+    }
+
+    ctx.fillStyle = '#243137'; ctx.fillRect(0, HORIZON_Y, REF_W, ROAD_BOT_Y - HORIZON_Y);
+    const pTopL = projectRoad(-1.62, 85), pTopR = projectRoad(1.62, 85);
+    const pBotL = projectRoad(-1.62, -5.2), pBotR = projectRoad(1.62, -5.2);
+    const roadGrad = ctx.createLinearGradient(0, HORIZON_Y, 0, ROAD_BOT_Y);
+    roadGrad.addColorStop(0, '#3a474f'); roadGrad.addColorStop(0.45, '#47555e'); roadGrad.addColorStop(1, '#37434b');
+    ctx.fillStyle = roadGrad;
+    ctx.beginPath(); ctx.moveTo(pTopL.x, pTopL.y); ctx.lineTo(pTopR.x, pTopR.y); ctx.lineTo(pBotR.x, pBotR.y); ctx.lineTo(pBotL.x, pBotL.y); ctx.closePath(); ctx.fill();
+
+    ctx.strokeStyle = '#d9b86c'; ctx.lineWidth = 2.6;
+    [-1.52, 1.52].forEach(side => {
+      const a = projectRoad(side, 82), b = projectRoad(side, -5.2);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    });
+    ctx.strokeStyle = '#6d7f89'; ctx.lineWidth = 3;
+    [-1.78, 1.78].forEach(side => {
+      const a = projectRoad(side, 80, 0.45), b = projectRoad(side, -5.2, 0.45);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    });
+
+    ctx.strokeStyle = 'rgba(225,235,240,0.82)';
+    const firstZ = Math.floor((sim.dist - 6) / 6.0) * 6.0;
+    for (let w = firstZ; w < sim.dist + 76; w += 6.0) {
+      const z0 = w - sim.dist, z1 = z0 + 2.6;
+      if (z1 < -5) continue;
+      [-0.5, 0.5].forEach(div => {
+        const a = projectRoad(div, Math.max(-5, z0)), b = projectRoad(div, z1);
+        ctx.lineWidth = Math.max(1.2, 2.8 * a.scale);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      });
+    }
+
+    // Chapter 3 Inverted Rain rising from ground (GDD Section 13: 雨滴从地上升起)
+    if (sim.chapter === 3) {
+      ctx.strokeStyle = 'rgba(170, 225, 245, 0.48)'; ctx.lineWidth = 1.4;
+      const tOff = (performance.now() * 0.09) % 140;
+      for (let i = 0; i < 24; i++) {
+        const rx = ((i * 53) % 440) + 25;
+        const ry = 480 - ((i * 37 + tOff) % 340);
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry - 14); ctx.stroke();
+      }
+    }
+
+    // Chapter 4 Oncoming Reverse Trailer headlight sweep & hull
+    if (sim.trailer) {
+      for (const sw of sim.trailer.sweeps) {
+        const rz = sw.dist - sim.dist;
+        if (!sw.done && rz > -2 && rz <= 60) {
+          const pNear = projectRoad(sw.lane, Math.max(0, rz - 22)), pFar = projectRoad(sw.lane, rz);
+          ctx.fillStyle = 'rgba(255, 215, 110, 0.24)';
+          ctx.beginPath();
+          ctx.moveTo(pFar.x - 16*pFar.scale, pFar.y); ctx.lineTo(pFar.x + 16*pFar.scale, pFar.y);
+          ctx.lineTo(pNear.x + 36*pNear.scale, pNear.y); ctx.lineTo(pNear.x - 36*pNear.scale, pNear.y);
+          ctx.closePath(); ctx.fill();
+          const w = 64 * pFar.scale, h = 62 * pFar.scale;
+          roundRect(ctx, pFar.x - w*0.5, pFar.y - h, w, h, 4); ctx.fillStyle = '#252f36'; ctx.fill();
+          ctx.fillStyle = '#fff2b2';
+          ctx.fillRect(pFar.x - w*0.38, pFar.y - h*0.28, 10*pFar.scale, 7*pFar.scale);
+          ctx.fillRect(pFar.x + w*0.22, pFar.y - h*0.28, 10*pFar.scale, 7*pFar.scale);
+          if (sw.sirenHp > 0) {
+            ctx.fillStyle = '#ff3b30';
+            ctx.fillRect(pFar.x - w*0.42, pFar.y - h - 7*pFar.scale, 12*pFar.scale, 6*pFar.scale);
+            ctx.fillStyle = '#3b9eff';
+            ctx.fillRect(pFar.x + w*0.18, pFar.y - h - 7*pFar.scale, 12*pFar.scale, 6*pFar.scale);
+          }
+        }
+      }
+    }
+
+    // Tollgate Gantries (400m, 850m, 1350m)
+    [400, 850, 1350].forEach(exitM => {
+      const rz = exitM - sim.dist;
+      if (rz < -3 || rz > 76) return;
+      const allGreen = exitM === 1350;
+      for (let ln = -1; ln <= 1; ln++) {
+        if (!allGreen && ln === 1) continue;
+        for (let s = 1; s <= 7; s++) {
+          const sz = rz - s * 4.2;
+          if (sz < 0 || sz > 74) continue;
+          [-0.36, 0.36].forEach(off => {
+            const p = projectRoad(ln + off, sz, 0.02);
+            ctx.fillStyle = '#2ecc71';
+            ctx.fillRect(p.x - 3*p.scale, p.y - 1.5, Math.max(2, 6*p.scale), Math.max(2, 3*p.scale));
+          });
+        }
+      }
+      const pL = projectRoad(-1.72, rz, 0), pR = projectRoad(1.72, rz, 0);
+      const pTopL2 = projectRoad(-1.72, rz, 3.8), pTopR2 = projectRoad(1.72, rz, 3.8);
+      const pw = Math.max(3, 12 * pL.scale);
+      ctx.fillStyle = '#4e5c64';
+      ctx.fillRect(pL.x - pw*0.5, pTopL2.y, pw, pL.y - pTopL2.y);
+      ctx.fillRect(pR.x - pw*0.5, pTopR2.y, pw, pR.y - pTopR2.y);
+      const ch = Math.max(6, 22 * pL.scale);
+      ctx.fillStyle = '#39464e';
+      ctx.fillRect(pTopL2.x - pw, pTopL2.y - ch*0.5, (pTopR2.x - pTopL2.x) + pw*2, ch);
+      for (let ln = -1; ln <= 1; ln++) {
+        const ps = projectRoad(ln, rz, 3.75), green = allGreen || ln <= 0;
+        ctx.fillStyle = green ? '#2ecc71' : '#f5a623';
+        const sw = Math.max(7, 24 * ps.scale), sh = Math.max(5, 15 * ps.scale);
+        roundRect(ctx, ps.x - sw*0.5, ps.y - sh*0.5, sw, sh, 3); ctx.fill();
+        ctx.fillStyle = '#072112'; ctx.font = `bold ${Math.max(8, Math.round(11 * ps.scale))}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(green ? '↓' : '→', ps.x, ps.y + 0.5);
+      }
+    });
+
+    // World Props
+    const drawList = [];
+    for (const ch of sim.chests) {
+      const rz = ch.dist - sim.dist;
+      if (ch.layers < sim.getChestMaxLayers(ch) && rz >= -1.5 && rz <= 68) drawList.push({ rz, kind:'chest', obj:ch });
+    }
+    for (const ob of sim.obstacles) { const rz = ob.dist - sim.dist; if (rz >= -2 && rz <= 68) drawList.push({ rz, kind:'obs', obj:ob }); }
+    for (const en of sim.enemies) { const rz = en.dist - sim.dist; if (!en.done && en.hp > 0 && rz >= -1.5 && rz <= 66) drawList.push({ rz, kind:'enemy', obj:en }); }
+    drawList.sort((a, b) => b.rz - a.rz);
+
+    for (const item of drawList) {
+      const rz = item.rz;
+      if (item.kind === 'chest') {
+        const ch = item.obj, p = projectRoad(ch.lane, Math.max(0.2, rz), 0);
+        const w = 48 * p.scale, h = 35 * p.scale, cDef = CHESTS[ch.type];
+        ctx.fillStyle = cDef.color; ctx.globalAlpha = 0.55;
+        ctx.fillRect(p.x - w*0.9, p.y + 3, w*1.8, Math.max(2, 4*p.scale)); ctx.globalAlpha = 1;
+        roundRect(ctx, p.x - w*0.5, p.y - h, w, h, 4*p.scale);
+        ctx.fillStyle = cDef.color; ctx.fill();
+        ctx.strokeStyle = '#eef4f7'; ctx.lineWidth = Math.max(1, 2*p.scale); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fillRect(p.x - w*0.48, p.y - h*0.76, w*0.96, Math.max(2, 4*p.scale));
+      } else if (item.kind === 'obs') {
+        const ob = item.obj, p = projectRoad(ob.lane, Math.max(0.2, rz), 0), w = 70 * p.scale;
+        if (ob.kind === 'LowBarrier') {
+          const h = 26 * p.scale;
+          ctx.fillStyle = '#e6a82e'; roundRect(ctx, p.x - w*0.5, p.y - h, w, h*0.62, 3); ctx.fill();
+        } else if (ob.kind === 'OverheadBar') {
+          const topY = p.y - 78 * p.scale, beamH = 20 * p.scale;
+          ctx.fillStyle = '#53626b';
+          ctx.fillRect(p.x - w*0.52, topY, 4*p.scale, p.y - topY); ctx.fillRect(p.x + w*0.48, topY, 4*p.scale, p.y - topY);
+          ctx.fillStyle = '#c94a38'; ctx.fillRect(p.x - w*0.54, topY, w*1.08, beamH);
+        } else {
+          const h = 48 * p.scale;
+          ctx.fillStyle = '#3e4a52'; roundRect(ctx, p.x - w*0.48, p.y - h, w*0.96, h, 5*p.scale); ctx.fill();
+          if (ob.kind === 'TunnelFake') {
+            ctx.fillStyle = '#eef3f6'; ctx.fillRect(p.x - w*0.45, p.y - h*1.72, w*0.9, 16*p.scale);
+            for (let s = 1; s <= 7; s++) {
+              const sz = rz - s * 3.5;
+              if (sz > 0) {
+                const sp = projectRoad(ob.safeLane, sz, 0.02);
+                ctx.fillStyle = '#2ecc71'; ctx.fillRect(sp.x - 5*sp.scale, sp.y - 2, 10*sp.scale, 4*sp.scale);
+              }
+            }
+            if (profile.mailedSister) {
+              const rp = projectRoad(ob.safeLane, Math.max(1, rz - 10), 0);
+              const rg = ctx.createRadialGradient(rp.x, rp.y - 18*rp.scale, 2, rp.x, rp.y - 18*rp.scale, 42*rp.scale);
+              rg.addColorStop(0, 'rgba(255,55,48,0.92)'); rg.addColorStop(1, 'rgba(255,55,48,0)');
+              ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(rp.x, rp.y - 18*rp.scale, 42*rp.scale, 0, Math.PI*2); ctx.fill();
+            }
+          }
+        }
+      } else if (item.kind === 'enemy') {
+        const en = item.obj, p = projectRoad(en.lane, Math.max(0.2, rz), 0), s = p.scale;
+        if (en.type === 'CrossingDog') {
+          ctx.fillStyle = 'rgba(232,76,61,0.35)'; ctx.fillRect(p.x - 42*s, p.y - 4, 84*s, 7*s);
+          ctx.fillStyle = '#7d3c2d'; roundRect(ctx, p.x - 22*s, p.y - 24*s, 44*s, 20*s, 5*s); ctx.fill();
+        } else if (en.type === 'ChestWarden') {
+          ctx.fillStyle = '#4f2228'; roundRect(ctx, p.x - 20*s, p.y - 72*s, 40*s, 72*s, 6*s); ctx.fill();
+          ctx.fillStyle = '#e06d22'; roundRect(ctx, p.x - 23*s, p.y - 54*s, 46*s, 40*s, 4*s); ctx.fill();
+          for (let k = 0; k < en.hp; k++) { ctx.fillStyle = '#ffd166'; ctx.fillRect(p.x + (k - 1)*12*s - 4*s, p.y - 84*s, 8*s, 8*s); }
+        } else {
+          ctx.fillStyle = '#1f2a30'; roundRect(ctx, p.x - 16*s, p.y - 68*s, 32*s, 68*s, 6*s); ctx.fill();
+          ctx.strokeStyle = '#e84c3d'; ctx.lineWidth = Math.max(1, 2*s); ctx.strokeRect(p.x - 18*s, p.y - 70*s, 36*s, 72*s);
+        }
+      }
+    }
+
+    // Player Avatar (Foot / Bicycle / EBike / CargoTrike / Van) right at PLAYER_Y = 456 above bag mouth!
+    const pAv = projectRoad(sim.visLane, 0, 0);
+    let jumpPx = 0, squat = 1;
+    if (sim.maneuver === 'Jump') jumpPx = Math.sin((sim.manElapsed / Math.max(0.1, sim.manDur)) * Math.PI) * 32;
+    else if (sim.maneuver === 'Slide') squat = 0.58;
+
+    if (sim.shotBeamTimer > 0) {
+      const pt = projectRoad(sim.shotTargetLane, sim.shotTargetDist, 0.8);
+      ctx.strokeStyle = '#ffe47a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pAv.x + 8, pAv.y - 44 - jumpPx); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.translate(pAv.x, pAv.y - jumpPx);
+    ctx.scale(1, squat);
+    if (sim.veh.id === 'Van') {
+      ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(0, 2, 38, 9, 0, 0, Math.PI*2); ctx.fill();
+      roundRect(ctx, -34, -68, 68, 64, 8);
+      ctx.fillStyle = profile.rescuedPassenger ? '#cbe4d8' : '#d7e0e4'; ctx.fill();
+      ctx.fillStyle = '#f27d21'; ctx.fillRect(-34, -34, 68, 10);
+      roundRect(ctx, -26, -60, 52, 22, 4); ctx.fillStyle = '#1d313a'; ctx.fill();
+      ctx.fillStyle = '#ff3b30'; ctx.fillRect(-30, -20, 11, 7); ctx.fillRect(19, -20, 11, 7);
+    } else if (sim.veh.id === 'CargoTrike') {
+      ctx.fillStyle = 'rgba(0,0,0,0.36)'; ctx.beginPath(); ctx.ellipse(0, 2, 34, 8, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#182026'; roundRect(ctx, -28, -22, 7, 22, 3); ctx.fill(); roundRect(ctx, 21, -22, 7, 22, 3); ctx.fill();
+      roundRect(ctx, -24, -44, 48, 28, 4); ctx.fillStyle = '#436b64'; ctx.fill();
+      ctx.strokeStyle = '#df9e4b'; ctx.lineWidth = 2; ctx.stroke();
+      roundRect(ctx, -13, -72, 26, 30, 6); ctx.fillStyle = '#f27d21'; ctx.fill();
+      ctx.fillStyle = '#f1f6f9'; ctx.fillRect(-13, -58, 26, 4);
+      ctx.fillStyle = '#182024'; ctx.beginPath(); ctx.arc(0, -80, 8.5, 0, Math.PI*2); ctx.fill();
+    } else {
+      const stride = sim.curSpeed() > 0.2 ? Math.sin(sim.dist * 2.4) : 0;
+      ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(0, 2, 20, 6.5, 0, 0, Math.PI*2); ctx.fill();
+      if (sim.veh.id === 'Bicycle' || sim.veh.id === 'EBike') {
+        ctx.fillStyle = '#182026'; roundRect(ctx, -4, -32, 8, 32, 3); ctx.fill();
+        ctx.strokeStyle = sim.veh.id === 'EBike' ? '#3a7ca5' : '#2e756d'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, -45); ctx.moveTo(-16, -52); ctx.lineTo(16, -52); ctx.stroke();
+        if (profile.hasRedTaillight && !profile.mailedSister) {
+          ctx.fillStyle = '#ff3b30'; ctx.beginPath(); ctx.arc(0, -30, 4, 0, Math.PI*2); ctx.fill();
+        }
+      }
+      ctx.fillStyle = '#1f2d36';
+      roundRect(ctx, -10, -32 + stride*4.5, 8.5, 28, 4); ctx.fill();
+      roundRect(ctx, 1.5, -32 - stride*4.5, 8.5, 28, 4); ctx.fill();
+      roundRect(ctx, -15, -64, 30, 34, 6.5); ctx.fillStyle = '#f27d21'; ctx.fill();
+      ctx.fillStyle = '#f1f6f9'; ctx.fillRect(-15, -50, 30, 4.5); ctx.fillRect(-14, -39, 28, 3);
+      ctx.fillStyle = '#f27d21';
+      roundRect(ctx, -21, -61 - stride*3.5, 6.5, 22, 3); ctx.fill();
+      roundRect(ctx, 14.5, -61 + stride*3.5, 6.5, 22, 3); ctx.fill();
+      roundRect(ctx, -10, -60, 20, 22, 4); ctx.fillStyle = '#284542'; ctx.fill();
+      ctx.strokeStyle = '#df9e4b'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#182024'; ctx.beginPath(); ctx.arc(0, -73, 9.2, 0, Math.PI*2); ctx.fill();
+      ctx.fillRect(-2.5, -70, 5, 10);
+    }
+    ctx.restore();
+
+    const fogUrgency = Math.max(0, Math.min(1, (3.6 - sim.fog) / 3.2));
+    if (fogUrgency > 0.02) {
+      const vg = ctx.createRadialGradient(REF_W*0.5, 330, 110, REF_W*0.5, 420, 390);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(6,10,13,${(0.72 * fogUrgency).toFixed(2)})`);
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, REF_W, ROAD_BOT_Y);
+    }
+
+    // Top Status Bar & Rearview Mirror
+    ctx.fillStyle = 'rgba(11, 30, 37, 0.94)'; ctx.fillRect(0, 0, REF_W, 46);
+    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f1f6f8';
+    const segTitle = sim.seg3 ? '第三段' : (sim.seg2 ? '第二段' : '第一段');
+    ctx.fillText(`${CHAPTERS[sim.chapter].tab} · ${segTitle}`, 14, 23);
+
+    const hearts = '♥'.repeat(Math.max(0, sim.hp)) + '♡'.repeat(Math.max(0, 3 - sim.hp));
+    const shield = sim.armor > 0 ? ` 🛡${sim.armor}` : '';
+    const rAmmo = sim.bag.countType('AmmoBox') * 2;
+    ctx.fillStyle = '#e2a44c'; ctx.textAlign = 'center';
+    ctx.fillText(`${hearts}${shield}   🔫 ${rAmmo > 0 ? `${sim.ammo}+${rAmmo}` : sim.ammo}`, 232, 23);
+
+    const remExit = Math.max(0, Math.ceil(sim.nextExitM() - sim.dist));
+    ctx.fillStyle = '#6fd9c5'; ctx.textAlign = 'right';
+    ctx.fillText(`出口 ${remExit} m`, 436, 23);
+
+    roundRect(ctx, gearPauseRect.x, gearPauseRect.y, gearPauseRect.w, gearPauseRect.h, 7);
+    ctx.fillStyle = '#193844'; ctx.fill();
+    ctx.fillStyle = '#f1f6f8'; ctx.textAlign = 'center'; ctx.font = '15px sans-serif';
+    ctx.fillText('⚙', gearPauseRect.x + 17, gearPauseRect.y + 16);
+
+    const fogDanger = sim.fog < 2.0;
+    roundRect(ctx, REF_W*0.5 - 104, 54, 208, 42, 21);
+    ctx.fillStyle = fogDanger ? (Math.floor(performance.now() / 160) % 2 ? '#8f241e' : '#5e1916') : 'rgba(18, 43, 52, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = fogDanger ? '#ff8577' : 'rgba(226,164,76,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = fogDanger ? '#ffffff' : '#ffd166';
+    ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`雾到 ${formatFog(sim.fog)} 秒`, REF_W*0.5, 75);
+
+    if (sim.radioTimer > 0 && sim.radioText) {
+      roundRect(ctx, 16, 102, REF_W - 32, 28, 8);
+      ctx.fillStyle = 'rgba(10, 24, 30, 0.89)'; ctx.fill();
+      ctx.fillStyle = '#ffe09e'; ctx.font = '11.5px sans-serif';
+      ctx.fillText(sim.radioText, REF_W*0.5, 116);
+    }
+
+    // Exit Dual Overhead Signboards (60m before 400m or 850m)
+    const near400 = !sim.seg2 && sim.dist >= 340 && sim.dist < 400;
+    const near850 = sim.seg2 && !sim.seg3 && sim.dist >= 790 && sim.dist < 850;
+    const showExitSigns = near400 || near850;
+    if (showExitSigns) {
+      roundRect(ctx, 14, 136, 224, 52, 9); ctx.fillStyle = 'rgba(22, 89, 58, 0.95)'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('↓ 左/中道：绿灯撤离入库', 126, 153);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#bfefd3';
+      ctx.fillText(near400 ? '站点保底奖励 +8 废料' : '站点奖励 +18 废料、+1 齿轮', 126, 173);
+
+      const armed = (near400 ? sim.far400 : sim.far850) && sim.targetLane === 1;
+      roundRect(ctx, 252, 136, 224, 52, 9);
+      ctx.fillStyle = armed ? '#f27d21' : 'rgba(107, 69, 24, 0.95)'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(armed ? '✓ 已确认右道继续远行！' : '→ 右划右道：继续远行', 364, 153);
+      ctx.font = '11px sans-serif'; ctx.fillStyle = '#ffe8bd';
+      ctx.fillText(near400 ? '再跑 450m 探机件箱与封条箱' : '再跑 500m 冲 1350m 章节终点', 364, 173);
+    }
+
+    // Chest Search Card
+    chestFlipRect = null;
+    const ch = sim.activeChest || sim.approachChest;
+    if (ch && !showExitSigns) {
+      const cDef = CHESTS[ch.type], maxL = sim.getChestMaxLayers(ch);
+      const locked = ch.guardId > 0 && sim.isEnemyAlive(ch.guardId);
+      roundRect(ctx, 22, 136, 446, 102, 11);
+      ctx.fillStyle = 'rgba(11, 28, 35, 0.94)'; ctx.fill();
+      ctx.strokeStyle = cDef.color; ctx.lineWidth = 1.6; ctx.stroke();
+
+      roundRect(ctx, 30, 145, 7, 84, 3); ctx.fillStyle = cDef.color; ctx.fill();
+      ctx.textAlign = 'left'; ctx.fillStyle = '#f1f6f8'; ctx.font = 'bold 14px sans-serif';
+      const laneName = ch.lane < 0 ? '左道' : ch.lane > 0 ? '右道' : '中道';
+      let extraNurse = '';
+      if (ch.type === 'WhiteMedical' && profile.mailedNurse) extraNurse = ' · 距下个补给箱 ~140m';
+      ctx.fillText((sim.activeChest ? `${cDef.title} · 进行中` : `${cDef.title} (${laneName} ${Math.max(0, Math.round(ch.dist - sim.dist))}m)`) + extraNurse, 46, 156);
+
+      ctx.font = '11.5px sans-serif';
+      if (locked) {
+        ctx.fillStyle = '#ff9b8f';
+        ctx.fillText(sim.veh.id === 'EBike' ? '封条锁定！可打 3 发击倒守卫，或按住搜箱耗 10 电量放电开侧门' : '封条锁定！进箱线前需射击 3 发击倒守箱员解除封条', 46, 180);
+      } else if (ch.type === 'PassengerBay') {
+        ctx.fillStyle = '#8ff0c8';
+        ctx.fillText('停靠 3 秒接上失联乘客（需后备厢右侧 25cm 无货物阻挡）', 46, 180);
+      } else if (ch.type === 'TrikeDock') {
+        ctx.fillStyle = '#ffd699';
+        ctx.fillText('停靠 4 秒吊入 38×19cm 三轮专用大货捆（撤离拆 30 废料 + 2 齿轮）', 46, 180);
+      } else {
+        ctx.fillStyle = '#a8bec7';
+        const lStr = [0,1,2].map(i => {
+          const mark = ch.layers > i ? '✓' : (ch.layers === i ? '▶' : '·');
+          const cost = i === 0 ? '1s' : (i === 1 ? '+2s' : '+3s');
+          const spId = sim.getChestLayerSpec(ch, i)[0];
+          return `${mark}${cost}:${ITEMS[spId].short}`;
+        }).join('   ');
+        ctx.fillText(lStr, 46, 178);
+        ctx.fillStyle = '#7f98a3';
+        ctx.fillText('松手当帧起步；按住搜箱键左右滑可瞄准落点', 46, 196);
+      }
+
+      roundRect(ctx, 46, 212, 290, 12, 6); ctx.fillStyle = '#07151a'; ctx.fill();
+      if (sim.activeChest && ch.layers < maxL) {
+        const ratio = Math.min(1, sim.layerProg / sim.getChestLayerCost(ch, ch.layers));
+        roundRect(ctx, 46, 212, Math.max(8, 290 * ratio), 12, 6); ctx.fillStyle = '#e2a44c'; ctx.fill();
+      }
+
+      const remCost = ch.layers < maxL ? Math.max(0, sim.getChestLayerCost(ch, ch.layers) - sim.layerProg) : 0;
+      const afterH = sim.fog - remCost;
+      roundRect(ctx, 350, 146, 106, 36, 8);
+      ctx.fillStyle = afterH >= 1.0 ? '#2ecc71' : (afterH > 0 ? '#e2a44c' : '#e84c3d'); ctx.fill();
+      ctx.fillStyle = '#081b14'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(afterH >= 1.0 ? `✓ 余 ${formatFog(afterH)}s` : (afterH > 0 ? `! 险余 ${formatFog(afterH)}s` : '× 雾将追上'), 403, 164);
+
+      if (ch.layers < maxL) {
+        const nextIds = sim.getChestLayerSpec(ch, ch.layers);
+        if (nextIds.length) {
+          const nextSpec = ITEMS[nextIds[0]];
+          if (!nextSpec.circle && Math.abs(nextSpec.w - nextSpec.h) >= 1.5) {
+            chestFlipRect = { x: 350, y: 190, w: 106, h: 34 };
+            roundRect(ctx, 350, 190, 106, 34, 8); ctx.fillStyle = '#193844'; ctx.fill();
+            ctx.fillStyle = '#6fd9c5'; ctx.font = 'bold 11.5px sans-serif';
+            ctx.fillText(sim.preFlip90 ? '朝向:竖立90°' : '朝向:平放0°', 403, 207);
+          }
+        }
+      }
+    }
+
+    // Roadside Scatter Handles
+    scatterHandles = [];
+    for (const scObj of sim.scatters) {
+      if (!sim.isScatterVisible(scObj)) continue;
+      const maxAh = Math.max(15, sim.veh.speed * 1.25 * 1.8);
+      const u = 1 - Math.max(0, Math.min(1, (scObj.dist - sim.dist) / maxAh));
+      const hx = scObj.side < 0 ? (78 - 22 * u) : (REF_W - 78 + 22 * u);
+      const hy = 258 + 125 * u;
+      const sp = ITEMS[scObj.item];
+      scatterHandles.push({ id: scObj.id, x: hx, y: hy, r: 39 });
+
+      if (scObj.tutorial) {
+        ctx.save(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(hx + 22, hy + 24);
+        ctx.quadraticCurveTo(hx + 45, BAG_FLOOR_Y - 195, REF_W*0.5 - 38, BAG_FLOOR_Y - 182); ctx.stroke(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(hx, hy, 37, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(12, 29, 36, 0.92)'; ctx.fill();
+      ctx.strokeStyle = '#f0c46c'; ctx.lineWidth = 2.6; ctx.stroke();
+      roundRect(ctx, hx - 18, hy - 19, 36, 22, 5); ctx.fillStyle = sp.fill; ctx.fill();
+      ctx.fillStyle = sp.acc; ctx.fillRect(hx - 14, hy - 16, 28, 4);
+      ctx.fillStyle = '#f1f6f8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(sp.short, hx, hy + 18);
+    }
+
+    // 2D Open-Top Physics Backpack Cross-Section
+    const sc = getBagScale();
+    const innerWPx = sim.bag.baseInnerW * sc, baseHPx = sim.bag.baseWallH * sc, bonusHPx = sim.bag.bonusWallH * sc;
+    const effHPx = baseHPx + bonusHPx, wtPx = Math.max(6, sim.bag.wallThick * sc);
+    const bagLeftPx = REF_W * 0.5 - innerWPx * 0.5, bagTopPx = BAG_FLOOR_Y - effHPx;
+
+    ctx.fillStyle = 'rgba(8, 21, 27, 0.83)';
+    ctx.fillRect(bagLeftPx, bagTopPx, innerWPx, effHPx);
+
+    // Van passenger seat partition (25cm on right side -> 63cm remaining!)
+    if (sim.bag.partitionCm > 0.5) {
+      const partPx = sim.bag.partitionCm * sc;
+      ctx.fillStyle = sim.passengerAboard ? 'rgba(46, 168, 126, 0.35)' : 'rgba(62, 86, 97, 0.55)';
+      ctx.fillRect(bagLeftPx + innerWPx - partPx, bagTopPx, partPx, effHPx);
+      ctx.fillStyle = '#df9e4b';
+      ctx.fillRect(bagLeftPx + innerWPx - partPx - 3, bagTopPx, 3, effHPx);
+      ctx.fillStyle = '#bfe8d8'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(sim.passengerAboard ? '乘客已入座' : '预留座位25cm', bagLeftPx + innerWPx - partPx*0.5, bagTopPx + effHPx*0.5);
+    }
+
+    ctx.save(); ctx.strokeStyle = 'rgba(226, 164, 76, 0.50)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(bagLeftPx - 12, bagTopPx); ctx.lineTo(bagLeftPx + innerWPx + 12, bagTopPx); ctx.stroke(); ctx.restore();
+
+    ctx.fillStyle = '#df9e4b';
+    ctx.fillRect(bagLeftPx - wtPx, BAG_FLOOR_Y - baseHPx, wtPx, baseHPx + wtPx);
+    ctx.fillRect(bagLeftPx + innerWPx, BAG_FLOOR_Y - baseHPx, wtPx, baseHPx + wtPx);
+    ctx.fillRect(bagLeftPx - wtPx, BAG_FLOOR_Y, innerWPx + wtPx * 2, wtPx);
+    if (bonusHPx > 0.5) {
+      ctx.fillStyle = '#6fd9c5';
+      ctx.fillRect(bagLeftPx - wtPx, bagTopPx, wtPx, bonusHPx);
+      ctx.fillRect(bagLeftPx + innerWPx, bagTopPx, wtPx, bonusHPx);
+    }
+
+    const balMidPx = REF_W * 0.5 - (sim.bag.partitionCm * 0.5 * sc);
+    const balX = balMidPx + sim.bag.balanceNorm * ((innerWPx - sim.bag.partitionCm * sc) * 0.42);
+    ctx.fillStyle = '#6fd9c5';
+    ctx.beginPath(); ctx.moveTo(balX, BAG_FLOOR_Y + wtPx + 1); ctx.lineTo(balX - 6, BAG_FLOOR_Y + wtPx + 8); ctx.lineTo(balX + 6, BAG_FLOOR_Y + wtPx + 8); ctx.closePath(); ctx.fill();
+
+    const draggingHeld = ptr.intent === 'dragHeld' && sim.heldItem;
+    if (draggingHeld || sim.activeChest || sim.searchHeld) {
+      const gxCm = draggingHeld
+        ? Math.max(sim.bag.leftInnerX + 1.5, Math.min(sim.bag.rightInnerX - 1.5, screenToBagCm(ptr.curX, ptr.curY).x))
+        : sim.searchDropX;
+      const gp = bagCmToScreen(gxCm, 0);
+      ctx.save(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.4; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(gp.x, bagTopPx - 28); ctx.lineTo(gp.x, BAG_FLOOR_Y - 4); ctx.stroke(); ctx.restore();
+      if (draggingHeld) {
+        const sp = sim.heldItem.spec;
+        ctx.save(); ctx.translate(gp.x, bagTopPx - 22); ctx.rotate(-sim.heldAngle); ctx.globalAlpha = 0.74;
+        ctx.fillStyle = sp.fill; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+        if (sp.circle) drawGearShape(ctx, sp.w * 0.5 * sc);
+        else { roundRect(ctx, -sp.w*0.5*sc, -sp.h*0.5*sc, sp.w*sc, sp.h*sc, 4); ctx.fill(); ctx.stroke(); }
+        ctx.restore();
+      }
+    }
+
+    for (const it of sim.bag.items) {
+      if (it.state === 'Lost' || it.state === 'Held') continue;
+      const p = bagCmToScreen(it.x, it.y), wPx = it.spec.w * sc, hPx = it.spec.h * sc;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-it.angle);
+      let outline = null;
+      if (it.state === 'SlidingOut') outline = (Math.floor(performance.now() / 110) % 2) ? '#e84c3d' : '#ffd166';
+      else if (it.tipping) outline = (Math.floor(performance.now() / 120) % 2) ? '#e84c3d' : '#e2a44c';
+      else if (it.protruding) outline = '#f5a623';
+      else if (it.isStrapped) outline = '#f27d21';
+
+      ctx.fillStyle = it.spec.fill; ctx.strokeStyle = outline || 'rgba(255,255,255,0.22)'; ctx.lineWidth = outline ? 3.0 : 1.2;
+      if (it.spec.circle) {
+        drawGearShape(ctx, wPx * 0.5);
+        ctx.fillStyle = it.spec.acc; ctx.beginPath(); ctx.arc(0, 0, wPx * 0.17, 0, Math.PI*2); ctx.fill();
+      } else {
+        roundRect(ctx, -wPx*0.5, -hPx*0.5, wPx, hPx, Math.min(5, hPx*0.22)); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = it.spec.acc; ctx.fillRect(-wPx*0.40, -hPx*0.38, wPx*0.80, Math.max(2, hPx*0.14));
+      }
+      if (it.isStrapped) {
+        ctx.strokeStyle = '#f27d21'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(-wPx*0.45, -hPx*0.45); ctx.lineTo(wPx*0.45, hPx*0.45); ctx.moveTo(wPx*0.45, -hPx*0.45); ctx.lineTo(-wPx*0.45, hPx*0.45); ctx.stroke();
+      }
+      ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.max(8.5, Math.min(11.5, Math.round(Math.min(wPx, hPx) * 0.35)))}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(it.spec.short, 0, 1);
+      ctx.restore();
+
+      if (it.state === 'SlidingOut') {
+        roundRect(ctx, p.x - 48, p.y - hPx*0.5 - 24, 96, 20, 6);
+        ctx.fillStyle = '#e84c3d'; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`点住捞回 ${it.rescueTimer.toFixed(1)}s`, p.x, p.y - hPx*0.5 - 14);
+      }
+    }
+
+    strapBtnRect = null;
+    if (sim.bag.strapsBuckled) {
+      strapBtnRect = { x: bagLeftPx + innerWPx - 72, y: bagTopPx - 30, w: 88, h: 26 };
+      roundRect(ctx, strapBtnRect.x, strapBtnRect.y, strapBtnRect.w, strapBtnRect.h, 7);
+      ctx.fillStyle = sim.bag.strappedId >= 0 ? '#2ecc71' : (strapArmed ? '#e84c3d' : '#f27d21'); ctx.fill();
+      ctx.fillStyle = '#091b16'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(sim.bag.strappedId >= 0 ? '🔒已绑牢1/1' : (strapArmed ? '点货物锁死' : '扣带锁定'), strapBtnRect.x + 44, strapBtnRect.y + 13);
+    }
+
+    const effW = Math.round(sim.bag.rightInnerX - sim.bag.leftInnerX), effH = Math.round(sim.bag.effWallH);
+    ctx.fillStyle = '#9bb2bc'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(
+      strapArmed ? '请点击包内一件接触货堆的货物将其固定！' : `${sim.veh.bagTitle} (${effW}×${effH}cm) · ${sim.isSafeRearrange() ? '直路按住货物 0.18s 可提起重排' : '临近路况锁定包内整理'}`,
+      REF_W * 0.5, BAG_FLOOR_Y + wtPx + 20
+    );
+
+    // Bottom Control Strip
+    ctx.fillStyle = 'rgba(11, 30, 37, 0.96)'; ctx.fillRect(0, ROAD_BOT_Y, REF_W, REF_H - ROAD_BOT_Y);
+    roundRect(ctx, 18, 728, 454, 13, 6.5); ctx.fillStyle = '#193844'; ctx.fill();
+    const eRatio = Math.max(0, Math.min(1, sim.energy / 100));
+    if (eRatio > 0.01 || sim.slowTimer > 0) {
+      roundRect(ctx, 18, 728, Math.max(12, 454 * (sim.slowTimer > 0 ? (1 - sim.slowTimer / 5) : eRatio)), 13, 6.5);
+      ctx.fillStyle = sim.slowTimer > 0 ? '#e2a44c' : (sim.energy < 25 ? '#e84c3d' : '#58d6a3'); ctx.fill();
+    }
+    ctx.fillStyle = '#eef5f7'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(sim.slowTimer > 0 ? `缓行恢复中 (${sim.slowTimer.toFixed(1)}s)` : `${sim.veh.energyLbl} ${Math.ceil(sim.energy)}/100`, 466, 734.5);
+
+    const bottles = sim.bag.countType('SupplyBottle'), bandages = sim.bag.countType('Bandage');
+    const showSearch = !!(sim.activeChest || sim.approachChest);
+    const showBandage = !showSearch && bandages > 0 && sim.hp < 3;
+    let hasTarget = false;
+    for (const en of sim.enemies) if (!en.done && en.hp > 0 && en.lane === sim.lane && (en.dist - sim.dist) >= -0.5 && (en.dist - sim.dist) <= 24) { hasTarget = true; break; }
+    if (!hasTarget && sim.trailer) {
+      for (const sw of sim.trailer.sweeps) if (!sw.done && sw.sirenHp > 0 && (sw.dist - sim.dist) > 0 && (sw.dist - sim.dist) <= 26) { hasTarget = true; break; }
+    }
+
+    const defs = [
+      { id:'supply', title:`补给(${bottles})`, sub:'+30', bg:'#14303a', fg:'#6fd9c5' },
+      { id:'sprint', title: sim.sprintTimer > 0 ? '冲刺中' : (sim.sprintCd > 0 ? `冷却 ${Math.ceil(sim.sprintCd)}s` : '冲刺'), sub:'1.25×', bg: sim.sprintTimer > 0 ? '#f27d21' : '#14303a', fg:'#f1f6f8' }
+    ];
+    if (showSearch) {
+      const cObj = sim.activeChest || sim.approachChest;
+      const lck = cObj && cObj.guardId > 0 && sim.isEnemyAlive(cObj.guardId) && !(sim.veh.id === 'EBike' && sim.energy >= 10);
+      defs.push({
+        id:'search',
+        title: lck ? '封条锁定' : (sim.activeChest ? (profile.tapSearch ? '搜箱中' : '松手即走') : (sim.searchHeld ? '已预约' : '按住搜箱')),
+        sub: lck ? '先打守卫' : (cObj.type === 'PassengerBay' ? '停3s接人' : (cObj.type === 'TrikeDock' ? '停4s吊装' : '左右移落点')),
+        bg: lck ? '#193844' : (sim.searchHeld ? '#2ecc71' : '#e2a44c'),
+        fg: lck ? '#9bb2bc' : '#081b16'
+      });
+    } else if (showBandage) {
+      defs.push({ id:'bandage', title: sim.bandageTimer > 0 ? '包扎中' : `绷带(${bandages})`, sub:'+1♥', bg:'#14303a', fg:'#ff9b93' });
+    }
+    defs.push({ id:'shoot', title:'射击', sub:`${sim.totalAmmo()} 发`, bg: (hasTarget && sim.totalAmmo() > 0) ? '#9e2f25' : '#14303a', fg:'#f1f6f8' });
+
+    if (profile.leftHand) defs.reverse();
+    footerButtons = [];
+    const gap = 8, rowW = 456, bw = (rowW - gap * (defs.length - 1)) / defs.length;
+    defs.forEach((b, idx) => {
+      const bx = 17 + idx * (bw + gap), by = 752, bh = 66;
+      footerButtons.push({ id: b.id, x: bx, y: by, w: bw, h: bh });
+      roundRect(ctx, bx, by, bw, bh, 12); ctx.fillStyle = b.bg; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = b.fg; ctx.textAlign = 'center';
+      ctx.font = 'bold 13.5px sans-serif'; ctx.fillText(b.title, bx + bw*0.5, by + 25);
+      ctx.font = '11.5px sans-serif'; ctx.fillText(b.sub, bx + bw*0.5, by + 46);
+    });
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 6. POINTER & KEYBOARD INPUT ARBITRATION
+  // =========================================================================
+  function clientToRef(ev) {
+    const r = canvas.getBoundingClientRect();
+    return { x: ((ev.clientX - r.left) / Math.max(1, r.width)) * REF_W, y: ((ev.clientY - r.top) / Math.max(1, r.height)) * REF_H };
+  }
+  function inRect(p, r) { return r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
+  function isInMouthZone(cm) {
+    const padX = profile.expandHotzone ? 9.0 : 4.5, padY = profile.expandHotzone ? 22.0 : 14.0;
+    return cm.x >= sim.bag.leftInnerX - padX && cm.x <= sim.bag.rightInnerX + padX && cm.y >= -2.0 && cm.y <= sim.bag.effWallH + padY;
+  }
+
+  canvas.addEventListener('pointerdown', ev => {
+    if (!sim.running || resumeSec > 0) return;
+    canvas.setPointerCapture(ev.pointerId);
+    const p = clientToRef(ev);
+    ptr.active = true; ptr.startX = ptr.prevX = ptr.curX = p.x; ptr.startY = ptr.prevY = ptr.curY = p.y;
+    ptr.swipeDone = false; ptr.crossedMouth = false; ptr.hoverTimer = 0; ptr.flipUsed = false; ptr.carryVx = 0;
+
+    if (inRect(p, gearPauseRect)) { ptr.intent = 'ui'; openSettingsModal(); return; }
+    if (inRect(p, chestFlipRect)) { ptr.intent = 'ui'; sim.preFlip90 = !sim.preFlip90; sfx.play('click'); return; }
+    if (inRect(p, strapBtnRect)) { ptr.intent = 'ui'; if (sim.bag.strappedId < 0) { strapArmed = !strapArmed; sfx.play('click'); } return; }
+
+    for (const b of footerButtons) {
+      if (inRect(p, b)) {
+        if (b.id === 'supply') { ptr.intent = 'ui'; sim.trySupply(); }
+        else if (b.id === 'sprint') { ptr.intent = 'ui'; sim.trySprint(); }
+        else if (b.id === 'bandage') { ptr.intent = 'ui'; sim.tryBandage(); }
+        else if (b.id === 'shoot') { ptr.intent = 'ui'; sim.tryShoot(); }
+        else if (b.id === 'search') {
+          ptr.intent = 'searchHold'; ptr.searchDownX = p.x; sim.searchDropX = sim.bag.lastDropX;
+          const ch = sim.activeChest || sim.approachChest;
+          const guardAlive = ch && ch.guardId > 0 && sim.isEnemyAlive(ch.guardId) && !(sim.veh.id === 'EBike' && sim.energy >= 10);
+          if (!guardAlive) sim.searchHeld = profile.tapSearch ? !sim.searchHeld : true;
+        }
+        return;
+      }
+    }
+
+    const cm = screenToBagCm(p.x, p.y);
+    if (strapArmed) {
+      for (const it of sim.bag.items) {
+        if (sim.bag.isSim(it) && sim.bag.pointInside(it, cm.x, cm.y, 1.5)) {
+          if (sim.bag.tryStrap(it.instanceId)) { strapArmed = false; sfx.play('layer'); showToast(`已用绑带锁死【${it.spec.name}】！`); ptr.intent = 'ui'; return; }
+        }
+      }
+      strapArmed = false;
+    }
+
+    for (const it of sim.bag.items) {
+      if (it.state === 'SlidingOut' && sim.bag.pointInside(it, cm.x, cm.y, 4.5)) {
+        it.state = 'Held'; it.rescueTimer = 0;
+        sim.heldItem = it; sim.heldAngle = it.angle; sim.heldTimer = 0.60;
+        ptr.intent = 'dragHeld'; sfx.play('grab'); return;
+      }
+    }
+
+    for (const h of scatterHandles) {
+      if ((p.x - h.x) ** 2 + (p.y - h.y) ** 2 <= (h.r + 8) ** 2) {
+        const scObj = sim.scatters.find(x => x.id === h.id);
+        if (scObj && !scObj.done && !sim.heldItem) {
+          scObj.done = true;
+          const spawned = sim.bag.spawn(`Sc:${scObj.id}`, scObj.item, 0, sim.bag.effWallH + 10, 0, 'Held');
+          if (spawned) { sim.heldItem = spawned; sim.heldAngle = 0; sim.heldTimer = 2.4; ptr.intent = 'dragHeld'; sfx.play('grab'); return; }
+        }
+      }
+    }
+
+    if (sim.isSafeRearrange()) {
+      for (let i = sim.bag.items.length - 1; i >= 0; i--) {
+        const it = sim.bag.items[i];
+        if (sim.bag.isSim(it) && !it.isStrapped && sim.bag.pointInside(it, cm.x, cm.y, 1.0)) {
+          ptr.intent = 'rearrWait'; ptr.rearrId = it.instanceId; ptr.rearrTimer = 0; ptr.discardTimer = 0; return;
+        }
+      }
+    }
+    ptr.intent = 'road';
+  });
+
+  canvas.addEventListener('pointermove', ev => {
+    if (!ptr.active || !sim.running) return;
+    const p = clientToRef(ev), dx = p.x - ptr.prevX;
+    ptr.prevX = ptr.curX = p.x; ptr.prevY = ptr.curY = p.y;
+
+    if (ptr.intent === 'searchHold' && sim.searchHeld) {
+      const sc = getBagScale();
+      sim.searchDropX = Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, ((p.x - ptr.searchDownX) / sc) * 0.85));
+    } else if (ptr.intent === 'dragHeld' && sim.heldItem) {
+      ptr.carryVx = ptr.carryVx * 0.6 + (dx / getBagScale()) * 14 * 0.4;
+      const cm = screenToBagCm(p.x, p.y);
+      if (isInMouthZone(cm)) {
+        ptr.crossedMouth = true;
+        ptr.lastMouthX = Math.max(sim.bag.leftInnerX + 1.5, Math.min(sim.bag.rightInnerX - 1.5, cm.x));
+      } else { ptr.hoverTimer = 0; ptr.flipUsed = false; }
+    } else if (ptr.intent === 'rearrActive') {
+      if (!sim.isSafeRearrange()) { sim.bag.liftId = -1; ptr.intent = 'none'; return; }
+      const cm = screenToBagCm(p.x, p.y);
+      if (cm.x >= sim.bag.leftInnerX - 6 && cm.x <= sim.bag.rightInnerX + 6) {
+        ptr.discardTimer = 0;
+        sim.bag.liftTarget = { x: Math.max(sim.bag.leftInnerX + 2, Math.min(sim.bag.rightInnerX - 2, cm.x)), y: Math.max(2, Math.min(sim.bag.effWallH + 12, cm.y)) };
+      }
+    } else if (ptr.intent === 'road' && !ptr.swipeDone) {
+      const tx = p.x - ptr.startX, ty = p.y - ptr.startY;
+      if (Math.hypot(tx, ty) >= 26) {
+        ptr.swipeDone = true;
+        if (Math.abs(tx) >= Math.abs(ty)) sim.swipeLane(tx > 0 ? 1 : -1);
+        else sim.swipeVert(ty < 0 ? 1 : -1);
+      }
+    }
+  });
+
+  function endPointer(ev) {
+    if (!ptr.active) return;
+    const p = clientToRef(ev), cm = screenToBagCm(p.x, p.y);
+    if (ptr.intent === 'searchHold') {
+      if (!profile.tapSearch) { sim.searchHeld = false; if (sim.activeChest) sim.leaveChest(); }
+    } else if (ptr.intent === 'dragHeld' && sim.heldItem) {
+      const inZone = isInMouthZone(cm);
+      if (inZone || ptr.crossedMouth) {
+        const dropX = inZone ? cm.x : ptr.lastMouthX, item = sim.heldItem;
+        sim.heldItem = null; sim.bag.releaseHeld(item, dropX, sim.heldAngle, ptr.carryVx);
+      } else { sim.heldItem.state = 'Lost'; sim.heldItem = null; }
+    } else if (ptr.intent === 'rearrActive') {
+      sim.bag.liftId = -1;
+      if ((cm.x < sim.bag.leftInnerX - 6 || cm.x > sim.bag.rightInnerX + 6) && ptr.discardTimer >= 0.30) {
+        const it = sim.bag.items.find(x => x.instanceId === ptr.rearrId);
+        if (it) {
+          if ((it.spec.core || it.id === profile.trackedItem) && ptr.confirmDiscardId !== it.instanceId) {
+            ptr.confirmDiscardId = it.instanceId; showToast(`【${it.spec.name}】是追踪关键件，确定丢弃请再拖出一次`);
+          } else { it.state = 'Lost'; sim.bag.wakeAll(); ptr.confirmDiscardId = -1; showToast(`已丢弃【${it.spec.name}】`); }
+        }
+      }
+    }
+    ptr.active = false; ptr.intent = 'none';
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  window.addEventListener('keydown', ev => {
+    if (!sim.running || resumeSec > 0) return;
+    if (ev.key === 'a' || ev.key === 'A' || ev.key === 'ArrowLeft') sim.swipeLane(-1);
+    else if (ev.key === 'd' || ev.key === 'D' || ev.key === 'ArrowRight') sim.swipeLane(1);
+    else if (ev.key === 'w' || ev.key === 'W' || ev.key === 'ArrowUp') sim.swipeVert(1);
+    else if (ev.key === 's' || ev.key === 'S' || ev.key === 'ArrowDown') sim.swipeVert(-1);
+    else if (ev.key === ' ') { ev.preventDefault(); sim.tryShoot(); }
+    else if (ev.key === 'Shift') sim.trySprint();
+    else if (ev.key === 'q' || ev.key === 'Q') sim.trySupply();
+    else if (ev.key === 'e' || ev.key === 'E') {
+      const ch = sim.activeChest || sim.approachChest;
+      const lck = ch && ch.guardId > 0 && sim.isEnemyAlive(ch.guardId) && !(sim.veh.id === 'EBike' && sim.energy >= 10);
+      if (!lck) sim.searchHeld = true;
+    } else if ((ev.key === 'r' || ev.key === 'R') && sim.heldItem) {
+      const sp = sim.heldItem.spec;
+      if (!sp.circle && Math.abs(sp.w - sp.h) >= 1.5) { sim.heldAngle = (sim.heldAngle + Math.PI*0.5) % (Math.PI*2); sfx.play('click'); }
+    }
+  });
+  window.addEventListener('keyup', ev => {
+    if ((ev.key === 'e' || ev.key === 'E') && !profile.tapSearch) { sim.searchHeld = false; if (sim.activeChest) sim.leaveChest(); }
+  });
+
+  // =========================================================================
+  // 7. GARAGE, DESIGNER LAB, UPGRADES, ECHO LOCKER & SETTLEMENT UI
+  // =========================================================================
+  const elGarage = document.getElementById('garageScreen'), elSettle = document.getElementById('settleScreen');
+  const elModal = document.getElementById('modalBackdrop'), elModalTitle = document.getElementById('modalTitle'), elModalBody = document.getElementById('modalBody');
+  const elToast = document.getElementById('toast'), elResume = document.getElementById('resumeOverlay'), elResumeNum = document.getElementById('resumeNum');
+  let toastTid = null, resumeSec = 0;
+
+  function showToast(msg, ms = 2500) {
+    elToast.textContent = msg; elToast.hidden = false;
+    clearTimeout(toastTid); toastTid = setTimeout(() => { elToast.hidden = true; }, ms);
+  }
+
+  function refreshGarage() {
+    const parts = [];
+    if (profile.hasChain) parts.push('链条');
+    if (profile.hasMotor) parts.push('电机');
+    if (profile.hasRearAxle) parts.push('后桥');
+    if (profile.hasEngine) parts.push('发动机');
+    if (profile.hasRedTaillight) parts.push('红尾灯');
+    if (profile.hasRadioCoil) parts.push('线圈');
+    document.getElementById('garInvBar').textContent =
+      `库存：废料 ${profile.scrap} | 齿轮 ${profile.gears} | 药品 ${profile.medPacks}` +
+      (parts.length ? ` | 实物: ${parts.join('·')}` : '') + (profile.rescuedPassenger ? ' | 🏅故乡路牌' : '');
+
+    // Chapters tabs
+    const chapRoot = document.getElementById('chapTabs'); chapRoot.innerHTML = '';
+    for (let c = 1; c <= 5; c++) {
+      const ch = CHAPTERS[c], unl = c <= profile.unlockedChapter;
+      const b = document.createElement('button');
+      b.className = 'tab-btn' + (profile.selectedChapter === c ? ' chap-active' : '') + (!unl ? ' locked' : '');
+      b.textContent = ch.tab;
+      b.onclick = () => {
+        sfx.play('click');
+        if (unl) { profile.selectedChapter = c; saveProfile(); refreshGarage(); }
+        else showToast(`在上一章跑完 1350m 全程撤离即可解锁【${ch.name}】（或点右上角验证台一键解锁）`);
+      };
+      chapRoot.appendChild(b);
+    }
+    const selChap = CHAPTERS[profile.selectedChapter] || CHAPTERS[1];
+    document.getElementById('garChapBadge').textContent = `已解锁 ${profile.unlockedChapter}/5 章`;
+    document.getElementById('garChapDesc').textContent = selChap.desc;
+    document.getElementById('btnStartRun').textContent = `发动上路 · 进入${selChap.name.split('·')[1].trim()}`;
+
+    // Vehicle tabs
+    const vRoot = document.getElementById('vehTabs'); vRoot.innerHTML = '';
+    ['Foot', 'Bicycle', 'EBike', 'CargoTrike', 'Van'].forEach(vid => {
+      const v = VEHICLES[vid], unl = isVehUnlocked(vid);
+      const b = document.createElement('button');
+      b.className = 'tab-btn' + (profile.selectedVehicle === vid ? ' active' : '') + (!unl ? ' locked' : '');
+      b.textContent = v.tab;
+      b.onclick = () => {
+        sfx.play('click');
+        if (unl) { profile.selectedVehicle = vid; saveProfile(); refreshGarage(); }
+        else showToast(`【${v.name}】待制造：${v.hint}`);
+      };
+      vRoot.appendChild(b);
+    });
+
+    const curV = VEHICLES[profile.selectedVehicle];
+    const wh = curV.wallH + (profile.upgGuardrail ? 4 : 0);
+    const effW = (curV.id === 'Van' && profile.vanSeatFolded) ? 63 : curV.innerW;
+    document.getElementById('garVehName').textContent = `${curV.name}  [已就绪]`;
+    document.getElementById('garVehStats').textContent =
+      `巡航 ${curV.speed} m/s | 换道 ${curV.switchSec.toFixed(2)}s | 护甲 ${curV.armor} | 百米耗能 ${curV.drain} | 截面 ${effW}×${wh}cm`;
+
+    const seatBtn = document.getElementById('btnToggleSeat');
+    seatBtn.hidden = curV.id !== 'Van';
+    seatBtn.textContent = profile.vanSeatFolded ? '✓ 已预留右侧25cm接人位' : '腾出右侧25cm接乘客';
+    seatBtn.onclick = () => { profile.vanSeatFolded = !profile.vanSeatFolded; saveProfile(); sfx.play('click'); refreshGarage(); };
+
+    const cTarget = getNextCraftTarget(), cv = VEHICLES[cTarget];
+    const allCrafted = profile.vanCrafted;
+    if (allCrafted) {
+      document.getElementById('garRecipeTxt').textContent = '全部五种出行载具均已制造完成！';
+      const btnC = document.getElementById('btnCraftVeh'); btnC.disabled = true; btnC.textContent = '全车型达成✓';
+    } else {
+      const hasCore = !cv.core || ownsCore(cv.core);
+      document.getElementById('garRecipeTxt').innerHTML =
+        `下一造车【${cv.name}】 废料 ${profile.scrap}/${cv.craftScrap} · 齿轮 ${profile.gears}/${cv.craftGear} · ${ITEMS[cv.core].short} ${hasCore ? '✓' : '缺'}`;
+      const btnC = document.getElementById('btnCraftVeh');
+      btnC.disabled = !canCraftVeh(cTarget);
+      btnC.textContent = canCraftVeh(cTarget) ? `拼装${cv.name}` : '材料未齐';
+      btnC.onclick = () => { if (craftVeh(cTarget)) { sfx.play('extract'); showToast(`拼装完成！【${cv.name}】已上路就绪！`); refreshGarage(); } };
+    }
+
+    const trackDescs = {
+      Chain: '【链条】第一章 200m 首辆车工具箱第 2 层（停 3 秒，400m 撤离即可修自行车）。',
+      RedTaillight: '【红尾灯】第一章 320m 红色救援箱第 3 层（寄给林禾解锁隧道红光引路）。',
+      Motor: '【电机】第二章 660m / 1165m 黑色机件箱第 3 层（造电瓶车核心件）。',
+      RearAxle: '【后桥】第三章 660m / 1165m 黑色机件箱第 3 层（造货运三轮核心件）。',
+      Engine: '【发动机】第四章 660m / 1165m 黑色机件箱第 3 层（造面包车核心件）。'
+    };
+    document.getElementById('garTrackDesc').textContent = trackDescs[profile.trackedItem] || '';
+    const trRoot = document.getElementById('trackBtns'); trRoot.innerHTML = '';
+    [['Chain','链条'],['RedTaillight','红尾灯'],['Motor','电机'],['RearAxle','后桥'],['Engine','发动机']].forEach(([tid, lbl]) => {
+      const b = document.createElement('button');
+      b.className = 'track-btn' + (profile.trackedItem === tid ? ' active' : '');
+      b.textContent = lbl;
+      b.onclick = () => { sfx.play('click'); profile.trackedItem = tid; saveProfile(); refreshGarage(); };
+      trRoot.appendChild(b);
+    });
+
+    const mailReady = (profile.echoUnlocked && !profile.mailedSister && profile.hasRedTaillight ? 1 : 0) +
+                      (profile.echoUnlocked && !profile.mailedZhou && profile.hasRadioCoil ? 1 : 0) +
+                      (profile.echoUnlocked && !profile.mailedNurse && profile.medPacks >= 3 ? 1 : 0);
+    document.getElementById('garEchoSub').textContent = !profile.echoUnlocked
+      ? '首次绿灯站撤离后开启'
+      : (mailReady > 0 ? `有 ${mailReady} 件委托物资可立即寄出！` : '林禾 / 老周 / 陈澄 / 失联乘客');
+  }
+
+  // Designer Verification Lab Modal (GDD Section 04A & Section 19/20)
+  function openDesignerLabModal() {
+    elModal.hidden = false; elModalTitle.textContent = '🧪 策划原型验证台（04A 物理实验与全内容跳测）';
+    elModalBody.innerHTML = '';
+    const actions = [
+      {
+        title: '实测 04A 装法 A：发动机平放压底（齿轮低于包沿 3cm）',
+        desc: '自动装入【发动机+废料捆+齿轮+红尾灯】标准安全堆法上路。向右急转换道时，齿轮有废料与左壁保护不会滚出。',
+        btn: '启动装法 A',
+        run: () => {
+          elModal.hidden = true; elGarage.hidden = true;
+          profile.selectedVehicle = 'Foot'; sim.startRun(1);
+          sim.bag.clear(); sim.bag.configure(34, 28, 0);
+          sim.bag.spawn('LabA:Eng', 'Engine', -5, 8.6, 0, 'Contact');
+          sim.bag.spawn('LabA:Tail', 'RedTaillight', 12, 3.6, 0, 'Contact');
+          sim.bag.spawn('LabA:Scrap', 'Scrap3', -11.4, 19.8, 0, 'Contact');
+          sim.bag.spawn('LabA:Gear', 'Gear', -1.2, 21.3, 0, 'Contact');
+          for (let i = 0; i < 45; i++) sim.bag.step(FIXED_DT);
+          showToast('装法 A 已就绪：试着连续向右划动换道（或按 D 键）观察齿轮稳定性！', 3400);
+        }
+      },
+      {
+        title: '实测 04A 装法 B：废料垫底发动机竖放（齿轮高出包沿 10cm）',
+        desc: '同样 4 件货改为竖放，齿轮顶端在 38cm（琥珀色描边预警）。连续右划急转将触发侧向惯性滚落与 0.6s 点住捞回！',
+        btn: '启动装法 B',
+        run: () => {
+          elModal.hidden = true; elGarage.hidden = true;
+          profile.selectedVehicle = 'Foot'; sim.startRun(1);
+          sim.bag.clear(); sim.bag.configure(34, 28, 0);
+          sim.bag.spawn('LabB:Scrap', 'Scrap3', -8.5, 2.6, 0, 'Contact');
+          sim.bag.spawn('LabB:Tail', 'RedTaillight', 11.5, 3.6, 0, 'Contact');
+          sim.bag.spawn('LabB:Eng', 'Engine', -8.5, 17.2, Math.PI * 0.5, 'Contact');
+          sim.bag.spawn('LabB:Gear', 'Gear', -8.5, 33.4, 0, 'Contact');
+          for (let i = 0; i < 45; i++) sim.bag.step(FIXED_DT);
+          showToast('装法 B 已就绪：连续右划两次（或连按两次 D）触发齿轮越界滚落与 0.6s 捞回！', 3600);
+        }
+      },
+      {
+        title: '一键解锁全五章公路 + 全部五种载具 + 委托物资',
+        desc: '立即体验自行车、电瓶车放电破封条、三轮车货台吊装大货捆、第四章逆行拖车、第五章面包车腾座位接人与重逢结局。',
+        btn: '全解锁体验',
+        run: () => {
+          Object.assign(profile, {
+            scrap: 180, gears: 12, medPacks: 5,
+            bicycleCrafted: true, ebikeCrafted: true, trikeCrafted: true, vanCrafted: true,
+            hasRedTaillight: true, hasRadioCoil: true,
+            unlockedChapter: 5, echoUnlocked: true
+          });
+          saveProfile(); sfx.play('extract'); elModal.hidden = true; refreshGarage();
+          showToast('已解锁全部 5 章路线与全部 5 种载具！');
+        }
+      },
+      {
+        title: '重置为纯净首局新手状态（FTUE 从零推演）',
+        desc: '清空车库与章节记录，回到 0 资源徒步开局，完整体验第一趟 400m 捡废料、取链条、造出第一辆自行车。',
+        btn: '重置存档',
+        run: () => {
+          clearRunSnap(); profile = defaultProfile(); saveProfile();
+          sfx.play('click'); elModal.hidden = true; refreshGarage();
+          showToast('已重置为纯净首局新手状态');
+        }
+      }
+    ];
+    actions.forEach(a => {
+      const div = document.createElement('div'); div.className = 'modal-item';
+      div.innerHTML = `<div><h4>${a.title}</h4><p>${a.desc}</p></div>`;
+      const b = document.createElement('button'); b.className = 'btn-craft'; b.textContent = a.btn;
+      b.onclick = a.run; div.appendChild(b); elModalBody.appendChild(div);
+    });
+  }
+
+  function showSettlement() {
+    elGarage.hidden = true; elSettle.hidden = false;
+    const r = sim.report;
+    const tEl = document.getElementById('setTitle');
+    tEl.style.color = r.ok ? 'var(--safe-green)' : 'var(--danger-red)';
+    tEl.textContent = r.ok ? `绿灯站撤离成功 (${r.exitM} m)` : (r.why === 'FailedFog' ? '黑雾吞没 · 未能撤离' : '重伤倒地 · 未能撤离');
+    document.getElementById('setSub').textContent = r.ok
+      ? `冲线黑雾余量：${formatFog(r.fog)} 秒  |  站点奖励：+${r.bScrap} 废料` + (r.bGear > 0 ? `、+${r.bGear} 齿轮` : '')
+      : r.summary;
+
+    const endBox = document.getElementById('setEndingBox');
+    endBox.hidden = !r.endingStory;
+    endBox.textContent = r.endingStory || '';
+
+    const lines = [];
+    if (r.ok) {
+      const counts = {}; r.keptIds.forEach(k => counts[k] = (counts[k] || 0) + 1);
+      const keys = Object.keys(counts);
+      if (!keys.length) lines.push('• 包内无持久物资留存（水瓶/弹盒/绷带回站自动清空）');
+      else keys.forEach(k => lines.push(`• 物理留存：${ITEMS[k].name} × ${counts[k]}`));
+      lines.push(`\n本局合计入库：+${r.totS} 废料   +${r.totG} 齿轮` + (r.totM > 0 ? `   +${r.totM} 药品` : ''));
+    }
+    r.notes.forEach(n => lines.push('★ ' + n));
+    document.getElementById('setManifest').textContent = lines.join('\n');
+
+    const nt = getNextCraftTarget(), nv = VEHICLES[nt];
+    if (profile.vanCrafted) {
+      document.getElementById('setNextGoal').textContent = `车库当前库存：废料 ${profile.scrap} | 齿轮 ${profile.gears} | 药品 ${profile.medPacks}\n全五种车型均已制造完成！可自由挑战全五章无伤与满载纪录。`;
+    } else {
+      const diffS = Math.max(0, nv.craftScrap - profile.scrap), diffG = Math.max(0, nv.craftGear - profile.gears);
+      const hasCore = !nv.core || ownsCore(nv.core);
+      document.getElementById('setNextGoal').textContent =
+        `车库当前库存：废料 ${profile.scrap} | 齿轮 ${profile.gears} | 药品 ${profile.medPacks}\n` +
+        `距离制造【${nv.name}】：${(diffS===0 && diffG===0 && hasCore) ? '材料已齐，可立即拼装！' : `还差 ${diffS} 废料、${diffG} 齿轮` + (hasCore ? '' : `、核心件【${ITEMS[nv.core].short}】`)}`;
+    }
+
+    const qCraft = document.getElementById('btnSetQuickCraft');
+    qCraft.hidden = profile.vanCrafted || !canCraftVeh(nt);
+    qCraft.textContent = `立即拼装【${nv.name}】`;
+    qCraft.onclick = () => { if (craftVeh(nt)) { sfx.play('extract'); showToast(`【${nv.name}】已造好！`); showSettlement(); } };
+
+    const canMail = profile.echoUnlocked && ((!profile.mailedSister && profile.hasRedTaillight) || (!profile.mailedZhou && profile.hasRadioCoil) || (!profile.mailedNurse && profile.medPacks >= 3));
+    const qEcho = document.getElementById('btnSetQuickEcho');
+    qEcho.hidden = !canMail;
+    qEcho.onclick = () => { elSettle.hidden = true; elGarage.hidden = false; refreshGarage(); openEchoModal(); };
+  }
+
+  let confirmUpgKey = null;
+  function openUpgradesModal() {
+    elModal.hidden = false; elModalTitle.textContent = '车库永久改装（全车型共享）'; elModalBody.innerHTML = '';
+    const list = [
+      { key:'upgGuardrail', name:'加高围挡 (+4 cm 壁高)', costS:24, costG:1, costM:0, desc:'花费 24 废料、1 齿轮 · 两侧围挡永久加高 4 cm，显著降低急转滚落。' },
+      { key:'upgMirror',    name:'观察镜 (+1 秒提前识箱)', costS:18, costG:1, costM:0, desc:'花费 18 废料、1 齿轮 · 多提前 1 秒展示前方宝箱类型与各层物资。' },
+      { key:'upgFirstAid',  name:'急救夹 (出发自带 1 绷带)', costS:12, costG:0, costM:3, desc:'花费 12 废料、3 药品 · 每局出发包底额外预置 1 卷急救绷带。' }
+    ];
+    const nv = VEHICLES[getNextCraftTarget()];
+    list.forEach(u => {
+      const owned = profile[u.key], afford = !owned && profile.scrap >= u.costS && profile.gears >= u.costG && profile.medPacks >= u.costM;
+      const dips = !owned && !profile.vanCrafted && ((profile.scrap - u.costS) < nv.craftScrap || (nv.craftGear > 0 && (profile.gears - u.costG) < nv.craftGear));
+      const div = document.createElement('div'); div.className = 'modal-item';
+      const needS = Math.max(0, nv.craftScrap - (profile.scrap - u.costS));
+      div.innerHTML = `<div><h4>${u.name}</h4><p>${u.desc}</p>${(afford && dips) ? `<div class="warn">提示：购买后距【${nv.name}】还差 ${needS} 废料</div>` : ''}</div>`;
+      const b = document.createElement('button'); b.className = 'btn-craft'; b.disabled = owned || !afford;
+      b.style.background = owned ? 'var(--bg-deep)' : (confirmUpgKey === u.key ? 'var(--danger-red)' : 'var(--jacket-orange)');
+      b.textContent = owned ? '已改装✓' : (confirmUpgKey === u.key ? '确认购买' : (afford ? '改装' : '材料不足'));
+      b.onclick = () => {
+        if (dips && confirmUpgKey !== u.key) { confirmUpgKey = u.key; openUpgradesModal(); return; }
+        profile.scrap -= u.costS; profile.gears -= u.costG; profile.medPacks -= u.costM;
+        profile[u.key] = true; confirmUpgKey = null; saveProfile(); sfx.play('layer'); refreshGarage(); openUpgradesModal();
+      };
+      div.appendChild(b); elModalBody.appendChild(div);
+    });
+  }
+
+  function openEchoModal() {
+    elModal.hidden = false; elModalTitle.textContent = '回声柜 · 平行公路互助委托'; elModalBody.innerHTML = '';
+    if (!profile.echoUnlocked) {
+      elModalBody.innerHTML = '<div style="padding:24px;text-align:center;color:var(--txt-muted);font-size:13px;">首次在任意绿灯收费口成功撤离后，回声柜将落下第一张纸条。</div>';
+      return;
+    }
+    const comms = [
+      { key:'mailedSister', title:'妹妹 · 林禾（红尾灯 ×1）', can: !profile.mailedSister && profile.hasRedTaillight,
+        body:'“我这边的灯都坏了。你能找一盏红色的吗？小时候你骑车来接我，后面那盏就行。”<br>→ 寄出后：停电隧道与终章里红光提前照亮安全真道。',
+        apply: () => { profile.hasRedTaillight = false; profile.mailedSister = true; } },
+      { key:'mailedZhou', title:'修理工 · 老周（电台线圈 ×1）', can: !profile.mailedZhou && profile.hasRadioCoil,
+        body:'“给我一组电台线圈，我替你盯紧前头的双箱岗亭。”<br>→ 寄出后：出发时提前预告 560m 双箱左右配置。',
+        apply: () => { profile.hasRadioCoil = false; profile.mailedZhou = true; } },
+      { key:'mailedNurse', title:'夜班护士 · 陈澄（药品 ×3）', can: !profile.mailedNurse && profile.medPacks >= 3,
+        body:'“我这条路上有伤员急需三份药品。”<br>→ 寄出后：医疗箱标出补给距离，终章站台重逢。',
+        apply: () => { profile.medPacks -= 3; profile.mailedNurse = true; } },
+      { key:'rescuedPassenger', title:'失联的乘客（第五章面包车接人）', can: false,
+        body:'驾驶面包车并在车库开启【腾出右侧 25cm 接人位】，在第五章 1165m 救援道停 3 秒接上乘客撤离。<br>→ 完成后：车库挂上故乡路牌并解锁薄荷纪念车漆。',
+        apply: () => {} }
+    ];
+    comms.forEach(c => {
+      const done = profile[c.key];
+      const div = document.createElement('div'); div.className = 'modal-item';
+      div.innerHTML = `<div><h4 style="color:${done?'var(--safe-green)':'var(--rim-amber)'}">${c.title}</h4><p>${c.body}</p></div>`;
+      const b = document.createElement('button'); b.className = 'btn-craft'; b.disabled = done || !c.can;
+      b.textContent = done ? '已达成✓' : (c.key === 'rescuedPassenger' ? '路上接应' : (c.can ? '寄出物资' : '暂缺物资'));
+      b.onclick = () => { c.apply(); saveProfile(); sfx.play('extract'); showToast('物资已通过回声柜寄往平行公路！'); refreshGarage(); openEchoModal(); };
+      div.appendChild(b); elModalBody.appendChild(div);
+    });
+  }
+
+  function openSettingsModal() {
+    elModal.hidden = false; elModalTitle.textContent = '操作辅助与设置'; elModalBody.innerHTML = '';
+    const opts = [
+      ['leftHand', '左手镜像底部按键（车道方向不变）'],
+      ['tapSearch', '点按搜箱（点一次开始，再点离开）'],
+      ['autoAbort', '搜箱过险保护（将进必死层时自动离开）'],
+      ['expandHotzone', '放大背包投放热区（不改物理碰撞壁）'],
+      ['soundOn', '合成音效开关（静音仍可凭地灯通关）']
+    ];
+    opts.forEach(([k, lbl]) => {
+      const div = document.createElement('div'); div.className = 'modal-item';
+      div.innerHTML = `<div><h4 style="font-size:13px;margin:0">${lbl}</h4></div>`;
+      const b = document.createElement('button'); b.className = 'btn-craft';
+      b.style.background = profile[k] ? 'var(--safe-green)' : 'var(--bg-deep)';
+      b.style.color = profile[k] ? '#071f14' : 'var(--txt-muted)';
+      b.textContent = profile[k] ? '已开启' : '关闭';
+      b.onclick = () => { profile[k] = !profile[k]; sfx.enabled = profile.soundOn; saveProfile(); openSettingsModal(); };
+      div.appendChild(b); elModalBody.appendChild(div);
+    });
+    if (sim.running) {
+      const ret = document.createElement('button');
+      ret.className = 'small-icon-btn'; ret.style.padding = '12px'; ret.style.color = 'var(--rim-amber)';
+      ret.textContent = '保存途中堆形快照并返回车库';
+      ret.onclick = () => { sim.saveMidRunSnap(); sim.running = false; elModal.hidden = true; elGarage.hidden = false; refreshGarage(); showToast('已保存途中快照，刷新页面可体验 3 秒倒计时恢复'); };
+      elModalBody.appendChild(ret);
+
+      const ab = document.createElement('button');
+      ab.className = 'small-icon-btn'; ab.style.padding = '11px'; ab.style.color = 'var(--txt-muted)';
+      ab.textContent = '放弃本趟直接回车库';
+      ab.onclick = () => { clearRunSnap(); sim.running = false; elModal.hidden = true; elGarage.hidden = false; refreshGarage(); };
+      elModalBody.appendChild(ab);
+    }
+  }
+
+  document.getElementById('btnOpenLab').onclick = () => { sfx.play('click'); openDesignerLabModal(); };
+  document.getElementById('btnOpenSettingsGarage').onclick = () => { sfx.play('click'); openSettingsModal(); };
+  document.getElementById('btnOpenUpgrades').onclick = () => { sfx.play('click'); confirmUpgKey = null; openUpgradesModal(); };
+  document.getElementById('btnOpenEcho').onclick = () => { sfx.play('click'); openEchoModal(); };
+  document.getElementById('btnCloseModal').onclick = () => { sfx.play('click'); elModal.hidden = true; };
+  document.getElementById('btnStartRun').onclick = () => {
+    clearRunSnap(); sfx.play('click'); elGarage.hidden = true; elSettle.hidden = true; strapArmed = false; sim.startRun();
+  };
+  document.getElementById('btnSetGarage').onclick = () => { sfx.play('click'); elSettle.hidden = true; elGarage.hidden = false; refreshGarage(); };
+  document.getElementById('btnSetRetry').onclick = () => { clearRunSnap(); sfx.play('click'); elSettle.hidden = true; strapArmed = false; sim.startRun(); };
+
+  window.addEventListener('pagehide', () => { if (sim.running) sim.saveMidRunSnap(); });
+
+  // =========================================================================
+  // 8. MAIN 60HZ LOOP, SNAPSHOT AUTO-RECOVERY & SHOWCASE HOOKS
+  // =========================================================================
+  let lastTs = performance.now(), acc = 0, frozenForShot = false;
+  function frame(now) {
+    const dt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+
+    if (resumeSec > 0) {
+      resumeSec = Math.max(0, resumeSec - dt);
+      elResume.hidden = resumeSec <= 0;
+      elResumeNum.textContent = String(Math.max(1, Math.ceil(resumeSec)));
+      renderFrame();
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    if (sim.running && elModal.hidden && !frozenForShot) {
+      acc += dt;
+      while (acc >= FIXED_DT) {
+        if (ptr.active && ptr.intent === 'dragHeld' && sim.heldItem) {
+          const cm = screenToBagCm(ptr.curX, ptr.curY), sp = sim.heldItem.spec;
+          if (isInMouthZone(cm) && !ptr.flipUsed && !sp.circle && Math.abs(sp.w - sp.h) >= 1.5) {
+            ptr.hoverTimer += FIXED_DT;
+            if (ptr.hoverTimer >= 0.25) { sim.heldAngle = (sim.heldAngle + Math.PI*0.5) % (Math.PI*2); ptr.flipUsed = true; sfx.play('click'); }
+          }
+        } else if (ptr.active && ptr.intent === 'rearrWait') {
+          ptr.rearrTimer += FIXED_DT;
+          if (ptr.rearrTimer >= 0.18 && sim.isSafeRearrange()) {
+            ptr.intent = 'rearrActive'; sim.bag.liftId = ptr.rearrId; sim.bag.liftTarget = screenToBagCm(ptr.curX, ptr.curY); sfx.play('grab');
+          }
+        } else if (ptr.active && ptr.intent === 'rearrActive') {
+          const cm = screenToBagCm(ptr.curX, ptr.curY);
+          if (cm.x < sim.bag.leftInnerX - 6 || cm.x > sim.bag.rightInnerX + 6) ptr.discardTimer += FIXED_DT;
+        }
+        sim.stepTick();
+        acc -= FIXED_DT;
+      }
+    }
+    renderFrame();
+    requestAnimationFrame(frame);
+  }
+
+  window.echoSetShowcaseState = function(mode) {
+    clearRunSnap(); elModal.hidden = true; elToast.hidden = true; elResume.hidden = true; resumeSec = 0; frozenForShot = true;
+    if (mode === 'garage') {
+      profile = Object.assign(defaultProfile(), {
+        scrap: 46, gears: 3, medPacks: 2, bicycleCrafted: true, ebikeCrafted: true,
+        hasRedTaillight: true, unlockedChapter: 3, selectedChapter: 2,
+        echoUnlocked: true, selectedVehicle: 'Bicycle', trackedItem: 'RearAxle', totalRuns: 3, totalExtractions: 3
+      });
+      sim.running = false; elSettle.hidden = true; elGarage.hidden = false; refreshGarage();
+    } else if (mode === 'bag') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      for (let i = 0; i < 95; i++) sim.stepTick();
+      sim.bag.spawn('Demo:S6', 'Scrap6', -6.5, 3.2, 0, 'Contact');
+      sim.bag.spawn('Demo:Chain', 'Chain', -6.2, 9.4, 0, 'Contact');
+      sim.bag.spawn('Demo:Motor', 'Motor', -5.5, 19.0, 0, 'Contact');
+      sim.bag.spawn('Demo:Gear', 'Gear', -3.0, 29.8, 0.35, 'Contact');
+      sim.bag.strapsBuckled = true;
+      for (let i = 0; i < 32; i++) sim.bag.step(FIXED_DT);
+      sim.heldItem = { spec: ITEMS.Scrap3 }; sim.heldAngle = 0;
+      ptr.intent = 'dragHeld'; ptr.curX = REF_W * 0.5 + 22; ptr.curY = BAG_FLOOR_Y - 195;
+    } else if (mode === 'chest') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      while (sim.dist < 194) sim.stepTick();
+      sim.searchHeld = true; sim.searchDropX = -4.0;
+      for (let i = 0; i < 165; i++) sim.stepTick();
+      ptr.intent = 'none';
+    } else if (mode === 'exit') {
+      profile = Object.assign(defaultProfile(), { bicycleCrafted: true, selectedVehicle: 'Bicycle', hasRedTaillight: true });
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      sim.bag.spawn('Demo:S6', 'Scrap6', -7, 3.2, 0, 'Contact');
+      sim.bag.spawn('Demo:Tail', 'RedTaillight', 3.5, 3.8, 0, 'Contact');
+      sim.bag.spawn('Demo:Gear', 'Gear', -5, 10.5, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.dist = 368; sim.fog = 5.4; sim.energy = 74; sim.radioTimer = 0;
+      ptr.intent = 'none';
+    } else if (mode === 'van5') {
+      profile = Object.assign(defaultProfile(), {
+        vanCrafted: true, selectedVehicle: 'Van', vanSeatFolded: true,
+        unlockedChapter: 5, selectedChapter: 5, mailedSister: true
+      });
+      elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(5);
+      sim.seg2 = true; sim.seg3 = true; sim.passengerAboard = true;
+      sim.bag.spawn('Demo:Eng', 'Engine', -22, 8.6, 0, 'Contact');
+      sim.bag.spawn('Demo:S12', 'Scrap12', -22, 21.5, 0, 'Contact');
+      sim.bag.spawn('Demo:Gear', 'Gear', 0, 4.2, 0, 'Contact');
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      sim.dist = 1072; sim.fog = 6.4; sim.energy = 82;
+      sim.radioText = '林禾红光已照亮前方安全真道 · 失联乘客已入座（剩余 63cm 宽）'; sim.radioTimer = 5;
+      ptr.intent = 'none';
+    }
+    renderFrame();
+  };
+
+  refreshGarage();
+  const qShot = new URLSearchParams(location.search).get('shot');
+  if (qShot) {
+    window.echoSetShowcaseState(qShot);
+  } else {
+    // Auto-restore mid-run snapshot with 3-sec countdown if interrupted!
+    try {
+      const rawSnap = localStorage.getItem(SNAP_KEY);
+      if (rawSnap) {
+        const parsed = JSON.parse(rawSnap);
+        if (parsed && parsed.dist > 5) {
+          elGarage.hidden = true; elSettle.hidden = true;
+          sim.restoreMidRunSnap(parsed);
+          resumeSec = 3.0; elResume.hidden = false;
+        }
+      }
+    } catch {}
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
