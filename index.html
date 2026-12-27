@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V2.6 爱心体力生存与返家版)</title>
+<title>末路回声 · Highway Echoes (V2.7 宝箱属性卡与体力返家版)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -238,8 +238,8 @@
 
     <div class="card">
       <ul class="guide-list">
-        <li><b>❤️ 爱心体力条掉光前必须回家</b> → 赶路、背包负重、分格搜箱、冲刺与受击都会消耗顶部 <b>5 颗❤️爱心体力条（100点）</b>；吃路边/箱内食物（🍎浆果/🍖肉干/💧水/🍲熟食罐）或进营火站可回血回体力。<b>❤️一旦掉光即力竭倒地失败！</b></li>
-        <li><b>🏠 三种回家方式 & 分格自选搜箱</b> → ① 冲过 <b>400m/850m/1350m 绿灯回家口</b>（拿满回家奖励）；② 进 <b>🔨制作站 / ⚖️拍卖点</b> 点 <b>【🏠 营地回家】</b>；③ 路上预留 <b>≥18❤️</b> 点右上 <b>【🏠 折返回家】</b> 保货返程！碰箱逐格搜出物资自由挑选装包！</li>
+        <li><b>🃏 宝箱概率抽出属性卡</b> → 碰箱逐格搜寻时<b>有概率惊喜抽出三选一【🃏 属性卡】</b>（零负重不占背包！永久提升本趟<b>❤️体力上限、⚔近战挥砍伤害、⚡车速与省体、🛡护甲减伤、🔍快搜、🎒加高包壁与轻装</b>，重复抽到可叠加上升等级）！</li>
+        <li><b>❤️ 爱心体力条掉光前必须回家</b> → 赶路、负重、搜箱与受击消耗顶部<b>❤️爱心体力条</b>（归零直接力竭失败）；可走 <b>400m/850m/1350m 绿灯回家口</b>、进<b>🔨制作站/⚖️拍卖点</b>搭车回家，或留 <b>≥18❤️</b> 点右上 <b>【🏠 折返回家】</b>！</li>
       </ul>
     </div>
 
@@ -490,6 +490,15 @@
         case 'eat':   this.tone(540, 0.08, 'sine', 0.13, 860); setTimeout(() => this.tone(980, 0.10, 'triangle', 0.11), 65); break;
         case 'craft': this.tone(420, 0.09, 'triangle', 0.15, 620); setTimeout(() => this.tone(880, 0.16, 'sine', 0.14), 80); break;
         case 'coin':  this.tone(1180, 0.08, 'sine', 0.12); setTimeout(() => this.tone(1560, 0.13, 'sine', 0.12), 55); break;
+        case 'cardDraw':
+          this.tone(587, 0.07, 'triangle', 0.14, 784);
+          setTimeout(() => this.tone(880, 0.08, 'triangle', 0.14, 1175), 60);
+          setTimeout(() => this.tone(1318, 0.16, 'sine', 0.15), 125);
+          break;
+        case 'cardPick':
+          this.tone(660, 0.07, 'sine', 0.14, 990);
+          setTimeout(() => this.tone(1320, 0.18, 'triangle', 0.15), 70);
+          break;
         case 'beep':  if (now - this.lastBeep < 360) return; this.lastBeep = now; this.tone(920, 0.10, 'sine', 0.10); break;
       }
     }
@@ -1057,15 +1066,32 @@
     });
   }
 
+  const ATTR_CARDS = {
+    VitalHeart:  { id:'VitalHeart',  icon:'❤️', name:'强心扩容卡', rarity:'稀有', rank:2, rarityCol:'#ff85a1', bg:'rgba(52, 18, 36, 0.97)', border:'#ff5d8f', short:'❤️上限+20', line1:'体力上限 +20❤️', line2:'立即回复 +24❤️' },
+    BladeEdge:   { id:'BladeEdge',   icon:'⚔',  name:'狂战重刃卡', rarity:'稀有', rank:2, rarityCol:'#ffb36b', bg:'rgba(50, 26, 14, 0.97)', border:'#ff9f43', short:'⚔挥斩+1',  line1:'近战挥砍伤害 +1', line2:'斩怪额外回 +6❤️' },
+    SwiftStride: { id:'SwiftStride', icon:'⚡',  name:'轻羽疾行卡', rarity:'精良', rank:1, rarityCol:'#72efdd', bg:'rgba(14, 42, 56, 0.97)', border:'#4cc9f0', short:'⚡速+10%省体', line1:'巡航车速 +10%', line2:'赶路耗体 -20%' },
+    IronAegis:   { id:'IronAegis',   icon:'🛡',  name:'合金护盾卡', rarity:'精良', rank:1, rarityCol:'#80ffdb', bg:'rgba(14, 46, 40, 0.97)', border:'#58d6a3', short:'🛡甲+2减伤', line1:'立即获得 +2🛡护甲', line2:'受击耗体 -30%' },
+    NimbleHands: { id:'NimbleHands', icon:'🔍',  name:'巧手神偷卡', rarity:'精良', rank:1, rarityCol:'#90e0ef', bg:'rgba(18, 38, 54, 0.97)', border:'#64dfdf', short:'🔍快搜+美食', line1:'搜箱提速+45%省体', line2:'进食额外 +8❤️' },
+    GravityPack: { id:'GravityPack', icon:'🎒',  name:'扩容稳固卡', rarity:'传说', rank:3, rarityCol:'#ffe066', bg:'rgba(48, 35, 12, 0.97)', border:'#ffd166', short:'🎒壁+5cm轻装', line1:'包壁围挡 +5cm', line2:'负重耗体 -65%' }
+  };
+  const ATTR_CARD_IDS = Object.keys(ATTR_CARDS);
+
   const sim = {
     bag: new BagPhysics2D(),
     running: false, settlingExit: false, settleTicks: 0, pendingExitM: 400,
     outcome: 'Running', report: null,
-    chapter: 1, veh: VEHICLES.Foot, tick: 0, dist: 0, fog: 4.5, energy: 100, slowTimer: 0,
+    chapter: 1, veh: VEHICLES.Foot, tick: 0, dist: 0, fog: 4.5, energy: 100, maxEnergy: 100, slowTimer: 0,
     hp: 3, armor: 0, ammo: 8,
     lane: 0, fromLane: 0, targetLane: 0, visLane: 0, laneElapsed: 0, laneDur: 0, queuedLane: 0, lastSwitchSec: -10,
     maneuver: 'None', manElapsed: 0, manDur: 0, brakeCd: 0,
     sprintTimer: 0, sprintCd: 0, stunTimer: 0, invulnTimer: 0, shootCd: 0, bandageTimer: 0,
+
+    // V2.7 Chest Attribute Cards (宝箱概率抽出属性卡 · 叠加增强本趟属性)
+    attrStacks: {},
+    claimedCardsOrder: [],
+    pendingCardChoices: [],
+    cardDrawFlash: 0,
+    cardGuardCm: 0,
 
     // V2.5 Progressive Chest Search Tray + Direct Combat + Camp Stations!
     queuedChestId: -1,
@@ -1124,8 +1150,9 @@
       this.veh = VEHICLES[profile.selectedVehicle];
       this.chapter = customChap || Math.min(profile.unlockedChapter, Math.max(1, profile.selectedChapter));
       this.running = true; this.settlingExit = false; this.outcome = 'Running'; this.report = null;
-      this.tick = 0; this.dist = 0; this.fog = 4.5; this.energy = 100; this.slowTimer = 0;
+      this.tick = 0; this.dist = 0; this.fog = 4.5; this.energy = 100; this.maxEnergy = 100; this.slowTimer = 0;
       this.hp = 3; this.armor = this.veh.armor; this.ammo = 8;
+      this.attrStacks = {}; this.claimedCardsOrder = []; this.pendingCardChoices = []; this.cardDrawFlash = 0; this.cardGuardCm = 0;
       this.lane = 0; this.fromLane = 0; this.targetLane = 0; this.visLane = 0;
       this.laneElapsed = 0; this.laneDur = 0; this.queuedLane = 0; this.lastSwitchSec = -10;
       this.maneuver = 'None'; this.manElapsed = 0; this.manDur = 0; this.brakeCd = 0;
@@ -1252,6 +1279,33 @@
         { id:12, dist:1270, lane:1,  type:'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv: 2, ambushCleared:false }
       ];
 
+      // V2.7 Roll Attribute Card Draw probability + 2-chest pity guarantee on all loot chests!
+      let cardPity = 0;
+      for (const ch of this.chests) {
+        if (ch.type === 'PassengerBay' || ch.type === 'TrikeDock') {
+          ch.hasAttrCard = false; ch.cardDrawn = false; ch.cardClaimed = false; ch.offeredCards = [];
+          continue;
+        }
+        const baseChance = (ch.type === 'BlackMachine' || ch.type === 'OrangeSealed') ? 0.88
+          : ((ch.type === 'BlueSupply' || ch.type === 'WhiteMedical') ? 0.58 : 0.70);
+        const hitCard = (cardPity >= 1) || (nextRand() < baseChance);
+        if (hitCard) {
+          cardPity = 0;
+          const pool = [...ATTR_CARD_IDS];
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(nextRand() * (i + 1));
+            const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+          }
+          ch.hasAttrCard = true;
+          ch.cardDrawn = false;
+          ch.cardClaimed = false;
+          ch.offeredCards = pool.slice(0, 3);
+        } else {
+          cardPity++;
+          ch.hasAttrCard = false; ch.cardDrawn = false; ch.cardClaimed = false; ch.offeredCards = [];
+        }
+      }
+
       this.enemies = [
         { id:1, dist:242,  lane:0,  type:'Borrower',    level:1, hp:2, maxHp:2, hitFlash:0, done:false },
         { id:2, dist:512,  lane:0,  type:'Borrower',    level:2, hp:3, maxHp:3, hitFlash:0, done:false },
@@ -1286,11 +1340,55 @@
       }
       return CHESTS[ch.type].layers[lIdx];
     },
-    // V2.5 Progressive slot reveal durations (0.55s + 0.75s + 0.95s = 2.25s total reveal, leaving comfortable Fog budget to pick & drag!)
+    cardCount(id) { return this.attrStacks[id] || 0; },
+    reconfigureBagWalls() {
+      const partCm = (this.veh.id === 'Van' && profile.vanSeatFolded) ? 25 : 0;
+      const bonusH = (profile.upgGuardrail ? 4 : 0) + this.tempGuardCm + this.cardGuardCm;
+      this.bag.configure(this.veh.innerW, this.veh.wallH, bonusH, partCm);
+    },
+    triggerChestCardDraw(ch) {
+      if (!ch || !ch.hasAttrCard || ch.cardClaimed || this.pendingCardChoices.length > 0) return;
+      ch.cardDrawn = true;
+      this.pendingCardChoices = (ch.offeredCards && ch.offeredCards.length >= 3)
+        ? [...ch.offeredCards]
+        : ['VitalHeart', 'BladeEdge', 'SwiftStride'];
+      this.cardDrawFlash = 0.55;
+      sfx.play('cardDraw');
+      pushFloatText('✨ 惊喜！从宝箱抽出属性卡！', REF_W * 0.5, 326, '#ffe066');
+    },
+    pickAttributeCard(choiceIdx) {
+      if (!this.pendingCardChoices || choiceIdx < 0 || choiceIdx >= this.pendingCardChoices.length) return false;
+      const cardId = this.pendingCardChoices[choiceIdx];
+      const spec = ATTR_CARDS[cardId];
+      if (!spec) return false;
+      this.pendingCardChoices = [];
+      if (this.activeChest) this.activeChest.cardClaimed = true;
+
+      const lv = (this.attrStacks[cardId] || 0) + 1;
+      this.attrStacks[cardId] = lv;
+      if (!this.claimedCardsOrder.includes(cardId)) this.claimedCardsOrder.push(cardId);
+
+      if (cardId === 'VitalHeart') {
+        this.maxEnergy += 20;
+        this.energy = Math.min(this.maxEnergy, this.energy + 24);
+      } else if (cardId === 'IronAegis') {
+        this.armor += 2;
+      } else if (cardId === 'GravityPack') {
+        this.cardGuardCm += 5;
+        this.reconfigureBagWalls();
+      }
+      sfx.play('cardPick');
+      pushFloatText(`🃏 激活【${spec.name}${lv > 1 ? ` Lv.${lv}` : ''}】${spec.line1}!`, REF_W * 0.5, 336, spec.rarityCol);
+      showToast(`🃏 属性提升：【${spec.name}${lv > 1 ? ` Lv.${lv}` : ''}】已生效（${spec.line1} · ${spec.line2}）！`, 2400);
+      return true;
+    },
+
     getChestLayerCost(ch, lIdx) {
       if (ch.type === 'TrikeDock') return 1.10;
       if (ch.type === 'PassengerBay') return 1.35;
-      return [0.55, 0.75, 0.95][lIdx];
+      const base = [0.55, 0.75, 0.95][lIdx];
+      const nimble = this.cardCount('NimbleHands');
+      return nimble > 0 ? base / (1 + 0.45 * nimble) : base;
     },
     getChestMaxLayers(ch) {
       return (ch.type === 'TrikeDock' || ch.type === 'PassengerBay') ? 1 : 3;
@@ -1356,7 +1454,7 @@
 
     curSpeed() {
       if (!this.running || this.settlingExit || this.stunTimer > 0 || this.activeChest || this.activeStation || this.activeMonster) return 0;
-      let s = this.veh.speed * (this.walkerBootsOn ? 1.12 : 1.0);
+      let s = this.veh.speed * (this.walkerBootsOn ? 1.12 : 1.0) * (1 + 0.10 * this.cardCount('SwiftStride'));
       if (this.sprintTimer > 0) s *= 1.25;
       else if (this.slowTimer > 0) s *= 0.75;
       if (this.maneuver === 'Brake') s *= 0.5;
@@ -1368,10 +1466,11 @@
     eatFoodSpec(sp, fromRoad = true) {
       if (!sp) return false;
       this.slowTimer = 0;
-      const eGain = (sp.eatEnergy || 20) + (sp.eatHeal || 0) * 14;
-      this.energy = Math.min(100, this.energy + eGain);
+      const nimbleBonus = 8 * this.cardCount('NimbleHands');
+      const eGain = (sp.eatEnergy || 20) + (sp.eatHeal || 0) * 14 + nimbleBonus;
+      this.energy = Math.min(this.maxEnergy, this.energy + eGain);
       this.hp = 3;
-      if (sp.id === 'HerbSalve' && this.armor < this.veh.armor + 1) this.armor++;
+      if (sp.id === 'HerbSalve' && this.armor < this.veh.armor + 1 + 2 * this.cardCount('IronAegis')) this.armor++;
       sfx.play('eat');
       const shieldTag = sp.id === 'HerbSalve' ? ' +1🛡' : '';
       pushFloatText(`${fromRoad ? '🍎直接吃' : '🍖进食'} ${sp.short} ❤️+${eGain}${shieldTag}!`, REF_W * 0.5, 345, '#ff758f');
@@ -1400,7 +1499,7 @@
       this.queuedStationId = -1;
       this.bag.liftId = -1;
       this.slowTimer = 0;
-      this.energy = Math.min(100, this.energy + 15); // Campfire rest refills ❤️ Heart Stamina!
+      this.energy = Math.min(this.maxEnergy, this.energy + 15); // Campfire rest refills ❤️ Heart Stamina!
       sfx.play(st.kind === 'craft' ? 'craft' : 'coin');
       pushFloatText(st.kind === 'craft' ? '🔨 停靠营火制作站 (❤️+15 · 体力消耗暂停)' : '⚖️ 停靠流浪拍卖点 (❤️+15 · 体力消耗暂停)', REF_W * 0.5, 320, '#ffd166');
       if (st.kind === 'auction') {
@@ -1470,8 +1569,7 @@
         showToast('🥾 行者铆钉靴已生效：本趟巡航速度 +12%、耗能 -30%！成品靴已落入背包！');
       } else if (rec.buff === 'guard' && this.tempGuardCm < 6) {
         this.tempGuardCm = 6;
-        const partCm = (this.veh.id === 'Van' && profile.vanSeatFolded) ? 25 : 0;
-        this.bag.configure(this.veh.innerW, this.veh.wallH, (profile.upgGuardrail ? 4 : 0) + this.tempGuardCm, partCm);
+        this.reconfigureBagWalls();
         showToast('🛡 榫卯包框已加装：本趟敞口背包两侧壁高 +6cm！成品木框已落入背包！');
       } else {
         showToast(`🔨 制作完成：【${ITEMS[rec.outId].name}】已落入下方物理背包！`, 2200);
@@ -1699,14 +1797,15 @@
       this.comboStep = (this.comboStep + 1) % 3;
       this.comboResetTimer = 1.4;
       const isFinisher = cIdx === 2;
-      const dmg = isFinisher ? 2 : 1;
+      const bladeBonus = this.cardCount('BladeEdge');
+      const dmg = (isFinisher ? 2 : 1) + bladeBonus;
       this.shootCd = 0.16;
       en.hp = Math.max(0, en.hp - dmg);
       en.hitFlash = 0.15;
       en.dist += 1.2; // knockback recoil!
 
       const p = projectRoad(en.lane, Math.max(0.5, en.dist - this.dist), 0.7);
-      pushSlashArc(sx ?? p.x, sy ?? p.y, cIdx, isFinisher);
+      pushSlashArc(sx ?? p.x, sy ?? p.y, cIdx, isFinisher || bladeBonus > 0);
       sfx.play(isFinisher ? 'crit' : 'melee');
       const moveNames = ['横斩', '上挑', '重劈暴击'];
       pushFloatText(`⚔${moveNames[cIdx]} -${dmg}!`, p.x, p.y - 26, isFinisher ? '#ffd166' : '#f1f6f8');
@@ -1714,11 +1813,12 @@
       if (en.hp <= 0) {
         en.done = true;
         this.monstersSlain++;
-        this.energy = Math.min(100, this.energy + 6);
+        const healAmt = 6 + 6 * bladeBonus;
+        this.energy = Math.min(this.maxEnergy, this.energy + healAmt);
         profile.coins += 6 * en.level;
         saveProfile();
         sfx.play('coin');
-        pushFloatText(`击倒 Lv.${en.level} 拦路怪! +${6*en.level}🪙 ❤️+6`, p.x, p.y - 48, '#58d6a3');
+        pushFloatText(`击倒 Lv.${en.level} 拦路怪! +${6*en.level}🪙 ❤️+${healAmt}`, p.x, p.y - 48, '#58d6a3');
       }
       return true;
     },
@@ -1761,9 +1861,10 @@
         const isComboFinisher = cIdx === 2;
         const isCrit = isWeakOrCounter || isCounterWindow || isComboFinisher;
 
-        dmg = (isCounterWindow && isComboFinisher) ? 3 : (isCrit ? 2 : 1);
+        const bladeBonus = this.cardCount('BladeEdge');
+        dmg = ((isCounterWindow && isComboFinisher) ? 3 : (isCrit ? 2 : 1)) + bladeBonus;
         this.shootCd = 0.15;
-        pushSlashArc(cx, cy, cIdx, isCrit);
+        pushSlashArc(cx, cy, cIdx, isCrit || bladeBonus > 0);
 
         if (isCounterWindow) {
           m.atkTimer = m.atkInterval; // Counter-attack interrupts & resets monster pounce!
@@ -1781,7 +1882,7 @@
         } else {
           const names = ['⚔横斩', '⚔上挑'];
           sfx.play('melee');
-          pushFloatText(`${names[cIdx]} -1`, cx, cy - 18, '#f1f6f8');
+          pushFloatText(`${names[cIdx]} -${dmg}`, cx, cy - 18, '#f1f6f8');
         }
       }
 
@@ -1795,8 +1896,8 @@
         this.roadClashActive = false;
         if (this.activeChest) this.activeChest.ambushCleared = true;
         this.monstersSlain++;
-        const heartGain = Math.max(5, Math.round(defeated.fogBonus * 10));
-        this.energy = Math.min(100, this.energy + heartGain);
+        const heartGain = Math.max(5, Math.round(defeated.fogBonus * 10)) + 6 * this.cardCount('BladeEdge');
+        this.energy = Math.min(this.maxEnergy, this.energy + heartGain);
         sfx.play('layer');
         pushFloatText(`斩杀 ${defeated.name}! 振奋 ❤️+${heartGain}`, REF_W * 0.5, 270, '#58d6a3');
 
@@ -1827,10 +1928,11 @@
       try {
         const snap = {
           chapter: this.chapter, vehId: this.veh.id, tick: this.tick, dist: this.dist, fog: this.fog,
-          energy: this.energy, slowTimer: this.slowTimer, hp: this.hp, armor: this.armor, ammo: this.ammo,
+          energy: this.energy, maxEnergy: this.maxEnergy, slowTimer: this.slowTimer, hp: this.hp, armor: this.armor, ammo: this.ammo,
+          attrStacks: this.attrStacks, claimedCardsOrder: this.claimedCardsOrder, cardGuardCm: this.cardGuardCm,
           lane: this.lane, seg2: this.seg2, seg3: this.seg3, passengerAboard: this.passengerAboard,
           doneScatters: this.scatters.filter(s => s.done).map(s => s.id),
-          chestStates: this.chests.map(c => [c.id, c.layers, c.passed, c.ambushCleared]),
+          chestStates: this.chests.map(c => [c.id, c.layers, c.passed, c.ambushCleared, c.cardClaimed]),
           deadEnemies: this.enemies.filter(e => e.done || e.hp <= 0).map(e => e.id),
           doneObs: this.obstacles.filter(o => o.done).map(o => o.id),
           bag: this.bag.toSnapshot()
@@ -1843,14 +1945,19 @@
       profile.selectedVehicle = snap.vehId || 'Foot';
       this.startRun(snap.chapter || 1);
       this.tick = snap.tick || 0; this.dist = snap.dist || 0; this.fog = snap.fog ?? 4.5;
-      this.energy = snap.energy ?? 100; this.slowTimer = snap.slowTimer || 0;
+      this.maxEnergy = snap.maxEnergy || 100;
+      this.energy = snap.energy ?? this.maxEnergy; this.slowTimer = snap.slowTimer || 0;
       this.hp = snap.hp ?? 3; this.armor = snap.armor ?? 0; this.ammo = snap.ammo ?? 8;
+      this.attrStacks = snap.attrStacks || {};
+      this.claimedCardsOrder = snap.claimedCardsOrder || Object.keys(this.attrStacks);
+      this.cardGuardCm = snap.cardGuardCm || 0;
+      if (this.cardGuardCm > 0) this.reconfigureBagWalls();
       this.lane = this.fromLane = this.targetLane = this.visLane = snap.lane || 0;
       this.seg2 = !!snap.seg2; this.seg3 = !!snap.seg3; this.passengerAboard = !!snap.passengerAboard;
       const ds = new Set(snap.doneScatters || []);
       this.scatters.forEach(s => { if (ds.has(s.id)) s.done = true; });
-      (snap.chestStates || []).forEach(([id, ly, pa, cl]) => {
-        const c = this.chests.find(x => x.id === id); if (c) { c.layers = ly; c.passed = pa; c.ambushCleared = !!cl; }
+      (snap.chestStates || []).forEach(([id, ly, pa, cl, cc]) => {
+        const c = this.chests.find(x => x.id === id); if (c) { c.layers = ly; c.passed = pa; c.ambushCleared = !!cl; c.cardClaimed = !!cc; }
       });
       const de = new Set(snap.deadEnemies || []);
       this.enemies.forEach(e => { if (de.has(e.id)) { e.hp = 0; e.done = true; } });
@@ -1912,14 +2019,15 @@
           }
         }
       }
+      if (this.cardDrawFlash > 0) this.cardDrawFlash = Math.max(0, this.cardDrawFlash - dt);
       if (this.bandageTimer > 0) {
         if (this.activeMonster) this.bandageTimer = 0;
         else {
           this.bandageTimer -= dt;
           if (this.bandageTimer <= 0) {
             this.bandageTimer = 0;
-            if (this.energy < 99 && this.bag.consumeFirst('Bandage')) {
-              this.energy = Math.min(100, this.energy + 28);
+            if (this.energy < this.maxEnergy - 0.5 && this.bag.consumeFirst('Bandage')) {
+              this.energy = Math.min(this.maxEnergy, this.energy + 28);
               sfx.play('eat');
               pushFloatText('🩹包扎恢复 ❤️+28!', REF_W * 0.5, 345, '#ff8fa3');
             }
@@ -1990,9 +2098,11 @@
       const prev = this.dist, dm = this.curSpeed() * dt;
       this.dist += dm;
 
-      // V2.6 Heart Stamina Travel & Cargo-Weight Drain (NO free slow-crawl recovery: hitting 0❤️ means collapsing before making it home!)
-      const weightMult = 1 + Math.min(0.45, this.totalBagMass() * 0.045);
-      const drainRate = this.veh.drain * weightMult * (this.walkerBootsOn ? 0.70 : 1.0);
+      // V2.6 + V2.7 Heart Stamina Travel & Cargo-Weight Drain (modulated by SwiftStride & GravityPack Attribute Cards!)
+      const gravMult = Math.max(0, 1 - 0.65 * this.cardCount('GravityPack'));
+      const weightMult = 1 + Math.min(0.45, this.totalBagMass() * 0.045) * gravMult;
+      const swiftSave = Math.max(0.45, 1 - 0.20 * this.cardCount('SwiftStride'));
+      const drainRate = this.veh.drain * weightMult * swiftSave * (this.walkerBootsOn ? 0.70 : 1.0);
       this.energy = Math.max(0, this.energy - (drainRate / 100) * dm);
 
       if (this.chapter !== 5) {
@@ -2098,10 +2208,13 @@
       }
     },
 
-    // V2.6 Progressive Chest Slot Search + Selective Loot Tray + Active Monster Combat (drains ❤️ Heart Stamina over time!)
     stepChestAndCombat(dt) {
       this.stopAccum += dt; this.lastStopSec = this.stopAccum;
-      this.energy = Math.max(0, this.energy - 3.2 * dt);
+      const cardPickingPaused = !this.activeMonster && this.pendingCardChoices.length > 0;
+      if (!cardPickingPaused) {
+        const nimbleSave = Math.max(0.30, 1 - 0.35 * this.cardCount('NimbleHands'));
+        this.energy = Math.max(0, this.energy - 3.2 * nimbleSave * dt);
+      }
 
       // Phase A: Fighting Ambush / Road Clash Monster!
       if (this.activeMonster) {
@@ -2117,7 +2230,8 @@
             this.armor--;
             pushFloatText(`${m.spec.name}扑击! 护甲🛡-1`, REF_W * 0.5, 340, '#ffb870');
           } else {
-            const hitCost = 14 + m.level * 4;
+            const aegisRed = Math.max(0.35, 1 - 0.30 * this.cardCount('IronAegis'));
+            const hitCost = Math.max(4, Math.round((14 + m.level * 4) * aegisRed));
             this.energy = Math.max(0, this.energy - hitCost);
             pushFloatText(`💔 ${m.spec.name}扑击! ❤️-${hitCost}`, REF_W * 0.5, 340, '#ff4d6d');
           }
@@ -2125,11 +2239,15 @@
         return;
       }
 
-      // Phase B: Progressive Slot-by-Slot Chest Reveal (items stay in Chest Tray until player chooses to pack/eat!)
+      // Phase B: Progressive Slot-by-Slot Chest Reveal + V2.7 Attribute Card Draw!
       const ch = this.activeChest;
       if (!ch) { this.roadClashActive = false; return; }
       for (const sl of this.chestTray) {
         if (sl.revealFlash > 0) sl.revealFlash = Math.max(0, sl.revealFlash - dt);
+      }
+      if (this.pendingCardChoices.length > 0) {
+        // Pause slot timer while player picks 1 of the 3 drawn Attribute Cards!
+        return;
       }
 
       const maxL = this.getChestMaxLayers(ch);
@@ -2160,10 +2278,23 @@
             sl.revealFlash = 0.42;
           }
         }
+        // V2.7: Uncovering Layer 1 on a chest that rolled an Attribute Card draws out 3 Attribute Cards!
+        if (lIdx === 0 && ch.hasAttrCard && !ch.cardClaimed) {
+          this.triggerChestCardDraw(ch);
+        }
       }
     },
 
     leaveChest() {
+      // Auto-claim highest-rarity card if player closes chest while 3 drawn Attribute Cards are still on screen!
+      if (this.pendingCardChoices && this.pendingCardChoices.length > 0) {
+        let bestIdx = 0, bestRank = -1;
+        this.pendingCardChoices.forEach((cid, idx) => {
+          const rk = ATTR_CARDS[cid] ? ATTR_CARDS[cid].rank : 0;
+          if (rk > bestRank) { bestRank = rk; bestIdx = idx; }
+        });
+        this.pickAttributeCard(bestIdx);
+      }
       if (this.heldItem && this.heldFromChestSlot) {
         this.bag.cancelHeldFromChest(this.heldItem);
         this.heldItem = null;
@@ -2194,8 +2325,10 @@
           this.armor--;
           pushFloatText('🛡 护甲抵挡碰撞 (-1🛡)', REF_W * 0.5, 335, '#ffb870');
         } else {
-          this.energy = Math.max(0, this.energy - 20);
-          pushFloatText('💔 碰撞受创 ❤️-20!', REF_W * 0.5, 335, '#ff4d6d');
+          const aegisRed = Math.max(0.35, 1 - 0.30 * this.cardCount('IronAegis'));
+          const dmgE = Math.max(6, Math.round(20 * aegisRed));
+          this.energy = Math.max(0, this.energy - dmgE);
+          pushFloatText(`💔 碰撞受创 ❤️-${dmgE}!`, REF_W * 0.5, 335, '#ff4d6d');
         }
         this.invulnTimer = 1.5;
       }
@@ -2220,6 +2353,10 @@
       const keptIds = [], notes = [];
       if (mode === 'retreat') notes.push('🏠 赶在❤️爱心体力耗尽前消耗 18❤️ 及时折返回家，保住全包物资！');
       else if (mode === 'camp') notes.push('🏠 从公路营地安全搭车回家（营地返程补贴 +4 废料）！');
+      if (this.claimedCardsOrder.length > 0) {
+        const cardDesc = this.claimedCardsOrder.map(cid => `${ATTR_CARDS[cid].name}${(this.attrStacks[cid]||1) > 1 ? `×${this.attrStacks[cid]}` : ''}`).join('、');
+        notes.push(`🃏 本趟宝箱抽出属性卡强化：${cardDesc}！`);
+      }
       if (this.monstersSlain > 0) notes.push(`本趟击败怪物 ${this.monstersSlain} 只！`);
       if (this.craftedCountRun > 0) notes.push(`营火制作站按图纸打造精品 ${this.craftedCountRun} 件！`);
       if (this.auctionEarnedRun > 0) notes.push(`拍卖驿站挂拍物资赚取 +${this.auctionEarnedRun} 🪙 营地币！`);
@@ -2255,7 +2392,7 @@
       profile.scrap += totS; profile.gears += totG; profile.medPacks += totM;
       profile.totalRuns++; profile.totalExtractions++; profile.echoUnlocked = true;
       saveProfile(); sfx.play('extract');
-      this.report = { ok:true, exitM, remHeart: Math.ceil(this.energy), homeMode: mode, bScrap, bGear, totS, totG, totM, keptIds, notes, endingStory };
+      this.report = { ok:true, exitM, remHeart: Math.ceil(this.energy), maxHeart: this.maxEnergy, homeMode: mode, bScrap, bGear, totS, totG, totM, keptIds, notes, endingStory };
       showSettlement();
     },
 
@@ -2302,7 +2439,9 @@
       this.lastSwitchSec = nowSec;
       this.fromLane = this.targetLane; this.targetLane = next;
       this.laneElapsed = 0; this.laneDur = this.veh.switchSec;
+      const latScale = Math.max(0.40, 1 - 0.30 * this.cardCount('GravityPack'));
       this.bag.applyLaneInertia(delta, rapid);
+      this.bag.latAccel *= latScale;
       sfx.play('scuff');
     },
     swipeVert(dir) {
@@ -2370,7 +2509,7 @@
       if (!this.running) return;
       const order = ['HerbSalve', 'RoastRation', 'RoadJerky', 'SupplyBottle', 'WildBerry'];
       for (const id of order) {
-        if (this.energy >= 99.5 && id !== 'HerbSalve') continue;
+        if (this.energy >= this.maxEnergy - 0.5 && id !== 'HerbSalve') continue;
         if (this.bag.consumeFirst(id)) {
           this.eatFoodSpec(ITEMS[id], false);
           if (this.activeStation) renderStationPanel();
@@ -2379,7 +2518,7 @@
       }
     },
     tryBandage() {
-      if (!this.running || this.activeMonster || this.stunTimer > 0 || this.bandageTimer > 0 || this.energy >= 96) return;
+      if (!this.running || this.activeMonster || this.stunTimer > 0 || this.bandageTimer > 0 || this.energy >= this.maxEnergy - 4) return;
       if (this.bag.countType('Bandage') <= 0) return;
       this.bandageTimer = 1.4; sfx.play('click');
     },
@@ -2418,7 +2557,7 @@
   }
 
   let scatterHandles = [], chestClickBoxes = [], stationClickBoxes = [], enemyClickBoxes = [], footerButtons = [], strapBtnRect = null, chestFlipRect = null;
-  let chestDoneBtnRect = null, chestSlotRects = [], homeRetreatRect = null;
+  let chestDoneBtnRect = null, chestSlotRects = [], attrCardRects = [], homeRetreatRect = null;
   let monsterBodyRect = null, monsterWeakCircle = null, electricBtnRect = null, ammoBurstBtnRect = null;
   let strapArmed = false;
   const gearPauseRect = { x: 446, y: 7, w: 34, h: 32 };
@@ -2451,7 +2590,7 @@
     ctx.bezierCurveTo(cx + s * 1.12, cy - s * 0.92, cx + s * 1.25, cy + s * 0.15, cx, cy + s * 0.88);
     ctx.closePath();
   }
-  function drawHeartGaugeIcon(ctx, cx, cy, s, fillRatio, pulseDanger = false) {
+  function drawHeartGaugeIcon(ctx, cx, cy, s, fillRatio, pulseDanger = false, isBonusHeart = false) {
     const r = Math.max(0, Math.min(1, fillRatio));
     ctx.save();
     if (pulseDanger && r > 0) {
@@ -2459,7 +2598,7 @@
       ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
     }
     traceHeartPath(ctx, cx, cy, s);
-    ctx.fillStyle = '#261219';
+    ctx.fillStyle = isBonusHeart ? '#2b2010' : '#261219';
     ctx.fill();
 
     if (r > 0.01) {
@@ -2469,9 +2608,15 @@
       const topY = cy - s * 0.88, botY = cy + s * 0.92, h = botY - topY;
       const fillTop = botY - h * r;
       const hg = ctx.createLinearGradient(cx, topY, cx, botY);
-      hg.addColorStop(0, '#ff758f');
-      hg.addColorStop(0.55, '#ff4d6d');
-      hg.addColorStop(1, '#c9184a');
+      if (isBonusHeart) {
+        hg.addColorStop(0, '#ffe680');
+        hg.addColorStop(0.55, '#ff9f43');
+        hg.addColorStop(1, '#e85d75');
+      } else {
+        hg.addColorStop(0, '#ff758f');
+        hg.addColorStop(0.55, '#ff4d6d');
+        hg.addColorStop(1, '#c9184a');
+      }
       ctx.fillStyle = hg;
       ctx.fillRect(cx - s * 1.4, fillTop, s * 2.8, h * r + 2);
       // Glossy top-left heart shine
@@ -2482,7 +2627,7 @@
       ctx.restore();
     }
     traceHeartPath(ctx, cx, cy, s);
-    ctx.strokeStyle = r > 0.05 ? '#ff9ebb' : 'rgba(165, 105, 120, 0.48)';
+    ctx.strokeStyle = r > 0.05 ? (isBonusHeart ? '#ffe066' : '#ff9ebb') : 'rgba(165, 105, 120, 0.48)';
     ctx.lineWidth = r > 0.05 ? 1.5 : 1.2;
     ctx.stroke();
     ctx.restore();
@@ -2701,7 +2846,7 @@
 
         // Direct 1-Tap or Same-Lane Touch floating badge above approaching chests!
         if (!sim.activeChest && rz > 0 && rz <= 34) {
-          const bw = 96, bh = 28, bx = p.x - bw*0.5, by = p.y - h - 32;
+          const bw = 104, bh = 28, bx = p.x - bw*0.5, by = p.y - h - 32;
           const sameLn = sim.lane === ch.lane && sim.targetLane === ch.lane;
           const activeCue = sim.queuedChestId === ch.id || sameLn;
           chestClickBoxes.push({ chest: ch, x: bx - 10, y: by - 8, w: bw + 20, h: bh + h + 16 });
@@ -2711,12 +2856,12 @@
           ctx.strokeStyle = activeCue ? '#b8f7d2' : '#ffd166';
           ctx.lineWidth = 1.6; ctx.stroke();
           ctx.fillStyle = activeCue ? '#062012' : '#ffd166';
-          ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
           const tag = sim.queuedChestId === ch.id
-            ? '✓ 切道搜箱'
+            ? '✓ 切道搜箱·抽卡'
             : (sameLn
-              ? (ch.ambushLv > 0 ? `🔍碰箱搜 ⚠Lv.${ch.ambushLv}` : '🔍 同道碰箱搜')
-              : (ch.ambushLv > 0 ? `点此搜箱 ⚠Lv.${ch.ambushLv}` : '📦 点此搜箱'));
+              ? (ch.ambushLv > 0 ? `🔍碰箱搜 ⚠Lv.${ch.ambushLv}` : '🔍碰箱搜·或出🃏卡')
+              : (ch.ambushLv > 0 ? `点箱搜 ⚠Lv.${ch.ambushLv}` : '📦搜箱·或抽🃏卡'));
           ctx.fillText(tag, p.x, by + 14);
         }
       } else if (item.kind === 'obs') {
@@ -2970,15 +3115,20 @@
       ctx.lineWidth = heartDanger ? 2.0 : 1.5;
       ctx.stroke();
 
-      for (let i = 0; i < 5; i++) {
+      const maxE = sim.maxEnergy || 100;
+      const totHearts = Math.max(5, Math.min(8, Math.ceil(maxE / 20)));
+      const hStep = totHearts <= 5 ? 29.5 : (totHearts === 6 ? 24.5 : (totHearts === 7 ? 21.0 : 18.4));
+      const hSize = totHearts <= 5 ? 12.0 : (totHearts === 6 ? 10.6 : 9.4);
+      const hStartX = totHearts <= 5 ? 38 : 33;
+      for (let i = 0; i < totHearts; i++) {
         const fill = (sim.energy - i * 20) / 20;
-        drawHeartGaugeIcon(ctx, 39 + i * 30, 74, 12.2, fill, heartDanger && i === Math.floor(Math.max(0, sim.energy - 0.1) / 20));
+        drawHeartGaugeIcon(ctx, hStartX + i * hStep, 74, hSize, fill, heartDanger && i === Math.floor(Math.max(0, sim.energy - 0.1) / 20), i >= 5);
       }
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = heartDanger ? '#ffffff' : '#ffccd5';
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText(`体力 ${Math.ceil(sim.energy)}/100`, 186, 66);
+      ctx.fillStyle = heartDanger ? '#ffffff' : (maxE > 100 ? '#ffe8a3' : '#ffccd5');
+      ctx.font = 'bold 13.5px sans-serif';
+      ctx.fillText(`体力 ${Math.ceil(sim.energy)}/${maxE}`, 186, 66);
       ctx.font = 'bold 10px sans-serif';
       ctx.fillStyle = heartDanger ? '#ffd166' : '#9ec4cf';
       ctx.fillText(heartDanger ? '⚠ 快吃食物或立即回家!' : '掉光前必须赶到回家点', 186, 83);
@@ -3004,10 +3154,38 @@
     }
 
     if (sim.radioTimer > 0 && sim.radioText && !sim.activeChest && !sim.activeMonster && !sim.activeStation) {
-      roundRect(ctx, 16, 102, REF_W - 32, 28, 8);
+      roundRect(ctx, 16, 102, REF_W - 32, 26, 8);
       ctx.fillStyle = 'rgba(10, 24, 30, 0.89)'; ctx.fill();
-      ctx.fillStyle = '#ffe09e'; ctx.font = '11.5px sans-serif';
-      ctx.fillText(sim.radioText, REF_W*0.5, 116);
+      ctx.fillStyle = '#ffe09e'; ctx.font = '11.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(sim.radioText, REF_W*0.5, 115);
+    }
+
+    // V2.7 Active Attribute Card Buff Strip (visible during highway cruising!)
+    if (sim.claimedCardsOrder.length > 0 && !sim.activeChest && !sim.activeMonster && !sim.activeStation) {
+      const stripY = (sim.radioTimer > 0 && sim.radioText) ? 131 : 101;
+      let curX = 14;
+      roundRect(ctx, curX, stripY, 54, 21, 7);
+      ctx.fillStyle = 'rgba(34, 22, 52, 0.92)'; ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.fillStyle = '#ffe066'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🃏属性卡', curX + 27, stripY + 10.5);
+      curX += 58;
+
+      for (const cid of sim.claimedCardsOrder) {
+        const sp = ATTR_CARDS[cid];
+        if (!sp) continue;
+        const lv = sim.attrStacks[cid] || 1;
+        const txt = lv > 1 ? `${sp.short}×${lv}` : sp.short;
+        ctx.font = 'bold 10px sans-serif';
+        const w = Math.min(96, Math.ceil(ctx.measureText(txt).width) + 14);
+        if (curX + w > REF_W - 12) break;
+        roundRect(ctx, curX, stripY, w, 21, 7);
+        ctx.fillStyle = sp.bg; ctx.fill();
+        ctx.strokeStyle = sp.border; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+        ctx.fillText(txt, curX + w * 0.5, stripY + 10.5);
+        curX += w + 5;
+      }
     }
 
     // Exit Dual Overhead Home Signboards
@@ -3030,10 +3208,11 @@
       ctx.fillText('确认❤️体力充足！掉光前须到下站', 364, 173);
     }
 
-    // Chest Search Tray / Approaching Chest Preview / Direct Monster Combat Top Card
+    // Chest Search Tray / Attribute Card Draw / Approaching Chest Preview / Direct Monster Combat Top Card
     chestFlipRect = null;
     chestDoneBtnRect = null;
     chestSlotRects = [];
+    attrCardRects = [];
     const ch = sim.activeChest || sim.approachChest;
     if ((ch || sim.activeMonster) && !showExitSigns) {
       const cDef = ch ? CHESTS[ch.type] : null, maxL = ch ? sim.getChestMaxLayers(ch) : 0;
@@ -3106,6 +3285,71 @@
           ctx.font = '10.5px sans-serif'; ctx.fillStyle = '#58d6a3';
           ctx.fillText(`振奋 ❤️+${Math.max(5, Math.round(ms.fogBonus * 10))}`, 403, 154);
         }
+      } else if (sim.activeChest && sim.pendingCardChoices.length > 0) {
+        // V2.7 CHEST ATTRIBUTE CARD DRAW SHOWCASE (3-Card Pick · Zero Backpack Space · Stamina Paused!)
+        roundRect(ctx, 14, 104, 462, 216, 13);
+        ctx.fillStyle = sim.cardDrawFlash > 0 ? 'rgba(38, 28, 56, 0.98)' : 'rgba(14, 21, 36, 0.97)';
+        ctx.fill();
+        ctx.strokeStyle = sim.cardDrawFlash > 0 ? '#fff3b0' : '#ffd166';
+        ctx.lineWidth = 2.2; ctx.stroke();
+
+        ctx.textAlign = 'left'; ctx.fillStyle = '#ffe066'; ctx.font = 'bold 13.5px sans-serif';
+        ctx.fillText('🃏 宝箱抽出属性卡！（三选一激活 · 不占背包）', 26, 123, 318);
+
+        roundRect(ctx, 350, 110, 114, 24, 8);
+        ctx.fillStyle = 'rgba(22, 89, 58, 0.95)'; ctx.fill();
+        ctx.strokeStyle = '#6ee7b7'; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.fillStyle = '#d1fae5'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⏸ 选卡暂停掉体力', 407, 122);
+
+        ctx.textAlign = 'left'; ctx.fillStyle = '#b9d4dd'; ctx.font = '10.8px sans-serif';
+        ctx.fillText('点击 1 张属性卡永久提升本趟属性（重复抽到可升级叠加；选完继续挑箱内物资）', 26, 142, 438);
+
+        const cW = 140, cH = 156, cGap = 10, startX = 24, cardY = 154;
+        sim.pendingCardChoices.forEach((cid, idx) => {
+          const sp = ATTR_CARDS[cid];
+          if (!sp) return;
+          const cx = startX + idx * (cW + cGap);
+          const curLv = sim.attrStacks[cid] || 0;
+
+          roundRect(ctx, cx, cardY, cW, cH, 10);
+          ctx.fillStyle = sp.bg; ctx.fill();
+          ctx.strokeStyle = sp.border; ctx.lineWidth = 2.1; ctx.stroke();
+
+          // Rarity + Stack header ribbon
+          roundRect(ctx, cx + 7, cardY + 7, cW - 14, 18, 6);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.36)'; ctx.fill();
+          ctx.fillStyle = sp.rarityCol; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`${sp.rarity} · ${curLv > 0 ? `升至Lv.${curLv + 1}` : '新属性'}`, cx + cW * 0.5, cardY + 16);
+
+          // Emblem circle
+          ctx.beginPath(); ctx.arc(cx + cW * 0.5, cardY + 46, 16, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.10)'; ctx.fill();
+          ctx.strokeStyle = sp.border; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.font = '18px sans-serif'; ctx.fillStyle = '#ffffff';
+          ctx.fillText(sp.icon, cx + cW * 0.5, cardY + 47);
+
+          // Card Name
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12.5px sans-serif';
+          ctx.fillText(sp.name, cx + cW * 0.5, cardY + 75);
+
+          // Two crisp stat bonus lines
+          ctx.fillStyle = '#7ef7b8'; ctx.font = 'bold 10.5px sans-serif';
+          ctx.fillText(sp.line1, cx + cW * 0.5, cardY + 94, cW - 10);
+          ctx.fillStyle = '#ffe599'; ctx.font = 'bold 10.2px sans-serif';
+          ctx.fillText(sp.line2, cx + cW * 0.5, cardY + 111, cW - 10);
+
+          // Bottom "✨ 选择激活" button
+          roundRect(ctx, cx + 8, cardY + 123, cW - 16, 25, 7);
+          ctx.fillStyle = sp.border; ctx.fill();
+          ctx.fillStyle = '#07141a'; ctx.font = 'bold 11px sans-serif';
+          ctx.fillText(`★ 选择激活 (${idx + 1})`, cx + cW * 0.5, cardY + 135.5);
+
+          attrCardRects.push({ idx, cardId: cid, x: cx, y: cardY, w: cW, h: cH });
+        });
+
+        ctx.fillStyle = '#ffe082'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('✨ 选完上方属性卡后，将继续展示箱内搜出的实物供你自由装包 ✨', REF_W * 0.5, 333);
       } else if (sim.activeChest) {
         // V2.5 INTERACTIVE PROGRESSIVE CHEST SEARCH TRAY (Player chooses what & where to pack into 2D backpack!)
         roundRect(ctx, 16, 104, 458, 206, 12);
@@ -3133,7 +3377,12 @@
         ctx.fillText('✓ 关箱出发', 415, 125);
 
         ctx.textAlign = 'left'; ctx.font = '11px sans-serif'; ctx.fillStyle = '#9ec4cf';
-        ctx.fillText('点击或拖动物资放入下方背包 · 不需要的直接留箱点【关箱出发】', 38, 148, 424);
+        const subHint = (ch.hasAttrCard && !ch.cardClaimed)
+          ? '✨ 本箱蕴含神秘波动（搜开第 1 格将抽出三选一【🃏 属性卡】）！'
+          : (sim.claimedCardsOrder.length > 0
+            ? `🃏 已激活属性：${sim.claimedCardsOrder.map(c => `${ATTR_CARDS[c].short}${(sim.attrStacks[c]||1)>1?`×${sim.attrStacks[c]}`:''}`).join(' · ')}`
+            : '点击或拖动物资放入下方背包 · 不需要的直接留箱点【关箱出发】');
+        ctx.fillText(subHint, 38, 148, 424);
 
         if (ch.type === 'PassengerBay') {
           roundRect(ctx, 38, 182, 418, 18, 9); ctx.fillStyle = '#07151a'; ctx.fill();
@@ -3286,7 +3535,7 @@
         ctx.fillText(
           ch.type === 'PassengerBay'
             ? '同道碰靠或点击即可接上失联乘客（需后备厢右侧 25cm 无货）'
-            : `内含 ${maxL} 格物资 · 同道碰到或点击箱子即逐格搜出，可自主挑选需要的入包`,
+            : `内含 ${maxL} 格物资 · 有概率抽出三选一【🃏 属性卡】永久增强本趟属性！`,
           44, 154, 296
         );
         ctx.fillStyle = '#6fd9c5'; ctx.font = '11px sans-serif';
@@ -3474,15 +3723,16 @@
     }
 
     // Bottom Fixed Control Strip (Synced ❤️ Heart Stamina Gauge)
+    const maxEBtm = sim.maxEnergy || 100;
     ctx.fillStyle = 'rgba(11, 30, 37, 0.96)'; ctx.fillRect(0, ROAD_BOT_Y, REF_W, REF_H - ROAD_BOT_Y);
     roundRect(ctx, 18, 728, 454, 13, 6.5); ctx.fillStyle = '#193844'; ctx.fill();
-    const eRatio = Math.max(0, Math.min(1, sim.energy / 100));
+    const eRatio = Math.max(0, Math.min(1, sim.energy / maxEBtm));
     if (eRatio > 0.01) {
       roundRect(ctx, 18, 728, Math.max(12, 454 * eRatio), 13, 6.5);
       ctx.fillStyle = sim.energy < 26 ? '#ff4d6d' : (sim.energy < 50 ? '#f5a623' : '#ff5d8f'); ctx.fill();
     }
     ctx.fillStyle = '#eef5f7'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'right';
-    ctx.fillText(`❤️ 爱心体力 ${Math.ceil(sim.energy)}/100（耗尽前必须回家）`, 466, 734.5);
+    ctx.fillText(`❤️ 爱心体力 ${Math.ceil(sim.energy)}/${maxEBtm}（耗尽前必须回家）`, 466, 734.5);
 
     const edibles = sim.countEdiblesInBag(), bandages = sim.bag.countType('Bandage');
     const showStationAction = !!(sim.activeStation || (sim.approachStation && !sim.activeChest && !sim.activeMonster));
@@ -3589,6 +3839,15 @@
 
     if (inRect(p, gearPauseRect)) { ptr.intent = 'ui'; openSettingsModal(); return; }
     if (inRect(p, homeRetreatRect)) { ptr.intent = 'ui'; sim.tryRetreatHome(); return; }
+    if (sim.activeChest && !sim.activeMonster && sim.pendingCardChoices.length > 0) {
+      for (const cr of attrCardRects) {
+        if (inRect(p, cr)) {
+          ptr.intent = 'ui';
+          sim.pickAttributeCard(cr.idx);
+          return;
+        }
+      }
+    }
     if (inRect(p, chestFlipRect)) { ptr.intent = 'ui'; sim.preFlip90 = !sim.preFlip90; sfx.play('click'); return; }
     if (inRect(p, chestDoneBtnRect)) { ptr.intent = 'ui'; sim.leaveChest(); sfx.play('scuff'); return; }
     if (inRect(p, electricBtnRect)) { ptr.intent = 'ui'; sim.attackActiveMonster(false, 'electric'); return; }
@@ -3906,6 +4165,8 @@
       else if (sim.activeChest || sim.activeMonster) { sim.leaveChest(); sfx.play('scuff'); }
       else if (sim.approachStation) sim.requestDockStation(sim.approachStation);
       else if (sim.approachChest) sim.requestOpenChest(sim.approachChest);
+    } else if (sim.activeChest && !sim.activeMonster && sim.pendingCardChoices.length > 0 && ev.key >= '1' && ev.key <= '3') {
+      sim.pickAttributeCard(Number(ev.key) - 1);
     } else if (sim.activeChest && !sim.activeMonster && ev.key >= '1' && ev.key <= '5') {
       const idx = Number(ev.key) - 1;
       if (sim.chestTray[idx] && sim.chestTray[idx].revealed && !sim.chestTray[idx].taken) {
@@ -4260,6 +4521,25 @@
     elModalBody.innerHTML = '';
     const actions = [
       {
+        title: '🃏 实测宝箱抽出属性卡：三选一激活属性 + 6颗心上限/高伤斩/加高包壁！',
+        desc: '直接打开 200m 宝箱触发【🃏 属性卡三选一抽取】（选卡期间暂停掉体力，零负重不占背包）！挑选强心扩容/狂战重刃/扩容稳固等属性卡后，可立即体验属性飙升与叠加！',
+        btn: '实测抽属性卡',
+        run: () => {
+          elModal.hidden = true; elGarage.hidden = true;
+          profile.selectedVehicle = 'Foot';
+          sim.startRun(1);
+          const ch = sim.chests[1]; ch.ambushLv = 0; ch.hasAttrCard = true; ch.cardClaimed = false;
+          ch.offeredCards = ['VitalHeart', 'BladeEdge', 'GravityPack'];
+          sim.dist = 200; sim.lane = sim.fromLane = sim.targetLane = sim.visLane = ch.lane;
+          sim.bag.spawn('LabCard:Wood', 'WoodBranch', -8.0, 2.6, 0, 'Contact');
+          sim.bag.spawn('LabCard:Cloth', 'FiberCloth', 2.5, 2.7, 0, 'Contact');
+          for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+          sim.beginOpenChestNow(ch);
+          ch.layers = 1; sim.chestTray[0].revealed = true;
+          sim.triggerChestCardDraw(ch);
+        }
+      },
+      {
         title: '❤️ 实测爱心体力生死回家抉择：剩 1.2 颗心满载核心件，折返回家或吃食物冲线！',
         desc: '背包已装入【链条 + 红尾灯 + 八音盒】，当前仅剩 24/100 ❤️爱心体力！可点右上【🏠 折返回家(耗18❤️)】立即保货回家，或吃路边肉干冲过前方 400m 绿灯回家口拿满奖励！',
         btn: '实测体力返家',
@@ -4397,7 +4677,7 @@
       : (r.homeMode === 'camp' ? `🏠 营地班车 · 平安到家 (${r.exitM} m)` : `🏠 绿灯回家站 · 平安到家 (${r.exitM} m)`);
     tEl.textContent = r.ok ? okTitle : '💔 爱心体力耗尽 · 未能回家';
     document.getElementById('setSub').textContent = r.ok
-      ? `到家剩余爱心体力：❤️ ${r.remHeart ?? 1}/100  |  回家奖励：+${r.bScrap} 废料` + (r.bGear > 0 ? `、+${r.bGear} 齿轮` : '')
+      ? `到家剩余爱心体力：❤️ ${r.remHeart ?? 1}/${r.maxHeart ?? 100}  |  回家奖励：+${r.bScrap} 废料` + (r.bGear > 0 ? `、+${r.bGear} 齿轮` : '')
       : r.summary;
 
     const endBox = document.getElementById('setEndingBox');
@@ -4743,6 +5023,50 @@
       sim.beginOpenChestNow(ch);
       ch.layers = 3; sim.chestTray.forEach(s => s.revealed = true);
       floatTexts.length = 0;
+    } else if (mode === 'attrcard_draw') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      // Pre-equip 1 SwiftStride card from 80m chest so user sees stacked progress, then open 200m chest drawing 3 cards!
+      sim.attrStacks = { SwiftStride: 1 };
+      sim.claimedCardsOrder = ['SwiftStride'];
+      const ch = sim.chests[1]; ch.ambushLv = 0; ch.hasAttrCard = true; ch.cardClaimed = false;
+      ch.offeredCards = ['VitalHeart', 'BladeEdge', 'GravityPack'];
+      sim.dist = 200; sim.energy = 78; sim.radioTimer = 0;
+      sim.lane = sim.fromLane = sim.targetLane = sim.visLane = ch.lane;
+      sim.bag.spawn('DemoAD:Wood', 'WoodBranch', -8.0, 2.6, 0, 'Contact');
+      sim.bag.spawn('DemoAD:Cloth', 'FiberCloth', 2.5, 2.7, 0, 'Contact');
+      for (let i = 0; i < 30; i++) sim.bag.step(FIXED_DT);
+      sim.beginOpenChestNow(ch);
+      ch.layers = 1; sim.chestTray[0].revealed = true;
+      sim.triggerChestCardDraw(ch);
+      sim.cardDrawFlash = 0;
+      elToast.hidden = true;
+      floatTexts.length = 0;
+      pushFloatText('✨ 宝箱搜出神秘属性卡！点击三选一强化属性', REF_W * 0.5, 362, '#ffe066');
+    } else if (mode === 'attrcard_buffed') {
+      profile = defaultProfile(); elGarage.hidden = true; elSettle.hidden = true;
+      sim.startRun(1);
+      // Showcase 6-Heart (120/120 ❤️) + BladeEdge (+1 slash dmg) + GravityPack (+5cm cyan bag wall) + active Attribute Card buff strip!
+      sim.pendingCardChoices = ['VitalHeart', 'BladeEdge', 'GravityPack'];
+      sim.pickAttributeCard(0); // VitalHeart -> 120 maxEnergy (6 hearts!)
+      sim.pendingCardChoices = ['BladeEdge', 'GravityPack', 'IronAegis'];
+      sim.pickAttributeCard(0); // BladeEdge -> melee +1 dmg
+      sim.pendingCardChoices = ['GravityPack', 'IronAegis', 'SwiftStride'];
+      sim.pickAttributeCard(0); // GravityPack -> +5cm cyan wall & -65% cargo weight drain!
+      sim.pendingCardChoices = ['IronAegis', 'SwiftStride', 'NimbleHands'];
+      sim.pickAttributeCard(0); // IronAegis -> +2🛡 armor!
+      sim.energy = 114; sim.dist = 228; sim.radioTimer = 0;
+      sim.scatters.forEach(s => { if (s.dist < 252) s.done = true; });
+      sim.scatters.push({ id:971, dist:236, side:-1, item:'RoadJerky', done:false, tutorial:false });
+      sim.scatters.push({ id:972, dist:238, side:1,  item:'HerbLeaf', done:false, tutorial:false });
+      sim.scatters.sort((a, b) => a.dist - b.dist);
+      sim.bag.spawn('DemoAB:Chain', 'Chain', -8.0, 2.8, 0, 'Contact');
+      sim.bag.spawn('DemoAB:Gear', 'Gear', 3.5, 4.2, 0.2, 'Contact');
+      sim.bag.spawn('DemoAB:Music', 'EchoMusicBox', -7.5, 10.2, 0, 'Contact');
+      for (let i = 0; i < 35; i++) sim.bag.step(FIXED_DT);
+      elToast.hidden = true;
+      floatTexts.length = 0;
+      pushFloatText('🃏 6颗心上限(114/120❤️) · 护甲🛡2 · 挥砍伤害+1 · 包壁+5cm!', REF_W * 0.5, 318, '#7ef7b8');
     } else if (mode === 'auction') {
       profile = defaultProfile(); profile.coins = 86;
       elGarage.hidden = true; elSettle.hidden = true;
