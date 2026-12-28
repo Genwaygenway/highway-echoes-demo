@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>末路回声 · Highway Echoes (V4.0 卡通竖屏手游 · 先装再吃计收集 · 免图三合一滑杆压合 · 按住搜采松手即走 · 双线算账与在途票据)</title>
+<title>末路回声 · Highway Echoes (V4.1 单路徒步旅途版 · 零跑酷无换道 · 路边采集搜箱 · 免图三合一滑杆 · 双线算账与阶梯拍卖)</title>
 <style>
   :root {
     --bg-deep: #0b1e25;
@@ -864,10 +864,10 @@
          route:'0m碎石坡 → 400m第一站 → 560m石堆 → 660m电机黑箱 → 770m青地灯辨真口 → 850m拍卖站 → 1270m电瓶车侧门 → 1350m终点' },
     3: { id:3, code:'03 倒雨货场', name:'倒雨货场', segs:['旧篷厂(0-400m)','起重区(400-850m)','卸货月台(850-1350m)'],
          food:'CannedFood', foodLbl:'🥫蓝箱罐头·500m面包', treeLbl:'🧵160/320/560m布条3(压布卷腾位)', rockLbl:'🛺660m后桥·770m三轮装大货捆·1270m横风',
-         route:'0m旧篷厂 → 400m压布卷 → 660m后桥黑箱 → 770m三轮停4s装大货捆 → 850m拍卖站 → 1270m右道避横风 → 1350m终点' },
+         route:'0m旧篷厂 → 400m压布卷 → 660m后桥黑箱 → 770m三轮停4s装大货捆 → 850m拍卖站 → 1270m货场阵风带 → 1350m终点' },
     4: { id:4, code:'04 追车长坡', name:'追车长坡', segs:['焦岩带(0-400m)','拖车坡(400-850m)','冷却井(850-1350m)'],
-         food:'CannedFood', foodLbl:'🥫蓝箱罐头·1030m苹果', treeLbl:'🔥160/1080m焦晶3·320/560m焦岩', rockLbl:'🚐660m发动机·770/1270m扫灯(发射器破警灯)',
-         route:'0m焦岩带 → 400m第一站 → 660m发动机(24×17cm) → 770m预判扫灯/破双警灯 → 850m拍卖站 → 1270m双道扫灯 → 1350m终点' },
+         food:'CannedFood', foodLbl:'🥫蓝箱罐头·1030m苹果', treeLbl:'🔥160/1080m焦晶3·320/560m焦岩', rockLbl:'🚐660m发动机·沿途焦岩与巡逻怪',
+         route:'0m焦岩带 → 400m第一站 → 560m采焦岩 → 660m发动机(24×17cm) → 850m拍卖站 → 1165m深段黑箱 → 1350m终点' },
     5: { id:5, code:'05 归途收费站', name:'归途收费站', segs:['白匝道(0-400m)','信标桥(400-850m)','末班岗亭(850-1350m)'],
          food:'CannedFood', foodLbl:'🥫蓝箱罐头·全程补给', treeLbl:'✨160/320/660/1080m银丝3(压屏蔽布)', rockLbl:'📦1165m面包车留右25cm停3s装封箱',
          route:'0m白匝道(认双箭头地灯) → 400m第一站 → 770m辨假导航 → 850m拍卖站 → 1165m面包车装封箱 → 1350m终点(全图通关!)' }
@@ -901,7 +901,7 @@
     Endurance:   { id:'Endurance',   icon:'❤️', name:'长途体能', short:'上限+10❤️', desc:'出发体力上限增加 +10 点' },
     MaintManual: { id:'MaintManual', icon:'🔧', name:'保养手册', short:'里程磨-10%',desc:'车辆与外套里程磨损减少 10%' },
     GripMat:     { id:'GripMat',     icon:'🧲', name:'防滑垫',   short:'摩擦+0.10', desc:'普通货物摩擦系数 +0.10（0.45→0.55）' },
-    QuickSearch: { id:'QuickSearch', icon:'⚡', name:'快速检索', short:'3层快0.5s', desc:'宝箱第 3 层搜索快 0.5 秒（省0.5s黑雾与0.5❤️）' }
+    QuickSearch: { id:'QuickSearch', icon:'⚡', name:'快速检索', short:'3层快0.5s', desc:'宝箱第 3 层搜索快 0.5 秒（省下 0.5❤️ 驻停体力）' }
   };
   const VISOR_CARD_IDS = Object.keys(VISOR_CARDS);
   const RECIPES = [];
@@ -910,7 +910,7 @@
   // === GDD V4.0 Sec 21: 五档出行方式精确表（百米体力 12 / 9 / 7 / 5 / 4；新造车耐久100；碰撞损 8 / 6 / 4 / 3）===
   const VEHICLES = {
     Foot:       { id:'Foot', name:'徒步', tab:'🥾徒步', reqLv:1, bpId:'', speed:6, switchSec:0.22, innerW:34, wallH:28, armor:0, drain:12.0, wear100m:0, hitWear:0, toughness:1.00, costScale:1.00, bagTitle:'敞口帆布包', energyLbl:'❤️体力',
-                  reqParts:{}, craftGear:0, core:null, hint:'初始可用 · 6m/s · 百米体力 12❤️ · 34×28cm · 跳跃/滑铲', heavy:false },
+                  reqParts:{}, craftGear:0, core:null, hint:'初始可用 · 6m/s · 百米体力 12❤️ · 34×28cm · 单路徒步零磨损', heavy:false },
     Bicycle:    { id:'Bicycle', name:'自行车', tab:'🚲自行车', reqLv:1, bpId:'bp_bike', speed:8, switchSec:0.26, innerW:42, wallH:30, armor:0, drain:9.0, wear100m:2.0, hitWear:8, toughness:1.00, costScale:1.25, bagTitle:'前车篮', energyLbl:'❤️体力',
                   reqParts:{ pipes:2, tires:2 }, reqPipes:2, reqTires:2, reqHarnesses:0, craftGear:0, core:'Chain', hint:'需自行车图纸 + 钢管×2、轮胎×2、链条×1（外环200m黄箱）· 百米9❤️', heavy:false },
     EBike:      { id:'EBike', name:'电瓶车', tab:'🛵电瓶车', reqLv:1, bpId:'bp_ebike', speed:10, switchSec:0.30, innerW:46, wallH:35, armor:1, drain:7.0, wear100m:1.5, hitWear:6, toughness:1.00, costScale:1.55, bagTitle:'深车筐', energyLbl:'❤️体力',
@@ -939,7 +939,7 @@
     1: { id:1, tab:'01 外环', name:'01 · 断线外环', core:'Chain',    desc:'果园弯道→修车街→旧服务区：苹果教你「装包后再吃」，首趟400m短线拿链条造自行车，850m学用拍卖站。' },
     2: { id:2, tab:'02 隧道', name:'02 · 停电隧道', core:'Motor',    desc:'碎石坡→变电室→双出口：连续青色地灯与双箭头引路，镐1.2s快采石堆，660m/1165m黑箱拿电机。' },
     3: { id:3, tab:'03 货场', name:'03 · 倒雨货场', core:'RearAxle', desc:'旧篷厂→起重区→卸货月台：压布卷腾空间横放后桥，770m三轮车停4s装大货捆，1270m预判横风0.35g。' },
-    4: { id:4, tab:'04 长坡', name:'04 · 追车长坡', core:'Engine',   desc:'焦岩带→拖车坡→冷却井：灯光提前3s照亮将封车道，发射器击破双警灯走侧路，保住24cm宽发动机。' },
+    4: { id:4, tab:'04 长坡', name:'04 · 落日长坡', core:'Engine',   desc:'焦岩带→石坡道→冷却井：单路采焦岩压隔热板，直面拦路怪物保住24cm宽发动机。' },
     5: { id:5, tab:'05 收费站',name:'05 · 归途收费站',core:'Engine',  desc:'白匝道→信标桥→末班岗亭：辨认连续地灯避开假站牌，面包车留右25cm停3s装封箱，终点回家解锁全图挑战！' }
   };
 
@@ -958,10 +958,10 @@
   };
 
   const MONSTER_TIERS = {
-    1: { level:1, name:'借道者',   tag:'生命 1', maxHp:1, atkInterval:2.60, color:'#475569', badge:'#22c55e', drops:['Scrap3'], fogBonus:0.3, desc:'同道点按近战一击或换道绕开' },
-    2: { level:2, name:'横穿犬',   tag:'生命 2', maxHp:2, atkInterval:2.30, color:'#9a3412', badge:'#f59e0b', drops:['Scrap3'], fogBonus:0.4, desc:'近战挥击、发射器连射或跳跃/换道避开' },
-    3: { level:3, name:'守箱员',   tag:'生命 3 · 橙箱守卫', maxHp:3, atkInterval:2.50, color:'#991b1b', badge:'#fb923c', drops:['Copper3','Gear'], fogBonus:0.6, desc:'救援锤斧一击或3发弹药解封橙箱（空手也可走旁道绕开）' },
-    4: { level:4, name:'重甲守箱员',tag:'生命 3 · 深段守卫', maxHp:3, atkInterval:2.45, color:'#581c87', badge:'#c084fc', drops:['Gear','Scrap6'], fogBonus:0.8, desc:'守护深段高价值箱，可战斗解封或换道通行' }
+    1: { level:1, name:'拦路拾荒客', tag:'生命 1', maxHp:1, atkInterval:2.60, color:'#475569', badge:'#22c55e', drops:['Scrap3'], fogBonus:0, desc:'拦在单路正前方，点怪或点挥击一击即退' },
+    2: { level:2, name:'拦路野犬',   tag:'生命 2', maxHp:2, atkInterval:2.30, color:'#9a3412', badge:'#f59e0b', drops:['Scrap3'], fogBonus:0, desc:'单路正面遭遇，直接近战挥击或发射器射击' },
+    3: { level:3, name:'守箱员',     tag:'生命 3 · 橙箱守卫', maxHp:3, atkInterval:2.50, color:'#991b1b', badge:'#fb923c', drops:['Copper3','Gear'], fogBonus:0, desc:'看守路旁封条橙箱，点箱才触发战斗（不点可直接走过）' },
+    4: { level:4, name:'重甲守箱员', tag:'生命 3 · 深段守卫', maxHp:3, atkInterval:2.45, color:'#581c87', badge:'#c084fc', drops:['Gear','Scrap6'], fogBonus:0, desc:'守护深段高价值箱，直接战斗击败解封' }
   };
 
   function formatFog(h) {
@@ -2076,7 +2076,7 @@
   const ATTR_CARDS = {
     VitalHeart:  { id:'VitalHeart',  icon:'❤️', name:'长途体能', rarity:'属性卡', rank:2, rarityCol:'#fb7185', bg:'rgba(52, 18, 36, 0.97)', border:'#fb7185', short:'上限+10❤️', line1:'体力上限 +10❤️', line2:'立即回复 +12❤️' },
     BladeEdge:   { id:'BladeEdge',   icon:'🪓', name:'工具保养', rarity:'属性卡', rank:2, rarityCol:'#fbbf24', bg:'rgba(50, 26, 14, 0.97)', border:'#fbbf24', short:'近战+1伤',  line1:'近战伤害 +1',    line2:'武器耐久 +4' },
-    SwiftStride: { id:'SwiftStride', icon:'🍃', name:'轻装上路', rarity:'属性卡', rank:1, rarityCol:'#4ade80', bg:'rgba(14, 42, 56, 0.97)', border:'#4ade80', short:'耗体-5%',   line1:'里程体耗 -5%',   line2:'换道更轻盈' },
+    SwiftStride: { id:'SwiftStride', icon:'🍃', name:'轻装上路', rarity:'属性卡', rank:1, rarityCol:'#4ade80', bg:'rgba(14, 42, 56, 0.97)', border:'#4ade80', short:'耗体-5%',   line1:'里程体耗 -5%',   line2:'单路快步更省力' },
     IronAegis:   { id:'IronAegis',   icon:'🔧', name:'保养手册', rarity:'属性卡', rank:1, rarityCol:'#38bdf8', bg:'rgba(14, 46, 40, 0.97)', border:'#38bdf8', short:'磨损-10%',  line1:'里程磨损 -10%',  line2:'赠送 +1 护甲' },
     NimbleHands: { id:'NimbleHands', icon:'⚡', name:'快速检索', rarity:'属性卡', rank:1, rarityCol:'#c084fc', bg:'rgba(18, 38, 54, 0.97)', border:'#c084fc', short:'3层快0.5s', line1:'第3层快 0.5秒',  line2:'进食额外 +3❤️' },
     GravityPack: { id:'GravityPack', icon:'🧲', name:'防滑衬垫', rarity:'属性卡', rank:3, rarityCol:'#fde047', bg:'rgba(48, 35, 12, 0.97)', border:'#fde047', short:'摩擦+0.10', line1:'普通货摩擦+0.10', line2:'包壁临时 +2cm' }
@@ -2286,6 +2286,7 @@
       this.attrStacks = {}; this.claimedCardsOrder = []; this.pendingCardChoices = []; this.cardDrawFlash = 0; this.cardGuardCm = 0;
       this.lane = 0; this.fromLane = 0; this.targetLane = 0; this.visLane = 0;
       this.laneElapsed = 0; this.laneDur = 0; this.queuedLane = 0; this.lastSwitchSec = -10;
+      this.fastPace = false; this.ebikeSideBoxDone = false; this.fog = 8.0;
       this.maneuver = 'None'; this.manElapsed = 0; this.manDur = 0; this.brakeCd = 0;
       this.sprintTimer = 0; this.sprintCd = 0; this.stunTimer = 0; this.invulnTimer = 0; this.shootCd = 0; this.bandageTimer = 0;
       this.queuedChestId = -1; this.activeChest = null; this.approachChest = null; this.activeMonster = null;
@@ -2434,52 +2435,38 @@
         { id:3, dist:1350, side:-1, lane:0, kind:'relay', rampM:500, expGain:360, hasAuction:true,  title:'1350m 终点站（制作·维修·拍卖）', passed:false }
       ];
 
-      // === GDD V4.0 Sec 04-08, 19 & 22: 宝箱排布（前320m无强制战斗；追踪链条时200m恢复教学黄箱）===
+      // === V4.1 单路徒步旅途（去掉全部跑酷路障/换道！所有宝箱、怪物与驿站均位于同一条路上）===
       const trackChain = needChain || profile.trackedVehBp === 'bp_bike';
       this.chests = [
-        // 第一段 0..400m
-        { id:1, dist:80,  lane:1,  type: isFirstTutorial ? 'TutorialBlue' : 'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
-        { id:2, dist:200, lane:0,  type: trackChain ? 'FirstBikeToolbox' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
-        { id:3, dist:320, lane:-1, type: chap === 1 ? 'RedRescue' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
+        // 第一段 0..400m（全部位于单路正中 lane:0，走到即停靠搜箱，随时点关箱继续前进）
+        { id:1, dist:80,  lane:0, type: isFirstTutorial ? 'TutorialBlue' : 'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
+        { id:2, dist:200, lane:0, type: trackChain ? 'FirstBikeToolbox' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
+        { id:3, dist:320, lane:0, type: chap === 1 ? 'RedRescue' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
         // 第二段 400..850m
-        { id:4, dist:470, lane:0,  type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
-        ...(chap === 5 ? [{ id:5, dist:560, lane:-1, type:'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true }] : []),
-        { id:6, dist:660, lane:safe1, type: (chap >= 2 && chap <= 4) ? 'BlackMachine' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
-        ...(chap === 1 ? [{ id:7, dist:770, lane:1, type:'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true }] : []),
-        ...(chap === 3 && this.veh.id === 'CargoTrike' ? [{ id:8, dist:770, lane:1, type:'TrikeDock', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true }] : []),
-        // 第三段 850..1350m
-        { id:9,  dist:910,  lane:-1, type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
-        { id:10, dist:995,  lane:1,  type:'OrangeSealed', layers:0, passed:false, pairId:-1, ambushLv:3, ambushCleared:false }, // 守箱员3HP，另一侧可安全绕过!
-        { id:11, dist:1165, lane:safe2, type: (chap === 5 && this.veh.id === 'Van') ? 'PassengerBay' : ((chap >= 2 && chap <= 4) ? 'BlackMachine' : 'YellowToolbox'), layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true }
+        { id:4, dist:470, lane:0, type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
+        ...(chap === 5 ? [{ id:5, dist:560, lane:0, type:'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true }] : []),
+        { id:6, dist:660, lane:0, type: (chap >= 2 && chap <= 4) ? 'BlackMachine' : 'YellowToolbox', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
+        ...(chap === 1 ? [{ id:7, dist:770, lane:0, type:'WhiteMedical', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true }] : []),
+        ...(chap === 3 && this.veh.id === 'CargoTrike' ? [{ id:8, dist:770, lane:0, type:'TrikeDock', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true }] : []),
+        // 第三段 850..1350m（995m 橙色封条箱带 3HP 守卫，摆在单路右侧路肩 optionalSide:true，点按才挑战开箱，不点直接安全走过！）
+        { id:9,  dist:910,  lane:0, type:'BlueSupply', layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true },
+        { id:10, dist:995,  lane:0, optionalSide:true, type:'OrangeSealed', layers:0, passed:false, pairId:-1, ambushLv:3, ambushCleared:false },
+        { id:11, dist:1165, lane:0, type: (chap === 5 && this.veh.id === 'Van') ? 'PassengerBay' : ((chap >= 2 && chap <= 4) ? 'BlackMachine' : 'YellowToolbox'), layers:0, passed:false, pairId:-1, ambushLv:0, ambushCleared:true }
       ];
       this.chests.forEach(c => { c.hasAttrCard = false; c.cardDrawn = false; c.cardClaimed = false; c.offeredCards = []; });
 
-      // 公路借道者(1HP)与横穿犬(2HP)：均可换道绕开（前320m不放强制战斗！）
+      // 单路拦路怪物（前320m无战斗；全部站在单路正前方 lane:0，走到自动停步正面直接战斗，或提前挥击/射击）
       this.enemies = [
-        { id:1, dist:345,  lane:1,  type:'Borrower',    level:1, hp:1, maxHp:1, hitFlash:0, done:false },
-        { id:2, dist:518,  lane:0,  type:'Borrower',    level:1, hp:1, maxHp:1, hitFlash:0, done:false },
-        { id:3, dist:738,  lane:-1, type:'CrossingDog', level:2, hp:2, maxHp:2, hitFlash:0, done:false },
-        { id:4, dist:1052, lane:0,  type:'CrossingDog', level:2, hp:2, maxHp:2, hitFlash:0, done:false }
+        { id:1, dist:345,  lane:0, type:'Borrower',    level:1, hp:1, maxHp:1, hitFlash:0, done:false },
+        { id:2, dist:518,  lane:0, type:'Borrower',    level:1, hp:1, maxHp:1, hitFlash:0, done:false },
+        { id:3, dist:738,  lane:0, type:'CrossingDog', level:2, hp:2, maxHp:2, hitFlash:0, done:false },
+        { id:4, dist:1052, lane:0, type:'CrossingDog', level:2, hp:2, maxHp:2, hitFlash:0, done:false }
       ];
 
-      // 障碍与假出口灯号门（Sec 04-08）
-      this.obstacles = [
-        { id:1, dist:102,  lane:-1, kind:'LowBarrier', done:false },
-        { id:2, dist:232,  lane:1,  kind: this.veh.heavy ? 'WreckedCar' : 'OverheadBar', done:false },
-        { id:3, dist:622,  lane:0,  kind:'LowBarrier', done:false },
-        ...(chap === 2 || chap === 5 ? [{ id:4, dist:770, lane:-safe1, kind:'TunnelFake', safeLane:safe1, done:false }] : []),
-        ...(chap === 1 ? [{ id:5, dist:1270, lane:-1, kind:'WreckedCar', narrowBridge:true, done:false }] : []),
-        ...(chap === 2 ? [{ id:6, dist:1270, lane:safe2, kind:'EBikeSideDoor', safeLane:-safe2, done:false }] : []),
-        ...(chap === 5 ? [{ id:7, dist:1270, lane:-safe2, kind:'TunnelFake', safeLane:safe2, done:false }] : [])
-      ];
-
-      // 第四图：770m 与 1270m 逆行拖车扫灯（提前3s亮车道，两侧警灯各2发可破！）
-      this.trailer = chap === 4 ? {
-        sweeps: [
-          { dist:770,  lane:0,  sirenHp:4, maxSirenHp:4, done:false },
-          { dist:1270, lane:-1, lane2:0, sirenHp:4, maxSirenHp:4, done:false }
-        ]
-      } : null;
+      // 彻底移除全部跑酷路障、限高杆、假出口与逆行扫灯！
+      this.obstacles = [];
+      this.trailer = null;
+      this.yForks = [];
     },
 
     getChestLayerSpec(ch, lIdx) {
@@ -2874,9 +2861,7 @@
       if (!this.running || this.settlingExit || this.repackActive || this.exhaustedWaitingFood || this.stunTimer > 0 || this.activeChest || this.activeStation || this.activeMonster || this.activeHarvestNode) return 0;
       const upgSpd = VEH_UPG_SPEED_MULT[this.vehLv || 1] || 1.0;
       let s = this.veh.speed * upgSpd * (this.walkerBootsOn ? 1.12 : 1.0) * (1 + 0.10 * this.cardCount('SwiftStride'));
-      if (this.sprintTimer > 0) s *= 1.25;
-      else if (this.slowTimer > 0) s *= 0.75;
-      if (this.maneuver === 'Brake') s *= 0.5;
+      if (this.fastPace) s *= 1.30;
       return s;
     },
     totalAmmo() { return this.ammo + this.bag.countType('AmmoBox') * 2; },
@@ -3109,8 +3094,8 @@
       const reqHits = this.getWeaponHarvestHitsNeeded(node);
       if (reqHits <= 0 || !this.holsterWep) { this.releaseHoldHarvest(); return; }
 
-      // GDD V4.0 Sec 12: 停1秒同时扣1秒黑雾余量和1点爱心！
-      this.fog = Math.max(0, this.fog - dt);
+      // 单路旅途无追击黑雾：驻停采集仅平缓消耗 1❤️/秒 体力！
+      this.fog = 8.0;
       this.energy = Math.max(0, this.energy - dt);
       this.harvestHitAccum += dt;
 
@@ -4177,9 +4162,8 @@
       }
 
       if (this.stunTimer > 0) {
-        // GDD V4.0 Sec 12: 原地硬直 1.0 秒，停 1 秒同扣 1 秒黑雾余量与 1 点爱心
         this.stunTimer = Math.max(0, this.stunTimer - dt);
-        this.fog = Math.max(0, this.fog - 1.0 * dt);
+        this.fog = 8.0;
         this.energy = Math.max(0, this.energy - 1.0 * dt);
       } else if (this.activeStation) {
         // Sec 07 & 11: 进站冻结 H 与里程耗体!
@@ -4256,60 +4240,35 @@
       const sprinting = this.sprintTimer > 0;
       if (sprinting) this.sprintTimer = Math.max(0, this.sprintTimer - dt);
 
+      this.lane = 0; this.fromLane = 0; this.targetLane = 0; this.visLane = 0; this.laneDur = 0; this.maneuver = 'None';
       const dm = this.curSpeed() * dt;
       const prevPos = this.onReturnRamp ? this.returnRampDoneM : this.dist;
       if (this.onReturnRamp) this.returnRampDoneM += dm;
       else this.dist += dm;
-      const curPos = this.onReturnRamp ? this.returnRampDoneM : this.dist;
 
       this.runElapsedSec = (this.runElapsedSec || 0) + dt;
-      // GDD V4.0 Sec 10 & 12: 黑雾余量初始 4s，最多 8s，每前行 40m +1s；冲刺 2s 额外 +1.5s (+0.75s/s)！
-      this.fog = Math.min(8.0, this.fog + dm / 40.0 + (sprinting ? 0.75 * dt : 0));
+      this.fog = 8.0; // 单路旅途取消黑雾追击倒计时
+      this.crosswindWarnTimer = 0;
 
-      // GDD V4.0 Sec 06: 倒雨货场 1270m 横风提前3秒显示风向带，未固定货物受向右 0.35g 加速度持续 0.25s！
-      if (!this.onReturnRamp && this.chapter === 3) {
-        const toWind = 1270 - this.dist;
-        this.crosswindWarnTimer = (toWind > 0 && toWind <= this.veh.speed * 3.0) ? toWind : 0;
-        if (!this.crosswindDone && this.dist >= 1270) {
-          this.crosswindDone = true;
-          if (this.lane <= 0) { // 左道多3废料但受横风，右道避风!
-            this.bag.latAccel = 0.35 * 980;
-            this.bag.latTimer = 0.25;
-            this.bag.wakeAll();
-            pushFloatText('🌬️ 1270m 横风吹袭 (0.35g)! 注意未绑牢货物!', REF_W * 0.5, 255, '#67e8f9');
-          } else {
-            pushFloatText('✓ 右道挡风墙安全避开横风!', REF_W * 0.5, 255, '#4ade80');
-          }
+      // Map 02 1270m 电瓶车路边配电箱福利（零碰撞伤害，骑电瓶车经过自动通电开箱拿铜线×3）
+      if (!this.onReturnRamp && this.chapter === 2 && !this.ebikeSideBoxDone && this.dist >= 1270) {
+        this.ebikeSideBoxDone = true;
+        if (this.veh.id === 'EBike' && this.vehDur > 2.01) {
+          this.vehDur = Math.max(0.5, this.vehDur - 2.0);
+          const sp = this.bag.dropRewardIntoBag(`SideDoor:${this.tick}`, 'Copper3', 0);
+          if (sp) this.recordFirstBagCollect(sp);
+          sfx.play('layer');
+          pushFloatText('⚡ 电瓶车开启路边配电箱 (-2耐久) +铜线×3!', REF_W * 0.5, 270, '#67e8f9');
         }
-      } else {
-        this.crosswindWarnTimer = 0;
       }
 
-      // GDD V4.0 Sec 20-22: 精确里程体耗 (12 / 9 / 7 / 5 / 4)，轻装上路卡 -5%，保养手册磨损 -10%
-      const cardDrainMult = this.cardCount('SwiftStride') > 0 ? 0.95 : 1.0;
-      const swiftSave = cardDrainMult;
+      // 里程体耗 (12 / 9 / 7 / 5 / 4)：快步赶路 +15% 里程耗体，轻装上路卡 -5%
+      const paceMult = this.fastPace ? 1.15 : 1.0;
+      const swiftSave = (this.cardCount('SwiftStride') > 0 ? 0.95 : 1.0) * paceMult;
       const maintMult = (hasVisorCardEquipped('MaintManual') || this.cardCount('IronAegis') > 0) ? 0.90 : 1.0;
       if (this.wornCloth && dm > 0) this.applyClothingWear((CLOTHES[this.wornCloth.clothId].wear100m * maintMult / 100) * dm, false);
       if (this.questShieldTimer > 0) this.questShieldTimer = Math.max(0, this.questShieldTimer - dt);
-      if (!this.onReturnRamp && this.yForks) {
-        for (const yf of this.yForks) {
-          if (!yf.resolved && this.dist >= yf.dist) {
-            yf.resolved = true;
-            yf.choice = this.lane <= 0 ? -1 : 1;
-            if (yf.choice < 0) {
-              const bm = BIOME_MAPS[this.chapter] || BIOME_MAPS[1];
-              this.scatters.push({ id: 8000 + Math.round(yf.dist), dist: yf.dist + 22, side: -1, item: bm.food, done: false, tutorial: false });
-              this.resourceNodes.push({ id: 800 + Math.round(yf.dist), kind: 'tree', dist: yf.dist + 34, side: -1, hp: 1, maxHp: 1, done: false, hitFlash: 0, title: '支线丰茂林木' });
-              pushFloatText('🌲 驶入左岔：生态林果道（林木与食材富集）!', REF_W * 0.5, 226, '#6ee7b7');
-            } else {
-              this.resourceNodes.push({ id: 850 + Math.round(yf.dist), kind: 'rock', dist: yf.dist + 26, side: 1, hp: 1, maxHp: 1, done: false, hitFlash: 0, title: '支线高纯矿岩' });
-              this.scatters.push({ id: 8500 + Math.round(yf.dist), dist: yf.dist + 40, side: 1, item: 'FlintStone', done: false, tutorial: false });
-              pushFloatText('🪨 驶入右岔：工坊矿岩道（矿石与金属富集）!', REF_W * 0.5, 226, '#fcd34d');
-            }
-            this.scatters.sort((a, b) => a.dist - b.dist);
-          }
-        }
-      }
+
       if (this.hasVehDur && dm > 0) {
         const effWear100 = Math.max(0.05, getVehEffRoadWear100m(this.veh.id, this.vehLv)) * Math.max(0.45, 1 - 0.25 * this.cardCount('IronAegis'));
         const maxRideM = (this.vehDur * 100) / effWear100;
@@ -4324,7 +4283,6 @@
             showToast(`⚠【${this.veh.name}】异响预警：耐久仅剩 ${Math.ceil(this.vehDur)}（约还能骑 ${remM}m）！`, 3000);
           }
         } else {
-          // Sec 24: "同一帧跨过报废点要拆成两段计算"!
           const rideM = Math.max(0, maxRideM);
           const walkM = Math.max(0, dm - rideM);
           const vehDrain = (this.vehRoadDrain || this.veh.drain) * swiftSave;
@@ -4345,7 +4303,6 @@
             this.reconfigureBagWalls();
             return;
           }
-          // Sec 16: "车辆到家时恰好报废且女主仍满足回家条件，按到家处理，保留车上合格货物并注销车辆"
           if (this.onReturnRamp && this.returnRampDoneM >= this.returnRampTotalM - 1e-4) {
             profile.vehScrapped[this.veh.id] = true;
             profile.vehDur[this.veh.id] = 0;
@@ -4363,99 +4320,23 @@
         this.energy = Math.max(0, this.energy - (footDrain / 100) * dm);
       }
 
-      if (this.onReturnRamp) {
-        // On the Return Ramp: check ramp obstacles only (final 30m is obstacle-free!)
-        if (this.safeGraceTimer <= 0) {
-          for (const ob of this.obstacles) {
-            if (!ob.done && prevPos < ob.dist && curPos >= ob.dist) {
-              ob.done = true;
-              if (this.lane === ob.lane) {
-                if (ob.kind === 'LowBarrier') {
-                  if (!this.veh.heavy && this.maneuver === 'Jump' && this.manElapsed >= 0.1 && this.manElapsed <= 0.6) continue;
-                  if (this.veh.heavy && this.maneuver === 'Jump' && this.armor > 0) { this.armor--; continue; }
-                } else if (ob.kind === 'OverheadBar') {
-                  if (!this.veh.heavy && this.maneuver === 'Slide' && this.manElapsed <= 0.55) continue;
-                }
-                this.onHit('返程匝道撞上路障');
-                return;
-              }
-            }
-          }
-        }
-        return;
-      }
+      // 返程小路无任何跑酷路障，安心沿绿灯小路回家
+      if (this.onReturnRamp) return;
 
       const prev = prevPos;
-      if (this.chapter !== 5) {
-        if (prev < 300 && this.dist >= 300 && this.chapter === 1) {
-          this.radioText = '收音机（林禾）：“姐……320m 红色救援箱第3层有红尾灯与属性卡，留意黑雾剩余时间 H！”'; this.radioTimer = 4.5;
-        } else if (prev < 580 && this.dist >= 580) {
-          const tf = this.obstacles.find(o => o.kind === 'TunnelFake' && o.dist < 700);
-          if (tf) {
-            const dir = tf.safeLane < 0 ? '左道' : '右道';
-            this.radioText = profile.mailedSister
-              ? `林禾红尾灯亮起：“看见红光走${dir}连续地灯！别信白牌假广播！”`
-              : `隧道假广播正在呼喊你的名字！认准${dir}连续绿色地灯！`;
-            this.radioTimer = 4.5;
-          }
-        }
+      if (prev < 300 && this.dist >= 300 && this.chapter === 1) {
+        this.radioText = '收音机（林禾）：“姐……前方 320m 红色救援箱第 3 层有红尾灯与属性卡，留意剩余爱心体力！”';
+        this.radioTimer = 4.5;
       }
 
       for (const sc of this.scatters) if (!sc.done && this.dist > sc.dist + this.veh.speed * 0.28 + 2.0) sc.done = true;
 
+      // 单路正面遭遇怪物：走到跟前自动停步进入直接战斗！
       if (this.safeGraceTimer <= 0) {
         for (const en of this.enemies) {
           if (!en.done && en.hp > 0 && prev < en.dist && this.dist >= en.dist) {
-            if (this.lane === en.lane) {
-              if (en.type === 'CrossingDog') {
-                const jumped = !this.veh.heavy && this.maneuver === 'Jump' && this.manElapsed >= 0.1 && this.manElapsed <= 0.6;
-                if (jumped || this.maneuver === 'Brake') { en.done = true; continue; }
-              }
-              this.engageRoadMonster(en);
-              return;
-            } else {
-              en.done = true;
-            }
-          }
-        }
-
-        if (this.trailer) {
-          for (const sw of this.trailer.sweeps) {
-            if (!sw.done && prev < sw.dist && this.dist >= sw.dist) {
-              sw.done = true;
-              if (this.lane === sw.lane || (typeof sw.lane2 === 'number' && this.lane === sw.lane2)) {
-                this.onHit('被逆行拖车扫中'); return;
-              }
-            }
-          }
-        }
-
-        for (const ob of this.obstacles) {
-          if (!ob.done && prev < ob.dist && this.dist >= ob.dist) {
-            ob.done = true;
-            if (this.lane === ob.lane) {
-              if (ob.kind === 'LowBarrier') {
-                if (!this.veh.heavy && this.maneuver === 'Jump' && this.manElapsed >= 0.1 && this.manElapsed <= 0.6) continue;
-                // Sec 15: 面包车上滑顶开黄黑条纹轻路障，消耗 1 点护甲，无硬直和额外磨损!
-                if (this.veh.heavy && this.maneuver === 'Jump' && this.armor > 0) {
-                  this.armor--;
-                  continue;
-                }
-              } else if (ob.kind === 'OverheadBar') {
-                if (!this.veh.heavy && this.maneuver === 'Slide' && this.manElapsed <= 0.55) continue;
-              } else if (ob.kind === 'EBikeSideDoor') {
-                // GDD V4.0 Sec 05 & 21: 电瓶车耐久 > 2 时可耗 2 耐久通电开侧门并爆额外铜线！
-                if (this.veh.id === 'EBike' && this.vehDur > 2.01) {
-                  this.vehDur = Math.max(0.5, this.vehDur - 2.0);
-                  const sp = this.bag.dropRewardIntoBag(`SideDoor:${this.tick}`, 'Copper3', 0);
-                  if (sp) this.recordFirstBagCollect(sp);
-                  sfx.play('layer');
-                  pushFloatText('⚡ 电瓶车通电开侧门 (-2耐久) +铜线×3!', REF_W * 0.5, 270, '#67e8f9');
-                  continue;
-                }
-              }
-              this.onHit(ob.kind === 'TunnelFake' ? '误入断开灯带的假出口' : '撞上黑黄路障'); return;
-            }
+            this.engageRoadMonster(en);
+            return;
           }
         }
       }
@@ -4472,32 +4353,26 @@
         }
       }
 
+      // 单路搜箱：普通无守卫宝箱走到即停靠可搜（也可提前按住预约）；路旁带守卫的橙色封条箱(optionalSide)仅在玩家点击/按住时开启！
       this.approachChest = null;
       let bestScore = 1e9;
       for (const ch of this.chests) {
         const maxL = this.getChestMaxLayers(ch);
         if (ch.passed || ch.layers >= maxL) continue;
         if (prev <= ch.dist && this.dist >= ch.dist) {
-          const sameLaneTouch = this.lane === ch.lane && this.laneDur <= 0;
-          if (this.queuedChestId === ch.id || sameLaneTouch) {
-            this.lane = this.fromLane = this.targetLane = this.visLane = ch.lane;
-            this.laneDur = 0;
+          if (this.queuedChestId === ch.id || !ch.optionalSide) {
             this.beginOpenChestNow(ch);
             return;
           } else {
             ch.passed = true;
           }
         } else if (ch.dist > this.dist && (ch.dist - this.dist) <= prevDist) {
-          const sc = (ch.dist - this.dist) + (ch.lane === this.lane ? 0 : 0.4);
+          const sc = ch.dist - this.dist;
           if (sc < bestScore) { bestScore = sc; this.approachChest = ch; }
         }
       }
-      // GDD V4.0 Sec 12: 箱线前 1.2s 内按住搜索键自动预约对应箱子！
       if (this.searchHoldActive && this.approachChest && (this.approachChest.dist - this.dist) <= Math.max(10, this.veh.speed * 1.35)) {
         this.queuedChestId = this.approachChest.id;
-        if (this.targetLane !== this.approachChest.lane && this.laneDur <= 0) {
-          this.startSwitch(this.approachChest.lane > this.targetLane ? 1 : -1);
-        }
       }
 
       // GDD V4.0 Sec 12 R3: 树、石、焦岩接近检测与按住采集停车！
@@ -4533,8 +4408,8 @@
         return;
       }
       if (!cardPickingPaused && !allRevealedDone) {
-        // GDD V4.0 Sec 12: 停 1 秒同时扣 1 秒黑雾余量和 1 点爱心！
-        this.fog = Math.max(0, this.fog - 1.0 * dt);
+        // 单路旅途无黑雾追击秒杀：搜箱驻停仅消耗 1.0❤️/秒 体力！
+        this.fog = 8.0;
         this.energy = Math.max(0, this.energy - 1.0 * dt);
       }
 
@@ -4909,45 +4784,9 @@
       showSettlement();
     },
 
-    swipeLane(delta, keepChestQueue = false) {
-      if (!this.running || this.settlingExit || this.activeChest || this.activeMonster || this.stunTimer > 0) return;
-      delta = delta < 0 ? -1 : 1;
-      if (!this.seg2 && this.dist >= 340 && this.dist < 400) {
-        if (delta > 0 && this.targetLane >= 0) { this.far400 = true; sfx.play('horn'); }
-        else if (delta < 0) this.far400 = false;
-      } else if (this.seg2 && !this.seg3 && this.dist >= 790 && this.dist < 850) {
-        if (delta > 0 && this.targetLane >= 0) { this.far850 = true; sfx.play('horn'); }
-        else if (delta < 0) this.far850 = false;
-      }
-      if (!keepChestQueue && this.queuedChestId > 0) this.queuedChestId = -1;
-      if (!keepChestQueue && this.queuedStationId > 0) this.queuedStationId = -1;
-      if (this.laneDur > 0) { this.queuedLane = delta; return; }
-      this.startSwitch(delta);
-    },
-    startSwitch(delta) {
-      const next = Math.max(-1, Math.min(1, this.targetLane + delta));
-      if (next === this.targetLane) return;
-      const nowSec = this.tick * FIXED_DT, rapid = (nowSec - this.lastSwitchSec) < 0.70;
-      this.lastSwitchSec = nowSec;
-      this.fromLane = this.targetLane; this.targetLane = next;
-      this.laneElapsed = 0; this.laneDur = this.veh.switchSec;
-      const latScale = Math.max(0.40, 1 - 0.30 * this.cardCount('GravityPack'));
-      this.bag.applyLaneInertia(delta, rapid);
-      this.bag.latAccel *= latScale;
-      sfx.play('scuff');
-    },
-    swipeVert(dir) {
-      if (!this.running || this.settlingExit || this.stunTimer > 0) return;
-      if (this.activeChest || this.activeMonster) {
-        if (dir > 0) { this.leaveChest(); sfx.play('scuff'); showToast('已闪身脱战继续前进！'); }
-        return;
-      }
-      if (this.maneuver !== 'None') return;
-      if (dir > 0) { this.maneuver = 'Jump'; this.manElapsed = 0; this.manDur = 0.70; sfx.play('scuff'); }
-      else if (this.veh.heavy) {
-        if (this.brakeCd <= 0) { this.maneuver = 'Brake'; this.manElapsed = 0; this.manDur = 0.80; sfx.play('scuff'); }
-      } else { this.maneuver = 'Slide'; this.manElapsed = 0; this.manDur = 0.65; sfx.play('scuff'); }
-    },
+    swipeLane() { /* 单路模式无换道 */ },
+    startSwitch() { /* 单路模式无换道 */ },
+    swipeVert() { /* 单路模式无跳跃/滑铲 */ },
     // GDD V4.0 Sec 10, 12 & 20: 近战同道命中才扣1耐久(空挥不扣)；发射器射程24m间隔0.30s每发扣1弹1耐久(车身无敌不浪弹药，锁定双警灯各2发！)
     tryShoot() {
       if (!this.running || this.stunTimer > 0) return;
@@ -5019,13 +4858,12 @@
       // Empty swing deducts ZERO weapon durability per Sec 10 R4!
       sfx.play('scuff');
     },
-    // V3.1 Accessible Sprint: 1.25x for 2.0s, adds +0.85s/s Fog H, costs 6❤️, 7s cooldown!
-    // GDD V4.0 Sec 10: 冲刺消耗 8 点体力，2 秒内提速 25%，额外增加 1.5 秒黑雾余量，冷却 10 秒
+    // V4.1 单路步速切换（模仿《边境之旅》：稳步行进 1.0x ⇄ 快步赶路 1.30x，零冷却随时切！）
     trySprint() {
-      if (!this.running || this.exhaustedWaitingFood || this.activeChest || this.activeHarvestNode || this.activeMonster || this.activeStation || this.repackActive || this.stunTimer > 0 || this.sprintTimer > 0 || this.sprintCd > 0) return;
-      if (this.energy <= 8.01) { showToast('⚠ 体力不大于 8 点时禁用冲刺，请先点吃包内食物！'); return; }
-      this.energy -= 8.0; this.sprintTimer = 2.0; this.sprintCd = 10.0; sfx.play('scuff');
-      pushFloatText('⚡ 冲刺提速25% (+1.5s🟣黑雾 / -8❤️)', REF_W * 0.5, 290, '#c084fc');
+      if (!this.running || this.exhaustedWaitingFood || this.repackActive) return;
+      this.fastPace = !this.fastPace;
+      sfx.play('click');
+      pushFloatText(this.fastPace ? '🏃 已切换：快步赶路 (速度+30%)' : '🚶 已切换：稳步行进 (标准省体)', REF_W * 0.5, 290, this.fastPace ? '#fde047' : '#86efac');
     },
     countEdiblesInBag() {
       let n = 0;
@@ -5090,10 +4928,14 @@
   function getBagScale() { const base = Math.max(2.52, Math.min(5.25, 196 / Math.max(34, sim.bag.baseInnerW || 34))); return (sim && sim.activeStation) ? base * 1.09 : base; }
   function bagCmToScreen(xCm, yCm) { const sc = getBagScale(); return { x: BAG_CENTER_X + xCm * sc, y: BAG_FLOOR_Y - yCm * sc }; }
   function screenToBagCm(sx, sy) { const sc = getBagScale(); return { x: (sx - BAG_CENTER_X) / sc, y: (BAG_FLOOR_Y - sy) / sc }; }
-  function projectRoad(laneFloat, zMeters, heightMeters = 0) {
+  function projectRoad(offsetFloat, zMeters, heightMeters = 0) {
     const zClamped = Math.max(-6.5, zMeters), persp = 11.0 / (11.0 + zClamped);
     const yGround = HORIZON_Y + (PLAYER_Y - HORIZON_Y) * persp;
-    const x = REF_W * 0.5 + (laneFloat - sim.visLane * 0.18) * 74 * persp;
+    const scrollM = (sim && sim.onReturnRamp) ? (sim.returnRampDoneM || 0) : ((sim && sim.dist) || 0);
+    // Gentle scenic single-trail curve (like The Trail / 边境之旅) anchored at player z=0
+    const zPos = Math.max(0, zClamped);
+    const curvePx = (Math.sin(scrollM * 0.038 + zPos * 0.052) - Math.sin(scrollM * 0.038)) * Math.min(28, zPos * 0.45);
+    const x = REF_W * 0.5 + curvePx + offsetFloat * 74 * persp;
     const y = yGround - heightMeters * 58 * persp;
     return { x, y, scale: persp };
   }
@@ -5258,75 +5100,108 @@
     ctx.quadraticCurveTo(445, 144, 490, 158);
     ctx.lineTo(490, HORIZON_Y + 6); ctx.closePath(); ctx.fill();
 
-    // Grassy Cartoon Shoulders & Bright Cartoon Asphalt Road
-    ctx.fillStyle = sim.chapter === 2 ? '#1e293b' : (sim.chapter === 4 ? '#9a3412' : '#42a855');
+    // === V4.1 单路徒步旅途（去掉三车道跑酷虚线与护栏，改为一条蜿蜒自然的单行旅途路 + 两侧丰茂路肩）===
+    ctx.fillStyle = sim.chapter === 2 ? '#1e293b' : (sim.chapter === 4 ? '#9a3412' : '#43a856');
     ctx.fillRect(0, HORIZON_Y, REF_W, ROAD_BOT_Y - HORIZON_Y);
-    const pTopL = projectRoad(-1.62, 85), pTopR = projectRoad(1.62, 85);
-    const pBotL = projectRoad(-1.62, -5.2), pBotR = projectRoad(1.62, -5.2);
-    const roadGrad = ctx.createLinearGradient(0, HORIZON_Y, 0, ROAD_BOT_Y);
-    roadGrad.addColorStop(0, '#5c6f7e'); roadGrad.addColorStop(0.5, '#687d8c'); roadGrad.addColorStop(1, '#526573');
-    ctx.fillStyle = roadGrad;
-    ctx.beginPath(); ctx.moveTo(pTopL.x, pTopL.y); ctx.lineTo(pTopR.x, pTopR.y); ctx.lineTo(pBotR.x, pBotR.y); ctx.lineTo(pBotL.x, pBotL.y); ctx.closePath(); ctx.fill();
-
-    // Map 02 Continuous Cyan Floor Lights & Map 03 1270m Crosswind Wind-Stream Ribbons!
-    if (sim.chapter === 2 && !sim.onReturnRamp) {
-      const fStud = Math.floor((sim.dist - 2) / 7.0) * 7.0;
-      for (let sm = fStud; sm < sim.dist + 70; sm += 7.0) {
-        const sz = sm - sim.dist;
-        if (sz < 0 || sz > 68) continue;
-        const p = projectRoad(0, sz, 0.02);
-        ctx.fillStyle = '#22d3ee';
-        ctx.fillRect(p.x - 4 * p.scale, p.y - 1.5, Math.max(3, 8 * p.scale), Math.max(2, 3.5 * p.scale));
-      }
-    }
-    if (sim.crosswindWarnTimer > 0) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(103, 232, 249, 0.82)'; ctx.lineWidth = 3;
-      for (let w = 0; w < 4; w++) {
-        const wy = 235 + w * 42, wxOff = ((performance.now() * 0.28 + w * 80) % 240);
-        ctx.beginPath(); ctx.moveTo(30 + wxOff, wy); ctx.lineTo(130 + wxOff, wy - 6); ctx.stroke();
-      }
-      roundRect(ctx, 110, 198, 270, 26, 12);
-      ctx.fillStyle = 'rgba(14, 116, 144, 0.95)'; ctx.fill();
-      ctx.strokeStyle = '#fffdf5'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#fffdf5'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🌬️ 前方横风预警 (向右0.35g)！右道避风 / 左道绑稳大件', 245, 211);
-      ctx.restore();
-    }
-
-    ctx.strokeStyle = '#d9b86c'; ctx.lineWidth = 2.6;
-    [-1.52, 1.52].forEach(side => {
-      const a = projectRoad(side, 82), b = projectRoad(side, -5.2);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    });
-    ctx.strokeStyle = '#6d7f89'; ctx.lineWidth = 3;
-    [-1.78, 1.78].forEach(side => {
-      const a = projectRoad(side, 80, 0.45), b = projectRoad(side, -5.2, 0.45);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    });
 
     const roadScrollM = sim.onReturnRamp ? sim.returnRampDoneM : sim.dist;
-    ctx.strokeStyle = 'rgba(225,235,240,0.82)';
-    const firstZ = Math.floor((roadScrollM - 6) / 6.0) * 6.0;
-    for (let w = firstZ; w < roadScrollM + 76; w += 6.0) {
-      const z0 = w - roadScrollM, z1 = z0 + 2.6;
-      if (z1 < -5) continue;
-      [-0.5, 0.5].forEach(div => {
-        const a = projectRoad(div, Math.max(-5, z0)), b = projectRoad(div, z1);
-        ctx.lineWidth = Math.max(1.2, 2.8 * a.scale);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      });
+
+    // Soft grassy/earthy outer verge banks along both sides of the single trail
+    const roadSegs = 22, zNear = -5.2, zFar = 84;
+    const leftEdgePts = [], rightEdgePts = [], leftBankPts = [], rightBankPts = [];
+    for (let i = 0; i <= roadSegs; i++) {
+      const u = i / roadSegs;
+      const zm = zNear + (zFar - zNear) * (u * u);
+      leftEdgePts.push(projectRoad(-0.76, zm));
+      rightEdgePts.push(projectRoad(0.76, zm));
+      leftBankPts.push(projectRoad(-1.02, zm));
+      rightBankPts.push(projectRoad(1.02, zm));
     }
 
-    // On Return Ramp: continuous emerald guidance studs along the ramp toward Home Gate!
+    // Warm outer dirt/gravel verge ribbon
+    ctx.fillStyle = sim.chapter === 2 ? '#334155' : (sim.chapter === 3 ? '#526273' : '#b08d63');
+    ctx.beginPath();
+    leftBankPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    for (let i = rightBankPts.length - 1; i >= 0; i--) ctx.lineTo(rightBankPts[i].x, rightBankPts[i].y);
+    ctx.closePath(); ctx.fill();
+
+    // Main Single-Track Road Surface ("一条路" — NO multi-lane dividers!)
+    const roadGrad = ctx.createLinearGradient(0, HORIZON_Y, 0, ROAD_BOT_Y);
+    if (sim.chapter === 2 || sim.chapter === 3) {
+      roadGrad.addColorStop(0, '#55697a'); roadGrad.addColorStop(0.5, '#647a8c'); roadGrad.addColorStop(1, '#4c5e6e');
+    } else {
+      roadGrad.addColorStop(0, '#cbb089'); roadGrad.addColorStop(0.52, '#d9bf98'); roadGrad.addColorStop(1, '#b89a72');
+    }
+    ctx.fillStyle = roadGrad;
+    ctx.beginPath();
+    leftEdgePts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    for (let i = rightEdgePts.length - 1; i >= 0; i--) ctx.lineTo(rightEdgePts[i].x, rightEdgePts[i].y);
+    ctx.closePath(); ctx.fill();
+
+    // Cream Sandstone Single-Road Edge Lines (zero multi-lane dashes!)
+    ctx.strokeStyle = sim.chapter === 2 ? '#67e8f9' : '#fff6df';
+    ctx.lineWidth = 2.6;
+    [leftEdgePts, rightEdgePts].forEach(pts => {
+      ctx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+    });
+
+    // Subtle single-trail stepping stones / wheel ruts & roadside grass tufts + wooden 50m milestone posts
+    const firstStepM = Math.floor((roadScrollM - 4) / 7.0) * 7.0;
+    for (let sm = firstStepM; sm < roadScrollM + 74; sm += 7.0) {
+      const sz = sm - roadScrollM;
+      if (sz < -3 || sz > 72) continue;
+      const pc = projectRoad(0, sz, 0.01);
+      ctx.fillStyle = sim.chapter === 2 ? 'rgba(34, 211, 238, 0.72)' : 'rgba(255, 248, 228, 0.34)';
+      const sw = Math.max(3, (sim.chapter === 2 ? 9 : 16) * pc.scale);
+      const sh = Math.max(1.8, 3.6 * pc.scale);
+      roundRect(ctx, pc.x - sw * 0.5, pc.y - sh * 0.5, sw, sh, 2);
+      ctx.fill();
+
+      // Lush roadside grass tufts on left & right shoulders
+      if (sim.chapter !== 2 && sz > 0) {
+        const sideSign = (Math.round(sm / 7) % 2 === 0) ? -1 : 1;
+        const pg = projectRoad(sideSign * 1.48, sz, 0);
+        const gs = Math.max(2.5, 9 * pg.scale);
+        ctx.fillStyle = sim.chapter === 4 ? '#ea580c' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(pg.x, pg.y, gs * 0.55, Math.PI, 0);
+        ctx.arc(pg.x + gs * 0.5, pg.y, gs * 0.42, Math.PI, 0);
+        ctx.fill();
+      }
+    }
+
+    // Wooden Milestone Signposts every 50m along the left verge of the single trail
+    const firstPostM = Math.max(50, Math.floor(roadScrollM / 50) * 50);
+    for (let pm = firstPostM; pm <= roadScrollM + 75; pm += 50) {
+      const pz = pm - roadScrollM;
+      if (pz < 0.5 || pz > 72) continue;
+      if (!sim.onReturnRamp && (pm === 400 || pm === 850 || pm === 1350)) continue;
+      const pp = projectRoad(-0.96, pz, 0);
+      const s = pp.scale;
+      ctx.fillStyle = '#6b4423';
+      ctx.fillRect(pp.x - 2.5 * s, pp.y - 24 * s, Math.max(2, 5 * s), 24 * s);
+      roundRect(ctx, pp.x - 15 * s, pp.y - 33 * s, Math.max(14, 30 * s), Math.max(8, 12 * s), 3 * s);
+      ctx.fillStyle = '#fef3c7'; ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = Math.max(0.8, 1.3 * s); ctx.stroke();
+      if (s > 0.28) {
+        ctx.fillStyle = '#451a03';
+        ctx.font = `bold ${Math.max(7, Math.round(9.5 * s))}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${pm}m`, pp.x, pp.y - 27 * s);
+      }
+    }
+
+    // On Return Ramp: continuous emerald guidance lanterns along the single homeward path!
     if (sim.onReturnRamp) {
       const firstStud = Math.floor((sim.returnRampDoneM - 2) / 5.0) * 5.0;
       for (let sm = firstStud; sm < sim.returnRampDoneM + 72; sm += 5.0) {
         const sz = sm - sim.returnRampDoneM;
         if (sz < 0 || sz > 70) continue;
-        [-1.32, 0, 1.32].forEach(lx => {
+        [-0.58, 0.58].forEach(lx => {
           const p = projectRoad(lx, sz, 0.02);
-          ctx.fillStyle = '#2ecc71';
+          ctx.fillStyle = '#22c55e';
           ctx.fillRect(p.x - 3.5 * p.scale, p.y - 1.5, Math.max(2.5, 7 * p.scale), Math.max(2, 3.2 * p.scale));
         });
       }
@@ -5341,72 +5216,60 @@
       }
     }
 
-    if (sim.trailer) {
-      for (const sw of sim.trailer.sweeps) {
-        const rz = sw.dist - sim.dist;
-        if (!sw.done && rz > -2 && rz <= 60) {
-          const pNear = projectRoad(sw.lane, Math.max(0, rz - 22)), pFar = projectRoad(sw.lane, rz);
-          ctx.fillStyle = 'rgba(255, 215, 110, 0.24)';
-          ctx.beginPath();
-          ctx.moveTo(pFar.x - 16*pFar.scale, pFar.y); ctx.lineTo(pFar.x + 16*pFar.scale, pFar.y);
-          ctx.lineTo(pNear.x + 36*pNear.scale, pNear.y); ctx.lineTo(pNear.x - 36*pNear.scale, pNear.y);
-          ctx.closePath(); ctx.fill();
-          const w = 64 * pFar.scale, h = 62 * pFar.scale;
-          roundRect(ctx, pFar.x - w*0.5, pFar.y - h, w, h, 4); ctx.fillStyle = '#252f36'; ctx.fill();
-        }
-      }
-    }
-
-    // Relay Station Gantries (400m / 850m / 1350m) OR Return Ramp Home Gate Gantry!
+    // Single-Road Camp / Station Arches (400m / 850m / 1350m) OR Return Trail Home Gate!
     if (sim.onReturnRamp) {
       const rz = sim.returnRampTotalM - sim.returnRampDoneM;
       if (rz >= -3 && rz <= 82) {
-        const pL = projectRoad(-1.75, Math.max(0.2, rz), 0), pR = projectRoad(1.75, Math.max(0.2, rz), 0);
-        const pTopL2 = projectRoad(-1.75, Math.max(0.2, rz), 3.9), pTopR2 = projectRoad(1.75, Math.max(0.2, rz), 3.9);
-        const pw = Math.max(3.5, 13 * pL.scale);
-        ctx.fillStyle = '#4e6864';
+        const pL = projectRoad(-1.05, Math.max(0.2, rz), 0), pR = projectRoad(1.05, Math.max(0.2, rz), 0);
+        const pTopL2 = projectRoad(-1.05, Math.max(0.2, rz), 3.6), pTopR2 = projectRoad(1.05, Math.max(0.2, rz), 3.6);
+        const pw = Math.max(3.5, 12 * pL.scale);
+        ctx.fillStyle = '#6b4423';
         ctx.fillRect(pL.x - pw*0.5, pTopL2.y, pw, pL.y - pTopL2.y);
         ctx.fillRect(pR.x - pw*0.5, pTopR2.y, pw, pR.y - pTopR2.y);
-        const ch = Math.max(8, 26 * pL.scale);
-        ctx.fillStyle = '#144532';
-        roundRect(ctx, pTopL2.x - pw, pTopL2.y - ch*0.5, (pTopR2.x - pTopL2.x) + pw*2, ch, 4);
+        const ch = Math.max(9, 26 * pL.scale);
+        ctx.fillStyle = '#14532d';
+        roundRect(ctx, pTopL2.x - pw*1.4, pTopL2.y - ch*0.5, (pTopR2.x - pTopL2.x) + pw*2.8, ch, 6);
         ctx.fill();
-        ctx.strokeStyle = '#58d6a3'; ctx.lineWidth = Math.max(1.4, 2.4 * pL.scale); ctx.stroke();
+        ctx.strokeStyle = '#86efac'; ctx.lineWidth = Math.max(1.4, 2.4 * pL.scale); ctx.stroke();
         const midX = (pTopL2.x + pTopR2.x) * 0.5;
-        ctx.fillStyle = '#d1fae5';
-        ctx.font = `bold ${Math.max(9, Math.round(13.5 * pL.scale))}px sans-serif`;
+        ctx.fillStyle = '#ecfdf5';
+        ctx.font = `bold ${Math.max(9, Math.round(13 * pL.scale))}px sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('🏠 站台车库 · 家门线', midX, pTopL2.y + 0.5);
+        ctx.fillText('🏠 营地车库 · 家门线', midX, pTopL2.y + 0.5);
       }
     } else {
       [400, 850, 1350].forEach(exitM => {
         const rz = exitM - sim.dist;
         if (rz < -3 || rz > 76) return;
-        for (let ln = -1; ln <= 1; ln++) {
-          for (let s = 1; s <= 7; s++) {
-            const sz = rz - s * 4.2;
-            if (sz < 0 || sz > 74) continue;
-            [-0.36, 0.36].forEach(off => {
-              const p = projectRoad(ln + off, sz, 0.02);
-              ctx.fillStyle = '#f5a623';
-              ctx.fillRect(p.x - 3*p.scale, p.y - 1.5, Math.max(2, 6*p.scale), Math.max(2, 3*p.scale));
-            });
-          }
+        for (let s = 1; s <= 6; s++) {
+          const sz = rz - s * 4.0;
+          if (sz < 0 || sz > 74) continue;
+          [-0.48, 0.48].forEach(off => {
+            const p = projectRoad(off, sz, 0.02);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(p.x - 3*p.scale, p.y - 1.5, Math.max(2, 6*p.scale), Math.max(2, 3*p.scale));
+          });
         }
-        const pL = projectRoad(-1.72, rz, 0), pR = projectRoad(1.72, rz, 0);
-        const pTopL2 = projectRoad(-1.72, rz, 3.8), pTopR2 = projectRoad(1.72, rz, 3.8);
-        const pw = Math.max(3, 12 * pL.scale);
-        ctx.fillStyle = '#4e5c64';
+        const pL = projectRoad(-1.05, Math.max(0.2, rz), 0), pR = projectRoad(1.05, Math.max(0.2, rz), 0);
+        const pTopL2 = projectRoad(-1.05, Math.max(0.2, rz), 3.6), pTopR2 = projectRoad(1.05, Math.max(0.2, rz), 3.6);
+        const pw = Math.max(3, 11 * pL.scale);
+        ctx.fillStyle = '#6b4423';
         ctx.fillRect(pL.x - pw*0.5, pTopL2.y, pw, pL.y - pTopL2.y);
         ctx.fillRect(pR.x - pw*0.5, pTopR2.y, pw, pR.y - pTopR2.y);
-        const ch = Math.max(7, 23 * pL.scale);
-        ctx.fillStyle = '#263842';
-        ctx.fillRect(pTopL2.x - pw, pTopL2.y - ch*0.5, (pTopR2.x - pTopL2.x) + pw*2, ch);
         const midX = (pTopL2.x + pTopR2.x) * 0.5;
-        ctx.fillStyle = '#ffd166';
-        ctx.font = `bold ${Math.max(8, Math.round(12 * pL.scale))}px sans-serif`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(exitM >= 850 ? `🏁 ${exitM}m 驿站 · 模具台 & 拍卖行` : `🏁 ${exitM}m 第一驿站 · 模具台 & 返程道`, midX, pTopL2.y + 0.5);
+        const archTxt = exitM >= 850 ? `🏕️ ${exitM}m 驿站 · 制作 & 拍卖` : `🏕️ ${exitM}m 第一驿站 · 制作 & 回家`;
+        ctx.font = `bold ${Math.max(8.5, Math.round(11.5 * pL.scale))}px sans-serif`;
+        const boxW = Math.max((pTopR2.x - pTopL2.x) + pw*3, rz <= 62 ? ctx.measureText(archTxt).width + 16 : 20);
+        const ch = Math.max(12, 24 * pL.scale);
+        ctx.fillStyle = 'rgba(30, 58, 76, 0.96)';
+        roundRect(ctx, midX - boxW*0.5, pTopL2.y - ch*0.5, boxW, ch, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = Math.max(1.2, 2.0 * pL.scale); ctx.stroke();
+        if (rz <= 62) {
+          ctx.fillStyle = '#fef08a';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(archTxt, midX, pTopL2.y + 0.5);
+        }
       });
     }
 
@@ -5415,7 +5278,7 @@
       for (const scObj of sim.scatters) {
         const rz = scObj.dist - sim.dist;
         if (!scObj.done && rz > 0 && rz <= 62) {
-          const p = projectRoad(scObj.side * 1.65, rz, 0.15);
+          const p = projectRoad(scObj.side * 1.08, rz, 0.15);
           const sz = Math.max(4, 15 * p.scale);
           ctx.fillStyle = ITEMS[scObj.item].fill;
           roundRect(ctx, p.x - sz*0.5, p.y - sz*0.5, sz, sz*0.75, 2); ctx.fill();
@@ -5476,7 +5339,7 @@
         ctx.fillStyle = '#fef08a'; ctx.fillText(yf.rightLbl, pR.x, pR.y + 0.5, bw - 8);
       } else if (item.kind === 'resNode') {
         const rn = item.obj, isTree = rn.kind === 'tree';
-        const p = projectRoad(rn.side * 1.56, Math.max(0.3, rz), 0), s = p.scale;
+        const p = projectRoad(rn.side * 1.18, Math.max(0.3, rz), 0), s = p.scale;
         if (isTree) {
           // 3D Pine/Forest Tree on Left/Right Shoulder
           ctx.fillStyle = '#5c3a21';
@@ -5518,7 +5381,7 @@
         }
       } else if (item.kind === 'station') {
         const st = item.obj, hasAuc = !!st.hasAuction;
-        const pBay = projectRoad(st.side * 1.48, Math.max(0.3, rz), 0);
+        const pBay = projectRoad(st.side * 1.05, Math.max(0.3, rz), 0);
         const s = pBay.scale, w = 82 * s, h = 56 * s;
         const glow = ctx.createRadialGradient(pBay.x, pBay.y, 4*s, pBay.x, pBay.y, 70*s);
         glow.addColorStop(0, hasAuc ? 'rgba(111, 217, 197, 0.50)' : 'rgba(255, 162, 60, 0.50)');
@@ -5550,36 +5413,33 @@
           ctx.fillText(st.kind === 'campfire' ? '🔥 点此停靠篝火三合一台' : `🏁 ${st.dist}m驿站·三合一/传送带`, bx + bw*0.5, by + 14);
         }
       } else if (item.kind === 'chest') {
-        const ch = item.obj, p = projectRoad(ch.lane, Math.max(0.2, rz), 0);
+        const ch = item.obj, chestX = ch.optionalSide ? 0.52 : 0;
+        const p = projectRoad(chestX, Math.max(0.2, rz), 0);
         const w = 50 * p.scale, h = 36 * p.scale, cDef = CHESTS[ch.type];
         ctx.fillStyle = cDef.color; ctx.globalAlpha = 0.55;
         ctx.fillRect(p.x - w*0.9, p.y + 3, w*1.8, Math.max(2, 4*p.scale)); ctx.globalAlpha = 1;
         roundRect(ctx, p.x - w*0.5, p.y - h, w, h, 4*p.scale);
         ctx.fillStyle = cDef.color; ctx.fill();
-        ctx.strokeStyle = sim.queuedChestId === ch.id ? '#2ecc71' : '#eef4f7';
-        ctx.lineWidth = Math.max(1.5, (sim.queuedChestId === ch.id ? 3.2 : 2) * p.scale);
+        ctx.strokeStyle = sim.queuedChestId === ch.id ? '#2ecc71' : '#fffdf5';
+        ctx.lineWidth = Math.max(1.5, (sim.queuedChestId === ch.id ? 3.2 : 2.2) * p.scale);
         ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.85)';
         ctx.fillRect(p.x - w*0.48, p.y - h*0.76, w*0.96, Math.max(2, 4*p.scale));
 
-        // Direct 1-Tap or Same-Lane Touch floating badge above approaching chests!
         if (!sim.activeChest && rz > 0 && rz <= 34) {
-          const bw = 104, bh = 28, bx = p.x - bw*0.5, by = p.y - h - 32;
-          const sameLn = sim.lane === ch.lane && sim.targetLane === ch.lane;
-          const activeCue = sim.queuedChestId === ch.id || sameLn;
+          const bw = 116, bh = 28, bx = p.x - bw*0.5, by = p.y - h - 32;
+          const autoOpen = !ch.optionalSide || sim.queuedChestId === ch.id;
           chestClickBoxes.push({ chest: ch, x: bx - 10, y: by - 8, w: bw + 20, h: bh + h + 16 });
           roundRect(ctx, bx, by, bw, bh, 8);
-          ctx.fillStyle = activeCue ? '#2ecc71' : 'rgba(18, 43, 52, 0.94)';
+          ctx.fillStyle = autoOpen ? '#22c55e' : 'rgba(124, 45, 18, 0.95)';
           ctx.fill();
-          ctx.strokeStyle = activeCue ? '#b8f7d2' : '#ffd166';
-          ctx.lineWidth = 1.6; ctx.stroke();
-          ctx.fillStyle = activeCue ? '#062012' : '#ffd166';
+          ctx.strokeStyle = autoOpen ? '#dcfce7' : '#fdba74';
+          ctx.lineWidth = 1.8; ctx.stroke();
+          ctx.fillStyle = autoOpen ? '#052e16' : '#ffedd5';
           ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
-          const tag = sim.queuedChestId === ch.id
-            ? '✓ 切道搜箱·抽卡'
-            : (sameLn
-              ? (ch.ambushLv > 0 ? `🔍碰箱搜 ⚠Lv.${ch.ambushLv}` : '🔍碰箱搜·或出🃏卡')
-              : (ch.ambushLv > 0 ? `点箱搜 ⚠Lv.${ch.ambushLv}` : '📦搜箱·或抽🃏卡'));
+          const tag = ch.optionalSide
+            ? (sim.queuedChestId === ch.id ? `✓ 已选挑战橙箱(Lv.${ch.ambushLv})` : `📦 点此开封条箱(⚠Lv.${ch.ambushLv})`)
+            : '🔍 前方停靠搜箱';
           ctx.fillText(tag, p.x, by + 14);
         }
       } else if (item.kind === 'obs') {
@@ -5969,13 +5829,12 @@
       // Top-Right Status / Bag Food Action Callout Pill (or Fog H when Chest/Monster panel covers sub-strip)
       const inOverlayCard = !!(sim.activeChest || sim.activeMonster);
       if (inOverlayCard && !sim.exhaustedWaitingFood) {
-        const fogDanger = sim.fog <= 2.2;
-        roundRect(ctx, 314, 52, 156, 22, 11);
-        ctx.fillStyle = fogDanger ? 'rgba(116, 18, 34, 0.96)' : 'rgba(12, 26, 36, 0.94)';
+        roundRect(ctx, 310, 52, 160, 22, 11);
+        ctx.fillStyle = 'rgba(14, 54, 48, 0.95)';
         ctx.fill();
-        ctx.strokeStyle = fogDanger ? '#ff5e7e' : '#72efdd'; ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.textAlign = 'center'; ctx.fillStyle = '#e6f7ff'; ctx.font = 'bold 10.5px sans-serif';
-        ctx.fillText(`👁 雾距 ${formatFog(sim.fog)}s${bagEdiblesNow > 0 ? ` · 🍖包内${bagEdiblesNow}` : ''}`, 392, 63);
+        ctx.strokeStyle = '#58d6a3'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#d1fae5'; ctx.font = 'bold 10.5px sans-serif';
+        ctx.fillText(`🛣️ 单路停靠中${bagEdiblesNow > 0 ? ` · 🍖包内${bagEdiblesNow}` : ''}`, 390, 63);
       } else {
         const curDrain = (sim.vehRoadDrain || sim.veh.drain).toFixed(1).replace(/\.0$/, '');
         let badgeTxt = `${sim.veh.tab} · 百米-${curDrain}❤️`;
@@ -6067,22 +5926,16 @@
       const stripY = 103;
       let curX = 10;
 
-      const fogDanger = sim.fog <= 2.0;
-      const fogW = 114;
-      roundRect(ctx, curX, stripY, fogW, 22, 8);
-      ctx.fillStyle = fogDanger ? 'rgba(107, 33, 168, 0.98)' : 'rgba(76, 29, 149, 0.92)';
+      const paceW = 128;
+      roundRect(ctx, curX, stripY, paceW, 22, 8);
+      ctx.fillStyle = sim.fastPace ? 'rgba(180, 83, 9, 0.95)' : 'rgba(21, 94, 73, 0.94)';
       ctx.fill();
-      ctx.strokeStyle = fogDanger ? '#f0abfc' : '#c084fc';
+      ctx.strokeStyle = sim.fastPace ? '#fde047' : '#6ee7b7';
       ctx.lineWidth = 1.6; ctx.stroke();
-      const fogRatio = Math.max(0, Math.min(1, sim.fog / 8.0));
-      if (fogRatio > 0.01) {
-        roundRect(ctx, curX + 2, stripY + 17, Math.max(5, (fogW - 4) * fogRatio), 3, 1.5);
-        ctx.fillStyle = '#e879f9'; ctx.fill();
-      }
-      ctx.fillStyle = '#fae8ff';
+      ctx.fillStyle = '#fffdf5';
       ctx.font = 'bold 10.2px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(`🟣 黑雾 ${formatFog(sim.fog)}s`, curX + fogW * 0.5, stripY + 10);
-      curX += fogW + 5;
+      ctx.fillText(sim.fastPace ? '🛣️ 单路 · 🏃快步1.3×' : '🛣️ 单路 · 🚶稳步常速', curX + paceW * 0.5, stripY + 11);
+      curX += paceW + 5;
 
       if (!sim.onReturnRamp) {
         homeRetreatRect = { x: 400, y: stripY, w: 80, h: 22 };
@@ -6514,9 +6367,8 @@
         ctx.strokeStyle = cDef.color; ctx.lineWidth = 1.8; ctx.stroke();
         roundRect(ctx, 28, 137, 7, 68, 3); ctx.fillStyle = cDef.color; ctx.fill();
         ctx.textAlign = 'left'; ctx.fillStyle = '#f1f6f8'; ctx.font = 'bold 13.5px sans-serif';
-        const laneName = ch.lane < 0 ? '左道' : ch.lane > 0 ? '右道' : '中道';
-        const threatTxt = ch.ambushLv > 0 ? ` · ⚠或遇Lv.${ch.ambushLv}怪` : '';
-        ctx.fillText(`${cDef.title} (${laneName} ${Math.max(0, Math.round(ch.dist - sim.dist))}m)${threatTxt}`, 44, 148, 288);
+        const threatTxt = ch.ambushLv > 0 ? ` · ⚠点箱战Lv.${ch.ambushLv}守卫` : '';
+        ctx.fillText(`${cDef.title} (前方 ${Math.max(0, Math.round(ch.dist - sim.dist))}m)${threatTxt}`, 44, 148, 288);
 
         let fullSec = 0;
         for (let li = 0; li < maxL; li++) fullSec += sim.getChestLayerCost(ch, li);
@@ -6527,28 +6379,25 @@
         ctx.font = '11px sans-serif'; ctx.fillStyle = '#a8bec7';
         ctx.fillText(
           ch.type === 'PassengerBay'
-            ? '同道碰靠即可接上失联乘客（需后备厢右侧 25cm 无货）'
-            : `搜全箱约停 ${fullSec.toFixed(1)}s · ${cardNote}`,
+            ? '走到即停靠装入末班封箱（需后备厢右侧 25cm 无货）'
+            : `搜全箱约耗 ${fullSec.toFixed(1)}❤️ · ${cardNote}`,
           44, 171, 288
         );
         ctx.fillStyle = '#6fd9c5'; ctx.font = '10.8px sans-serif';
-        ctx.fillText('可搜1~2层随时点【关箱出发】保住黑雾余量 H', 44, 193, 288);
+        ctx.fillText('自由选装包内物资，随时点【关箱出发】继续走', 44, 193, 288);
 
-        const estFogAfter = sim.fog - fullSec;
         const estHeartAfter = Math.max(0, Math.round(sim.energy - fullSec));
         roundRect(ctx, 342, 138, 118, 66, 8);
-        const safeOpen = estFogAfter >= 1.5 && estHeartAfter >= 22;
-        const warnOpen = estFogAfter > 0.3 && estHeartAfter >= 8;
+        const safeOpen = estHeartAfter >= 22;
+        const warnOpen = estHeartAfter >= 8;
         ctx.fillStyle = safeOpen ? 'rgba(22, 89, 58, 0.96)' : (warnOpen ? 'rgba(108, 68, 18, 0.96)' : 'rgba(110, 22, 26, 0.96)');
         ctx.fill();
         ctx.strokeStyle = safeOpen ? '#58d6a3' : (warnOpen ? '#ffd166' : '#ff6b6b');
         ctx.lineWidth = 1.4; ctx.stroke();
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(safeOpen ? '✓ 搜全箱余量安全' : (warnOpen ? '⚠ 建议只搜1~2层' : '× 禁搜全箱!'), 401, 155);
-        ctx.font = '10.5px sans-serif'; ctx.fillStyle = estFogAfter > 0.5 ? '#bfeef5' : '#ffb3b3';
-        ctx.fillText(`后雾 H: ${Math.max(0, estFogAfter).toFixed(1)}s`, 401, 173);
-        ctx.fillStyle = '#ffd6e0';
-        ctx.fillText(`后爱心: ~❤️${estHeartAfter}`, 401, 190);
+        ctx.fillText(safeOpen ? '✓ 体力充裕可全搜' : (warnOpen ? '⚠ 建议搜1~2层' : '× 体力偏低慎搜'), 401, 157);
+        ctx.font = '10.5px sans-serif'; ctx.fillStyle = '#ffd6e0';
+        ctx.fillText(`搜后体力: ~❤️${estHeartAfter}`, 401, 180);
       }
     }
 
@@ -6848,7 +6697,7 @@
       roundRect(ctx, 52, 234, REF_W - 104, 14, 7); ctx.fillStyle = '#0c2531'; ctx.fill();
       roundRect(ctx, 52, 234, Math.max(10, (REF_W - 104) * frac), 14, 7); ctx.fillStyle = '#4ade80'; ctx.fill();
       ctx.fillStyle = '#e0f2fe'; ctx.font = '10.5px sans-serif';
-      ctx.fillText(`🟣黑雾 ${formatFog(sim.fog)}s · 每0.6s一击扣1耐久 · 采满一次性产出 6 份`, REF_W * 0.5, 258);
+      ctx.fillText(`每 0.6s 一击扣 1 耐久 · 采满一次性产出 6 份 · 松手即继续前进`, REF_W * 0.5, 258);
     }
 
     // === GDD V4.0 Sec 11 R4: 食物被上层货物压住遮挡时，包沿自动浮出连线小图标，短点直接吃！===
@@ -7074,10 +6923,10 @@
     } else {
       defs.push({
         id:'sprint',
-        title: sim.sprintTimer > 0 ? '⚡ 冲刺中' : (sim.sprintCd > 0 ? `冷却 ${Math.ceil(sim.sprintCd)}s` : (sim.energy <= 8.05 ? '≤8❤️禁冲' : '⚡ 冲刺 -8❤️')),
-        sub:'提速25% · +1.5s🟣雾',
-        bg: sim.sprintTimer > 0 ? '#a855f7' : '#1e4658',
-        fg: sim.energy <= 8.05 ? '#fda4af' : '#fffdf5'
+        title: sim.fastPace ? '🏃 快步赶路中' : '🚶 稳步行进',
+        sub: sim.fastPace ? '点此切稳步省体' : '点此切快步(+30%速)',
+        bg: sim.fastPace ? '#d97706' : '#1e4658',
+        fg: '#fffdf5'
       });
       if (sim.activeHarvestNode || (sim.approachHarvestNode && !sim.activeChest && !sim.approachChest)) {
         const nd = sim.activeHarvestNode || sim.approachHarvestNode;
@@ -7111,7 +6960,7 @@
       }
     } else if (!sim.activeStation && showChestAction) {
       if (!sim.activeChest && !sim.activeMonster && sim.approachChest) {
-        defs.push({ id:'chestToggle', title: (sim.searchHoldActive || sim.queuedChestId===sim.approachChest.id) ? '🔍 已按住预约(松手走)' : '🔍 按住搜索(松手走)', sub:'1/2/3s分层·松手即出发', bg: (sim.searchHoldActive || sim.queuedChestId===sim.approachChest.id) ? '#22c55e' : '#eab308', fg:'#1c1917' });
+        defs.push({ id:'chestToggle', title: (sim.searchHoldActive || sim.queuedChestId===sim.approachChest.id) ? '🔍 已预约搜箱' : '🔍 搜箱(松手走)', sub:'1/2/3s分层选装', bg: (sim.searchHoldActive || sim.queuedChestId===sim.approachChest.id) ? '#22c55e' : '#eab308', fg:'#1c1917' });
       } else
       if (sim.activeChest || sim.activeMonster) {
         defs.push({
@@ -7123,10 +6972,9 @@
         });
       } else {
         const queued = sim.queuedChestId === sim.approachChest.id;
-        const sameLn = sim.lane === sim.approachChest.lane && sim.targetLane === sim.approachChest.lane;
         defs.push({
           id:'chestToggle',
-          title: queued ? '✓ 已约搜箱' : (sameLn ? '🔍 即将碰箱搜' : '📦 切道搜箱'),
+          title: queued ? '✓ 已约搜箱' : '🔍 前方搜箱',
           sub: queued ? '再点取消' : (sim.approachChest.ambushLv > 0 ? `⚠或遇Lv.${sim.approachChest.ambushLv}怪` : '逐格搜·自由装包'),
           bg: (queued || sameLn) ? '#2ecc71' : '#e2a44c',
           fg: '#081b16'
@@ -7156,8 +7004,8 @@
       roundRect(ctx, bx, by, bw, bh, 12); ctx.fillStyle = b.bg; ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = b.fg; ctx.textAlign = 'center';
-      ctx.font = 'bold 13px sans-serif'; ctx.fillText(b.title, bx + bw*0.5, by + 25);
-      ctx.font = '11px sans-serif'; ctx.fillText(b.sub, bx + bw*0.5, by + 46);
+      ctx.font = 'bold 12.5px sans-serif'; ctx.fillText(b.title, bx + bw*0.5, by + 25, bw - 10);
+      ctx.font = '10.6px sans-serif'; ctx.fillText(b.sub, bx + bw*0.5, by + 46, bw - 10);
     });
     ctx.restore();
   }
@@ -7506,12 +7354,7 @@
           }
         }
       }
-      const tx = p.x - ptr.startX, ty = p.y - ptr.startY;
-      if (Math.hypot(tx, ty) >= 26) {
-        ptr.swipeDone = true;
-        if (Math.abs(tx) >= Math.abs(ty)) sim.swipeLane(tx > 0 ? 1 : -1);
-        else sim.swipeVert(ty < 0 ? 1 : -1);
-      }
+      // V4.1 单路模式：空白路面滑动不再触发跑酷换道或跳跃
     }
   });
 
@@ -7628,11 +7471,7 @@
 
   window.addEventListener('keydown', ev => {
     if (!sim.running || resumeSec > 0) return;
-    if (ev.key === 'a' || ev.key === 'A' || ev.key === 'ArrowLeft') sim.swipeLane(-1);
-    else if (ev.key === 'd' || ev.key === 'D' || ev.key === 'ArrowRight') sim.swipeLane(1);
-    else if (ev.key === 'w' || ev.key === 'W' || ev.key === 'ArrowUp') sim.swipeVert(1);
-    else if (ev.key === 's' || ev.key === 'S' || ev.key === 'ArrowDown') sim.swipeVert(-1);
-    else if (ev.key === ' ') { ev.preventDefault(); sim.tryShoot(); }
+    if (ev.key === ' ') { ev.preventDefault(); sim.tryShoot(); }
     else if (ev.key === 'Shift') sim.trySprint();
     else if (ev.key === 'h' || ev.key === 'H') sim.tryRetreatHome();
     else if (ev.key === 'q' || ev.key === 'Q') sim.trySupply();
@@ -7858,7 +7697,7 @@
 
     elStation.style.borderColor = '#fffdf5';
     elStTitle.textContent = `🏁 ${st.title}（🪙${profile.coins}${voucherSum > 0 ? ` · 🧾在途+${voucherSum}🪙` : ''}）`;
-    elStSub.textContent = `站内已暂停道路、🟣黑雾(${formatFog(sim.fog)}s)与物理冲击 · 点击下方包内食物立即重算双线体力`;
+    elStSub.textContent = `站内已暂停单路行进 · 点击下方包内食物立即重算双线体力`;
 
     const btnHome = document.getElementById('btnHomeFromStation');
     btnHome.hidden = false;
@@ -8881,7 +8720,7 @@
 
   function openDesignerLabModal() {
     elModal.hidden = false;
-    elModalTitle.textContent = '🧪 V4.0 卡通竖屏策划与 UE 一键实测台';
+    elModalTitle.textContent = '🧪 V4.1 单路徒步旅途（零跑酷）一键实测台';
     elModalBody.innerHTML = '';
     const actions = [
       {
@@ -9177,8 +9016,7 @@
   function openSettingsModal() {
     elModal.hidden = false; elModalTitle.textContent = '操作辅助与设置'; elModalBody.innerHTML = '';
     const opts = [
-      ['leftHand', '左手镜像底部按键（车道方向不变）'],
-      ['autoAbort', '开箱过险保护（黑雾 H 不足一层时自动起步）'],
+      ['leftHand', '左手镜像底部操作按键'],
       ['expandHotzone', '放大背包投放热区（不改物理碰撞壁）'],
       ['soundOn', '合成音效开关（静音仍可凭地灯通关）']
     ];
